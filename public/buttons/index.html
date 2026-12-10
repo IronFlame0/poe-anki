@@ -118,6 +118,68 @@
   .g-name { font-family: "Cormorant SC", serif; font-size: 19px; text-align: center; margin-bottom: 4px; }
   .g-name span { color: var(--muted); font-family: "EB Garamond", serif; font-style: italic; font-size: 15px; }
 
+
+  /* ===== «Табличка»: вытянутая пластина с ромбовидными концами, двойная металлическая рамка ===== */
+  .plates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 14px; }
+  .plate { position: relative; display: block; width: 100%; height: 62px; --tip: 16px; }
+  .plate.wide { height: 66px; --tip: 22px; }
+  .plate .metal, .plate .gap, .plate .field {
+    position: absolute; clip-path: polygon(0 50%, var(--tip) 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, var(--tip) 100%);
+  }
+  .plate .metal { inset: 0; background: linear-gradient(180deg, var(--m-hi), var(--m-lo) 48%, var(--m-hi) 52%, var(--m-lo)); transition: filter .2s; }
+  .plate .gap { inset: 3px 4px; background: linear-gradient(180deg, rgba(0,0,0,.75), rgba(0,0,0,.55)); }
+  .plate .field {
+    inset: 5px 7px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background:
+      radial-gradient(ellipse at 50% 120%, var(--hi), transparent 60%) center / 100% 100% no-repeat,
+      linear-gradient(180deg, var(--mid), var(--dark) 55%, var(--deep));
+    box-shadow: inset 0 0 0 1px var(--m-lo);
+  }
+  .plate .field::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.55) 100%);
+  }
+  .plate .field::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .18; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .plate .glow { position: absolute; inset: 5px 7px; pointer-events: none; opacity: 0; transition: opacity .25s;
+    clip-path: polygon(0 50%, var(--tip) 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, var(--tip) 100%);
+    background: radial-gradient(ellipse at 50% 60%, var(--hi), transparent 70%); mix-blend-mode: screen; }
+  .plate .pl-lbl, .plate .pl-ivl { position: relative; z-index: 1; color: var(--p-text); }
+  .plate .pl-lbl { font-family: "Cormorant SC", serif; font-weight: 700; font-size: 19px; letter-spacing: .06em; line-height: 1.05;
+    text-shadow: 0 1px 0 rgba(0,0,0,.85), 0 -1px 0 rgba(255,255,255,.08), 0 0 6px rgba(0,0,0,.5); }
+  .plate.wide .pl-lbl { font-size: 22px; letter-spacing: .1em; }
+  .plate .pl-ivl { font-style: italic; font-size: 12.5px; opacity: .8; text-shadow: 0 1px 0 rgba(0,0,0,.8); }
+  /* шипы-завитки у концов и ромбики посередине сверху/снизу */
+  .plate .orn { position: absolute; z-index: 2; pointer-events: none; color: var(--m-hi); }
+  .plate .orn.l { left: -5px; top: 50%; transform: translateY(-50%); }
+  .plate .orn.r { right: -5px; top: 50%; transform: translateY(-50%) scaleX(-1); }
+  .plate .orn.t { left: 50%; top: -4px; transform: translateX(-50%); }
+  .plate .orn.b { left: 50%; bottom: -4px; transform: translateX(-50%) scaleY(-1); }
+  .plate:hover .metal, .plate:focus-visible .metal { filter: brightness(1.25) saturate(1.1); }
+  .plate:hover .glow, .plate:focus-visible .glow { opacity: .55; }
+  .plate:active { transform: translateY(1px) scale(.985); }
+  .plate:active .glow { opacity: .85; }
+  .plate:active .field { box-shadow: inset 0 0 0 1px var(--m-lo), inset 0 3px 8px rgba(0,0,0,.6); }
+  .plate:focus-visible { outline: none; }
+
+  /* металл и цвет надписи по палитрам */
+  [data-pal] { --m-hi: #a8946a; --m-lo: #4b3f2c; --p-text: #ecdcb2; }
+  [data-pal=black]    { --m-hi: #d8b65a; --m-lo: #6b5220; }
+  [data-pal=green]    { --m-hi: #c7a95c; --m-lo: #5c4a1e; }
+  [data-pal=midnight] { --m-hi: #d5dae3; --m-lo: #5f6672; --p-text: #e8ecf3; }
+  [data-pal=amber]    { --m-hi: #9a7a4a; --m-lo: #3f2c12; --p-text: #fff0cf; }
+  [data-pal=lead]     { --m-hi: #b9b4ae; --m-lo: #4a4541; --p-text: #ece7e0; }
+  [data-pal=bone]     { --m-hi: #b89a5a; --m-lo: #5c4520; --p-text: #4a0a0a; }
+  [data-pal=bone] .plate .pl-lbl, [data-pal=bone] .plate .pl-ivl { text-shadow: 0 1px 0 rgba(255,255,255,.6); }
+  [data-pal=meaning] { --m-hi: #b9b4ae; --m-lo: #4a4541; }
+  [data-pal=meaning] .plate.wide { --hi: #d64a3a; --mid: #8f1410; --dark: #5c0909; --deep: #300404; }
+  .block-title { font-family: "Cormorant SC", serif; font-size: 20px; text-align: center; margin: 26px 0 0; color: var(--muted); letter-spacing: .08em; }
+  @media (max-width: 520px) {
+    .plates { grid-template-columns: repeat(2, 1fr); }
+    .plate { height: 58px; }
+  }
   @media (max-width: 420px) {
     .wax { --sz: 56px; } .lbl { font-size: 16px; } .ivl { font-size: 13px; }
     .seal + .seal::before { display: none; }
@@ -131,9 +193,9 @@
 </svg>
 <div class="wrap">
   <header>
-    <div class="kicker">Эскиз · II + III</div>
-    <h1>Печати и рубрикация</h1>
-    <p class="lead">Сургучные печати с римскими цифрами, подписи с буквицей, «Показать ответ» — строкой старой книги. Выберите расцветку или посмотрите все сразу.</p>
+    <div class="kicker">Эскизы</div>
+    <h1>Кнопки оценки</h1>
+    <p class="lead">Два варианта в одних и тех же расцветках: сургучные печати с рубрикацией и металлическая табличка. Выберите расцветку или посмотрите все сразу.</p>
     <div class="tools" id="theme" role="group" aria-label="Тема">
       <button data-t="">Как в системе</button><button data-t="light">Светлая</button><button data-t="dark">Тёмная</button>
     </div>
@@ -167,6 +229,14 @@
   </div>
 </template>
 
+<template id="plates">
+  <div class="cap">до ответа</div>
+  <button class="v plate wide"><span class="metal"></span><span class="gap"></span><span class="field"><span class="pl-lbl">Показать ответ</span></span><span class="glow"></span><svg class="orn l" width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M13 11 L6 4 Q2 1 1 5 Q3 4 4 7 L8 11 L4 15 Q3 18 1 17 Q2 21 6 18 Z" fill="currentColor"/></svg><svg class="orn r" width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M13 11 L6 4 Q2 1 1 5 Q3 4 4 7 L8 11 L4 15 Q3 18 1 17 Q2 21 6 18 Z" fill="currentColor"/></svg><svg class="orn t" width="16" height="8" viewBox="0 0 16 8" aria-hidden="true"><path d="M8 0 L12 4 L8 8 L4 4 Z M0 4 Q4 2 6 4 M16 4 Q12 2 10 4" fill="currentColor" stroke="currentColor" stroke-width=".8"/></svg><svg class="orn b" width="16" height="8" viewBox="0 0 16 8" aria-hidden="true"><path d="M8 0 L12 4 L8 8 L4 4 Z M0 4 Q4 2 6 4 M16 4 Q12 2 10 4" fill="currentColor" stroke="currentColor" stroke-width=".8"/></svg></button>
+  <div class="cap">после ответа</div>
+  <div class="plates">
+    <button class="v plate s1"><span class="metal"></span><span class="gap"></span><span class="field"><span class="pl-lbl">Снова</span><span class="pl-ivl">1 мин</span></span><span class="glow"></span><svg class="orn l" width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M13 11 L6 4 Q2 1 1 5 Q3 4 4 7 L8 11 L4 15 Q3 18 1 17 Q2 21 6 18 Z" fill="currentColor"/></svg><svg class="orn r" width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M13 11 L6 4 Q2 1 1 5 Q3 4 4 7 L8 11 L4 15 Q3 18 1 17 Q2 21 6 18 Z" fill="currentColor"/></svg><svg class="orn t" width="16" height="8" viewBox="0 0 16 8" aria-hidden="true"><path d="M8 0 L12 4 L8 8 L4 4 Z M0 4 Q4 2 6 4 M16 4 Q12 2 10 4" fill="currentColor" stroke="currentColor" stroke-width=".8"/></svg><svg class="orn b" width="16" height="8" viewBox="0 0 16 8" aria-hidden="true"><path d="M8 0 L12 4 L8 8 L4 4 Z M0 4 Q4 2 6 4 M16 4 Q12 2 10 4" fill="currentColor" stroke="currentColor" stroke-width=".8"/></svg></button><button class="v plate s2"><span class="metal"></span><span class="gap"></span><span class="field"><span class="pl-lbl">Трудно</span><span class="pl-ivl">6 мин</span></span><span class="glow"></span><svg class="orn l" width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M13 11 L6 4 Q2 1 1 5 Q3 4 4 7 L8 11 L4 15 Q3 18 1 17 Q2 21 6 18 Z" fill="currentColor"/></svg><svg class="orn r" width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M13 11 L6 4 Q2 1 1 5 Q3 4 4 7 L8 11 L4 15 Q3 18 1 17 Q2 21 6 18 Z" fill="currentColor"/></svg><svg class="orn t" width="16" height="8" viewBox="0 0 16 8" aria-hidden="true"><path d="M8 0 L12 4 L8 8 L4 4 Z M0 4 Q4 2 6 4 M16 4 Q12 2 10 4" fill="currentColor" stroke="currentColor" stroke-width=".8"/></svg><svg class="orn b" width="16" height="8" viewBox="0 0 16 8" aria-hidden="true"><path d="M8 0 L12 4 L8 8 L4 4 Z M0 4 Q4 2 6 4 M16 4 Q12 2 10 4" fill="currentColor" stroke="currentColor" stroke-width=".8"/></svg></button><button class="v plate s3"><span class="metal"></span><span class="gap"></span><span class="field"><span class="pl-lbl">Хорошо</span><span class="pl-ivl">10 мин</span></span><span class="glow"></span><svg class="orn l" width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M13 11 L6 4 Q2 1 1 5 Q3 4 4 7 L8 11 L4 15 Q3 18 1 17 Q2 21 6 18 Z" fill="currentColor"/></svg><svg class="orn r" width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M13 11 L6 4 Q2 1 1 5 Q3 4 4 7 L8 11 L4 15 Q3 18 1 17 Q2 21 6 18 Z" fill="currentColor"/></svg><svg class="orn t" width="16" height="8" viewBox="0 0 16 8" aria-hidden="true"><path d="M8 0 L12 4 L8 8 L4 4 Z M0 4 Q4 2 6 4 M16 4 Q12 2 10 4" fill="currentColor" stroke="currentColor" stroke-width=".8"/></svg><svg class="orn b" width="16" height="8" viewBox="0 0 16 8" aria-hidden="true"><path d="M8 0 L12 4 L8 8 L4 4 Z M0 4 Q4 2 6 4 M16 4 Q12 2 10 4" fill="currentColor" stroke="currentColor" stroke-width=".8"/></svg></button><button class="v plate s4"><span class="metal"></span><span class="gap"></span><span class="field"><span class="pl-lbl">Легко</span><span class="pl-ivl">8 дн</span></span><span class="glow"></span><svg class="orn l" width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M13 11 L6 4 Q2 1 1 5 Q3 4 4 7 L8 11 L4 15 Q3 18 1 17 Q2 21 6 18 Z" fill="currentColor"/></svg><svg class="orn r" width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M13 11 L6 4 Q2 1 1 5 Q3 4 4 7 L8 11 L4 15 Q3 18 1 17 Q2 21 6 18 Z" fill="currentColor"/></svg><svg class="orn t" width="16" height="8" viewBox="0 0 16 8" aria-hidden="true"><path d="M8 0 L12 4 L8 8 L4 4 Z M0 4 Q4 2 6 4 M16 4 Q12 2 10 4" fill="currentColor" stroke="currentColor" stroke-width=".8"/></svg><svg class="orn b" width="16" height="8" viewBox="0 0 16 8" aria-hidden="true"><path d="M8 0 L12 4 L8 8 L4 4 Z M0 4 Q4 2 6 4 M16 4 Q12 2 10 4" fill="currentColor" stroke="currentColor" stroke-width=".8"/></svg></button>
+  </div>
+</template>
 <script>
   const PALETTES = [
     ['bordeaux', 'Бордо', 'классический сургуч'],
@@ -181,7 +251,16 @@
   const tpl = document.getElementById('strip');
   const demo = document.getElementById('demo');
   const main = document.getElementById('main');
-  demo.appendChild(tpl.content.cloneNode(true));
+  const ptpl = document.getElementById('plates');
+  const both = () => {
+    const f = document.createDocumentFragment();
+    const t1 = document.createElement('div'); t1.className = 'block-title'; t1.textContent = 'Печати и рубрикация'; f.appendChild(t1);
+    f.appendChild(tpl.content.cloneNode(true));
+    const t2 = document.createElement('div'); t2.className = 'block-title'; t2.textContent = 'Табличка'; f.appendChild(t2);
+    f.appendChild(ptpl.content.cloneNode(true));
+    return f;
+  };
+  demo.appendChild(both());
 
   const sw = document.getElementById('swatches');
   for (const [id, name] of PALETTES) {
@@ -203,7 +282,7 @@
     const d = document.createElement('div');
     d.className = 'g-item'; d.dataset.pal = id;
     d.innerHTML = `<div class="g-name">${name} <span>— ${hint}</span></div>`;
-    d.appendChild(tpl.content.cloneNode(true));
+    d.appendChild(both());
     gal.appendChild(d);
   }
 
