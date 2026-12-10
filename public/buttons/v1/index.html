@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Кнопки оценки: варианты · poe-anki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ece3d0; --bg2: #ddd0b6; --surface: rgba(255, 250, 238, .55);
+    --text: #1c1512; --muted: #6a5a4c; --border: #c3b291;
+    --accent: #7a1010; --accent-2: #a31b1b; --vignette: rgba(60, 35, 15, .28);
+    --glass: rgba(120, 90, 40, .10); --glass-red: rgba(163, 27, 27, .16); --lead: #a8956f;
+    --candle: rgba(255, 170, 70, .55);
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
+    --bg: #0b0909; --bg2: #171010; --surface: rgba(255, 240, 230, .025);
+    --text: #e2d8cb; --muted: #8d8175; --border: #2c2220;
+    --accent: #b3261e; --accent-2: #e04a3c; --vignette: rgba(0, 0, 0, .75);
+    --glass: rgba(255, 220, 180, .03); --glass-red: rgba(179, 38, 30, .16); --lead: #6a524a;
+    --candle: rgba(255, 150, 60, .35);
+  } }
+  :root[data-theme=dark] {
+    --bg: #0b0909; --bg2: #171010; --surface: rgba(255, 240, 230, .025);
+    --text: #e2d8cb; --muted: #8d8175; --border: #2c2220;
+    --accent: #b3261e; --accent-2: #e04a3c; --vignette: rgba(0, 0, 0, .75);
+    --glass: rgba(255, 220, 180, .03); --glass-red: rgba(179, 38, 30, .16); --lead: #6a524a;
+    --candle: rgba(255, 150, 60, .35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text);
+    background: radial-gradient(ellipse at 50% 0%, var(--bg2), transparent 70%), var(--bg);
+    font: 400 19px/1.55 "EB Garamond", Georgia, serif;
+  }
+  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, var(--vignette) 100%); }
+  .wrap { position: relative; max-width: 720px; margin: 0 auto; padding: 44px 14px 80px; }
+  header { text-align: center; }
+  .kicker { font-family: "Cormorant SC", serif; letter-spacing: .32em; font-size: 15px; color: var(--accent-2); }
+  h1 { font-family: "Cormorant SC", serif; font-size: clamp(34px, 8vw, 50px); margin: 6px 0; line-height: 1.05; }
+  .lead { font-style: italic; color: var(--muted); margin: 0 auto 10px; max-width: 30em; }
+  .theme { display: flex; justify-content: center; gap: 6px; margin: 14px 0 6px; }
+  .theme button { font: inherit; font-size: 16px; color: var(--muted); background: none; border: 1px solid var(--border); padding: 4px 12px; cursor: pointer; }
+  .theme button[aria-pressed=true] { color: var(--accent-2); border-color: var(--accent); }
+  h2 { font-family: "Cormorant SC", serif; font-size: 26px; margin: 52px 0 4px; border-bottom: 1px solid var(--accent); padding-bottom: 6px; }
+  h2 b { color: var(--accent-2); }
+  .note { color: var(--muted); font-size: 16px; margin: 6px 0 16px; }
+  button.v { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button.v:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+  .lbl { font-family: "Cormorant SC", serif; font-weight: 700; font-size: 20px; letter-spacing: .03em; line-height: 1.1; }
+  .ivl { font-style: italic; font-size: 14px; color: var(--muted); }
+
+  /* мини-карточка */
+  .card { text-align: center; padding: 18px 8px 20px; }
+  .word { font-family: "Cormorant SC", serif; font-weight: 700; font-size: 46px; line-height: 1; }
+  .meta { color: var(--muted); font-style: italic; font-size: 16px; }
+  .ex { font-style: italic; margin: 6px 0 0; } .ex mark { background: none; color: var(--accent-2); font-style: normal; font-weight: 600; }
+  .tr { font-size: 22px; margin-top: 10px; } .orn { color: var(--accent); font-size: 14px; margin-top: 10px; }
+  .row { margin-top: 10px; }
+  .row + .row { margin-top: 16px; }
+  .cap { font-size: 13px; color: var(--muted); text-align: center; letter-spacing: .08em; margin: 14px 0 6px; font-family: "Cormorant SC", serif; }
+
+  /* ============ 1. Стрельчатые арки ============ */
+  .arches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .arches.single { grid-template-columns: 1fr; }
+  .arch {
+    --shape: polygon(0 100%, 0.0% 52.0%, 0.8% 43.2%, 3.1% 35.1%, 7.0% 27.6%, 12.5% 20.8%, 19.5% 14.6%, 28.1% 9.1%, 38.3% 4.2%, 50.0% 0.0%, 61.7% 4.2%, 71.9% 9.1%, 80.5% 14.6%, 87.5% 20.8%, 93.0% 27.6%, 96.9% 35.1%, 99.2% 43.2%, 100.0% 52.0%, 100% 100%);
+    position: relative; height: 104px; clip-path: var(--shape); background: var(--lead);
+  }
+  .single .arch { --shape: polygon(0 100%, 0.0% 62.0%, 0.5% 53.6%, 2.0% 45.6%, 4.5% 38.2%, 8.0% 31.2%, 12.5% 24.8%, 18.0% 18.8%, 24.5% 13.4%, 32.0% 8.4%, 40.5% 4.0%, 50.0% 0.0%, 59.5% 4.0%, 68.0% 8.4%, 75.5% 13.4%, 82.0% 18.8%, 87.5% 24.8%, 92.0% 31.2%, 95.5% 38.2%, 98.0% 45.6%, 99.5% 53.6%, 100.0% 62.0%, 100% 100%); height: 88px; }
+  .arch .pane {
+    position: absolute; inset: 2px; clip-path: var(--shape); overflow: hidden;
+    background:
+      linear-gradient(var(--lead), var(--lead)) 50% 0 / 1px 34% no-repeat,
+      linear-gradient(var(--lead), var(--lead)) 0 34% / 100% 1px no-repeat,
+      radial-gradient(ellipse at 50% 18%, var(--glass), transparent 70%),
+      var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 12px; gap: 1px;
+  }
+  .single .arch .pane { background: linear-gradient(var(--lead), var(--lead)) 0 40% / 100% 1px no-repeat, radial-gradient(ellipse at 50% 18%, var(--glass), transparent 70%), var(--bg); }
+  .arch.red .pane { background:
+      linear-gradient(var(--lead), var(--lead)) 50% 0 / 1px 34% no-repeat,
+      linear-gradient(var(--lead), var(--lead)) 0 34% / 100% 1px no-repeat,
+      radial-gradient(ellipse at 50% 20%, var(--glass-red), transparent 85%),
+      linear-gradient(var(--glass-red), var(--glass-red)), var(--bg); }
+  .arch.red .lbl { color: var(--accent-2); }
+  .arch .pane::after {
+    content: ""; position: absolute; left: -10%; right: -10%; bottom: -40%; height: 110%;
+    background: radial-gradient(ellipse at 50% 100%, var(--candle), transparent 65%);
+    opacity: 0; transition: opacity .35s;
+  }
+  .arch:hover .pane::after, .arch:focus-visible .pane::after { opacity: .8; animation: flicker 2.4s infinite; }
+  .arch:active .pane::after { opacity: 1; }
+  .arch .lbl, .arch .ivl { position: relative; z-index: 1; }
+  @keyframes flicker { 0%,100% { opacity: .8; transform: scaleY(1); } 30% { opacity: .65; transform: scaleY(.96); } 55% { opacity: .9; transform: scaleY(1.03); } 75% { opacity: .7; } }
+
+  /* ============ 2. Рубрикация ============ */
+  .rubric { display: flex; align-items: center; justify-content: center; border-top: 1px solid var(--accent); border-bottom: 1px solid var(--accent); padding: 4px 0; }
+  .rubric .sep { color: var(--accent); font-size: 13px; opacity: .8; flex: none; }
+  .rub { flex: 1; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: 6px 2px 10px; }
+  .rub .num { font-family: "Cormorant SC", serif; font-size: 13px; color: var(--muted); letter-spacing: .12em; }
+  .rub .lbl { font-family: "EB Garamond", serif; font-weight: 400; font-size: 21px; letter-spacing: 0; }
+  .rub .lbl::first-letter { font-family: "Cormorant SC", serif; font-weight: 700; color: var(--accent-2); font-size: 1.5em; line-height: .8; }
+  .rub::after {
+    content: ""; position: absolute; left: 50%; bottom: 3px; height: 2px; width: 0; transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, var(--accent-2) 15%, var(--accent) 85%, transparent);
+    transition: width .45s cubic-bezier(.3,.6,.2,1);
+  }
+  .rub:hover::after, .rub:focus-visible::after { width: 72%; }
+  .rub:active::after { width: 86%; height: 3px; }
+  .rubric.single .rub .lbl { font-size: 23px; }
+
+  /* ============ 3. Печати ============ */
+  .seals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .seal { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 0; }
+  .wax {
+    width: 66px; height: 66px; display: grid; place-items: center; position: relative;
+    filter: url(#rough);
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #d4553f 0%, #9c1d16 32%, #6d0d0b 62%, #3f0606 100%);
+    box-shadow: 0 3px 7px rgba(0,0,0,.4), inset 0 -4px 8px rgba(0,0,0,.35), inset 0 3px 6px rgba(255,190,160,.25);
+    transition: transform .12s, box-shadow .12s;
+  }
+  .wax::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; box-shadow: inset 0 2px 3px rgba(0,0,0,.45), 0 1px 0 rgba(255,200,170,.18); }
+  .wax span { font-family: "Cormorant SC", serif; font-weight: 700; font-size: 22px; color: #5c0909; text-shadow: 0 1px 0 rgba(255,190,160,.35), 0 -1px 1px rgba(0,0,0,.6); position: relative; }
+  .seal .lbl { font-size: 17px; }
+  .seal:hover .wax { transform: rotate(-5deg) scale(1.04); }
+  .seal:active .wax { transform: scale(.92); box-shadow: 0 1px 2px rgba(0,0,0,.4), inset 0 4px 10px rgba(0,0,0,.55); }
+  .seal.cracked .wax::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 66 66'%3E%3Cpath d='M8 20 L22 27 L19 35 L31 40 L29 50 L40 61' fill='none' stroke='%23240303' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M22 27 L27 22' fill='none' stroke='%23240303' stroke-width='1.1'/%3E%3C/svg%3E") center / 100% no-repeat;
+  }
+  .seal.cracked .lbl { color: var(--accent-2); }
+  .seal-reveal { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; min-height: 64px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .seal-reveal .wax { width: 48px; height: 48px; } .seal-reveal .wax::before { inset: 7px; } .seal-reveal .wax span { font-size: 15px; }
+  .seal-reveal:active .wax { transform: scale(.9); }
+
+  @media (max-width: 420px) {
+    .lbl { font-size: 17px; } .arch { height: 96px; } .wax { width: 58px; height: 58px; }
+    .rub .lbl { font-size: 18px; } .seal .lbl { font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+  .pick { position: sticky; bottom: 10px; text-align: center; margin-top: 30px; }
+  .pick span { display: inline-block; background: var(--bg); border: 1px solid var(--border); padding: 4px 14px; font-size: 15px; color: var(--muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>
+</svg>
+<div class="wrap">
+  <header>
+    <div class="kicker">Эскизы</div>
+    <h1>Кнопки оценки</h1>
+    <p class="lead">Три готичных варианта. Все кнопки живые: наведите, нажмите, пройдитесь Tab. Сверху в каждом — «Показать ответ» в том же стиле.</p>
+    <div class="theme" role="group" aria-label="Тема">
+      <button data-t="">Как в системе</button><button data-t="light">Светлая</button><button data-t="dark">Тёмная</button>
+    </div>
+  </header>
+
+  <template id="card"><div class="card"><div class="word">cunning</div><div class="meta">adjective · /ˈkʌnɪŋ/</div>
+    <p class="ex">The fox found a <mark>cunning</mark> way into the henhouse.</p><div class="orn">✠</div><div class="tr">хитрый, ловкий</div></div></template>
+
+  <h2><b>I.</b> Стрельчатые арки</h2>
+  <p class="note">Четыре окна собора со свинцовыми переплётами. При наведении снизу разгорается тёплый свет, как от свечи, при нажатии он ярче. «Снова» — красное стекло.</p>
+  <div data-card></div>
+  <p class="cap">до ответа</p>
+  <div class="arches single row"><button class="v arch"><span class="pane"><span class="lbl">Показать ответ</span><span class="ivl">или пробел</span></span></button></div>
+  <p class="cap">после ответа</p>
+  <div class="arches row">
+    <button class="v arch red"><span class="pane"><span class="lbl">Снова</span><span class="ivl">1 мин</span></span></button>
+    <button class="v arch"><span class="pane"><span class="lbl">Трудно</span><span class="ivl">6 мин</span></span></button>
+    <button class="v arch"><span class="pane"><span class="lbl">Хорошо</span><span class="ivl">10 мин</span></span></button>
+    <button class="v arch"><span class="pane"><span class="lbl">Легко</span><span class="ivl">8 дн</span></span></button>
+  </div>
+
+  <h2><b>II.</b> Рубрикация старой книги</h2>
+  <p class="note">Строка как в старинном издании: римские I–IV вместо цифр клавиш, первая буква каждого слова красная (рубрика), между пунктами кресты, рамок нет. При наведении под словом «выводится» чернильная черта.</p>
+  <div data-card></div>
+  <p class="cap">до ответа</p>
+  <div class="rubric single row"><button class="v rub"><span class="lbl">Показать ответ</span></button></div>
+  <p class="cap">после ответа</p>
+  <div class="rubric row">
+    <button class="v rub"><span class="num">I</span><span class="lbl">Снова</span><span class="ivl">1 мин</span></button><span class="sep">✠</span>
+    <button class="v rub"><span class="num">II</span><span class="lbl">Трудно</span><span class="ivl">6 мин</span></button><span class="sep">✠</span>
+    <button class="v rub"><span class="num">III</span><span class="lbl">Хорошо</span><span class="ivl">10 мин</span></button><span class="sep">✠</span>
+    <button class="v rub"><span class="num">IV</span><span class="lbl">Легко</span><span class="ivl">8 дн</span></button>
+  </div>
+
+  <h2><b>III.</b> Восковые печати</h2>
+  <p class="note">Четыре сургучные печати с неровным краем и оттиснутыми римскими цифрами. У «Снова» — трещина. При нажатии печать вдавливается. Подпись и интервал под печатью.</p>
+  <div data-card></div>
+  <p class="cap">до ответа</p>
+  <div class="row"><button class="v seal-reveal"><span class="wax"><span>✠</span></span><span class="lbl">Сломать печать</span></button></div>
+  <p class="cap">после ответа</p>
+  <div class="seals row">
+    <button class="v seal cracked"><span class="wax"><span>I</span></span><span class="lbl">Снова</span><span class="ivl">1 мин</span></button>
+    <button class="v seal"><span class="wax"><span>II</span></span><span class="lbl">Трудно</span><span class="ivl">6 мин</span></button>
+    <button class="v seal"><span class="wax"><span>III</span></span><span class="lbl">Хорошо</span><span class="ivl">10 мин</span></button>
+    <button class="v seal"><span class="wax"><span>IV</span></span><span class="lbl">Легко</span><span class="ivl">8 дн</span></button>
+  </div>
+
+  <p class="pick"><span id="pick">Нажмите любую кнопку</span></p>
+</div>
+<script>
+  const tpl = document.getElementById('card');
+  document.querySelectorAll('[data-card]').forEach(el => el.replaceWith(tpl.content.cloneNode(true)));
+  const btns = document.querySelectorAll('.theme button');
+  const setTheme = t => {
+    if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+  };
+  btns.forEach(b => b.onclick = () => setTheme(b.dataset.t));
+  setTheme('');
+  document.querySelectorAll('button.v').forEach(b => b.addEventListener('click', () => {
+    let h = b.closest('.row'); while (h && h.tagName !== 'H2') h = h.previousElementSibling;
+    document.getElementById('pick').textContent = (h ? h.textContent.trim() : '') + ' — ' + b.querySelector('.lbl').textContent;
+  }));
+</script>
+</body>
+</html>
