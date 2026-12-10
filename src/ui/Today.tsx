@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { today, type Today } from '../scheduler';
-import { db } from '../storage/local';
+import { db, getMeta, setMeta } from '../storage/local';
 import { loadSample } from './sample';
 import { plural } from './text';
 
@@ -9,14 +9,21 @@ export function TodayScreen({ onStart, onDecks }: { onStart: () => void; onDecks
   const [decks, setDecks] = useState<number | null>(null);
   const [msg, setMsg] = useState('');
 
-  const load = async () => { setT(await today()); setDecks(await db.decks.count()); };
+  const load = async () => {
+    // Первый запуск: сразу кладём колоду-пример, чтобы можно было начинать без лишних шагов.
+    if ((await db.decks.count()) === 0 && !(await getMeta('sampleSeeded', false))) {
+      try { await loadSample(); await setMeta('sampleSeeded', true); }
+      catch (e) { setMsg('Не удалось загрузить колоду-пример: ' + (e instanceof Error ? e.message : String(e))); }
+    }
+    setT(await today()); setDecks(await db.decks.count());
+  };
   useEffect(() => { load(); }, []);
 
   if (!t || decks === null) return <p class="muted center">Загрузка…</p>;
 
   if (decks === 0) return (
     <section class="center">
-      <p class="lead">Колод пока нет. Начните с примера — двадцать слов из «The Tell-Tale Heart», — или импортируйте свой JSON.</p>
+      <p class="lead">Колод пока нет. Загрузите пример — двадцать слов из «The Tell-Tale Heart» — или импортируйте свой JSON.</p>
       <div class="btns center-btns">
         <button class="primary" onClick={async () => { try { setMsg(await loadSample()); load(); } catch (e) { setMsg(String(e)); } }}>Загрузить пример</button>
         <button onClick={onDecks}>Импорт колоды</button>
