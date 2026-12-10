@@ -23,6 +23,7 @@
     }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0; min-height: 100vh; color: var(--text);
@@ -87,7 +88,7 @@
   </header>
 
   <h2>Вход</h2>
-  <label>ClientID приложения из oauth.yandex.ru (не секрет, хранится в браузере)
+  <label id="clientIdBox">ClientID приложения из oauth.yandex.ru (не секрет, хранится в браузере)
     <input id="clientId" placeholder="0123456789abcdef0123456789abcdef" autocomplete="off">
   </label>
   <p class="muted">Redirect URI в настройках приложения: <code id="redirect"></code></p>
@@ -100,7 +101,7 @@
   <h2>Проверки</h2>
   <div class="btns">
     <button id="runAll" class="primary">Прогнать всё</button>
-    <button id="info">login:info</button>
+    <button id="info">кто я (cloud-api)</button>
     <button id="list">list app:/</button>
     <button id="upload">upload</button>
     <button id="download">download</button>
@@ -132,7 +133,12 @@ $('clientId').oninput = e => localStorage.setItem(CID_KEY, e.target.value.trim()
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 })();
 const token = () => localStorage.getItem(TOKEN_KEY);
-function showToken() { $('tokenState').textContent = token() ? 'Токен получен.' : 'Токена нет, войдите.'; }
+function showToken() {
+  const has = !!token();
+  $('tokenState').textContent = has ? 'Токен получен, входить заново не нужно.' : 'Токена нет, войдите.';
+  $('login').hidden = has; $('logout').hidden = !has;
+  $('clientIdBox').hidden = has;
+}
 showToken();
 
 $('login').onclick = () => {
@@ -164,14 +170,19 @@ async function call(name, url, opts = {}) {
   catch (e) { result(name, 'fail', 'запрос не дошёл (вероятно CORS): ' + e.message); log('  ' + e); throw e; }
   const text = await r.text();
   log(`  ${r.status} ${text.slice(0, 300)}`);
+  if (r.status === 401 && opts.headers && opts.headers.Authorization) {
+    localStorage.removeItem(TOKEN_KEY); showToken(); log('  токен недействителен, войдите заново');
+  }
   if (!r.ok) { result(name, 'fail', 'HTTP ' + r.status); throw new Error('HTTP ' + r.status); }
   result(name, 'ok', 'HTTP ' + r.status);
   try { return JSON.parse(text); } catch { return text; }
 }
 
 async function info() {
-  const j = await call('login:info (login.yandex.ru)', 'https://login.yandex.ru/info?format=json', { headers: auth() });
-  log('  uid=' + j.id + ' login=' + j.login);
+  // login.yandex.ru из браузера падает на CORS; uid и логин отдаёт сам Диск в поле user.
+  const j = await call('кто я: user (cloud-api /disk/)', API + '/', { headers: auth() });
+  const u = j.user || {};
+  log('  uid=' + u.uid + ' login=' + u.login + ' name=' + u.display_name);
 }
 async function list() {
   await call('list app:/ (cloud-api)', API + '/resources?path=' + encodeURIComponent('app:/') + '&limit=100', { headers: auth() });

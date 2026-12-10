@@ -1,0 +1,21 @@
+{
+  "name": "poe-anki",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "dexie": "^4.4.7",
+    "preact": "^11.3.0",
+    "ts-fsrs": "^6.0.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.17",
+    "@preact/preset-vite": "^2.10.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

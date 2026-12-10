@@ -1,0 +1,285 @@
+{
+  "id": "tell-tale-heart",
+  "title": "The Tell-Tale Heart (пример)",
+  "order": 1,
+  "cards": [
+    {
+      "id": "tell-tale-heart:vex",
+      "word": "vex",
+      "pos": "verb",
+      "ipa": "/veks/",
+      "example": "The constant noise from the street began to **vex** her.",
+      "translation": "раздражать, досаждать",
+      "synonyms": [
+        "annoy",
+        "irritate"
+      ],
+      "exampleTranslation": "Постоянный шум с улицы начал её раздражать.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:dissimulation",
+      "word": "dissimulation",
+      "pos": "noun",
+      "ipa": "/dɪˌsɪmjʊˈleɪʃən/",
+      "example": "He hid his anger with careful **dissimulation**.",
+      "translation": "притворство, скрывание истинных чувств",
+      "synonyms": [
+        "pretence",
+        "concealment"
+      ],
+      "exampleTranslation": "Он прятал гнев за тщательным притворством.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:sagacity",
+      "word": "sagacity",
+      "pos": "noun",
+      "ipa": "/səˈɡæsɪti/",
+      "example": "Her **sagacity** in business made the family rich.",
+      "translation": "проницательность, прозорливость",
+      "synonyms": [
+        "wisdom",
+        "shrewdness"
+      ],
+      "exampleTranslation": "Её деловая проницательность сделала семью богатой.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:cautiously",
+      "word": "cautiously",
+      "pos": "adverb",
+      "ipa": "/ˈkɔːʃəsli/",
+      "example": "The cat crossed the icy roof **cautiously**.",
+      "translation": "осторожно",
+      "synonyms": [
+        "carefully",
+        "warily"
+      ],
+      "exampleTranslation": "Кот осторожно перебрался через обледеневшую крышу.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:stealthily",
+      "word": "stealthily",
+      "pos": "adverb",
+      "ipa": "/ˈstelθɪli/",
+      "example": "The thief moved **stealthily** along the corridor.",
+      "translation": "крадучись, украдкой",
+      "synonyms": [
+        "furtively",
+        "quietly"
+      ],
+      "exampleTranslation": "Вор крадучись пробирался по коридору.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:vulture",
+      "word": "vulture",
+      "pos": "noun",
+      "ipa": "/ˈvʌltʃə/",
+      "example": "A **vulture** circled slowly above the desert.",
+      "translation": "гриф, стервятник",
+      "synonyms": [],
+      "exampleTranslation": "Над пустыней медленно кружил гриф.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:hearken",
+      "word": "hearken",
+      "pos": "verb",
+      "ipa": "/ˈhɑːkən/",
+      "example": "The old song asks us to **hearken** to the wind.",
+      "translation": "внимать, прислушиваться",
+      "synonyms": [
+        "listen",
+        "heed"
+      ],
+      "exampleTranslation": "Старая песня зовёт нас прислушаться к ветру.",
+      "poeNote": "архаичное и книжное слово; сегодня говорят listen.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:stifled",
+      "word": "stifled",
+      "pos": "adjective",
+      "ipa": "/ˈstaɪfəld/",
+      "example": "She gave a **stifled** laugh during the lecture.",
+      "translation": "сдавленный, приглушённый",
+      "synonyms": [
+        "muffled",
+        "suppressed"
+      ],
+      "exampleTranslation": "Во время лекции она сдавленно рассмеялась.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:crevice",
+      "word": "crevice",
+      "pos": "noun",
+      "ipa": "/ˈkrevɪs/",
+      "example": "A small lizard hid in a **crevice** in the wall.",
+      "translation": "щель, трещина",
+      "synonyms": [
+        "crack",
+        "fissure"
+      ],
+      "exampleTranslation": "Маленькая ящерица спряталась в щели стены.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:scantling",
+      "word": "scantling",
+      "pos": "noun",
+      "ipa": "/ˈskæntlɪŋ/",
+      "example": "The builders laid the floorboards across the **scantlings**.",
+      "translation": "брус, балка (под полом)",
+      "synonyms": [
+        "beam",
+        "joist"
+      ],
+      "exampleTranslation": "Строители уложили половицы поперёк балок.",
+      "poeNote": "у По — балки под половицами; в современном языке слово почти не встречается.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:suavity",
+      "word": "suavity",
+      "pos": "noun",
+      "ipa": "/ˈswɑːvɪti/",
+      "example": "The diplomat answered every question with perfect **suavity**.",
+      "translation": "учтивость, обходительность",
+      "synonyms": [
+        "politeness",
+        "charm"
+      ],
+      "exampleTranslation": "Дипломат отвечал на каждый вопрос с безупречной учтивостью.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:audacity",
+      "word": "audacity",
+      "pos": "noun",
+      "ipa": "/ɔːˈdæsɪti/",
+      "example": "Nobody could believe the **audacity** of his plan.",
+      "translation": "дерзость, смелость",
+      "synonyms": [
+        "boldness",
+        "daring"
+      ],
+      "exampleTranslation": "Никто не мог поверить в дерзость его замысла.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:derision",
+      "word": "derision",
+      "pos": "noun",
+      "ipa": "/dɪˈrɪʒən/",
+      "example": "His first paintings were met with **derision**.",
+      "translation": "насмешка, издёвка",
+      "synonyms": [
+        "mockery",
+        "scorn"
+      ],
+      "exampleTranslation": "Его первые картины встретили насмешками.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:mockery",
+      "word": "mockery",
+      "pos": "noun",
+      "ipa": "/ˈmɒkəri/",
+      "example": "The trial was a **mockery** of justice.",
+      "translation": "издевательство, насмешка",
+      "synonyms": [
+        "ridicule",
+        "travesty"
+      ],
+      "exampleTranslation": "Этот суд был издевательством над правосудием.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:vehemently",
+      "word": "vehemently",
+      "pos": "adverb",
+      "ipa": "/ˈviːəməntli/",
+      "example": "She **vehemently** denied every accusation.",
+      "translation": "яростно, горячо",
+      "synonyms": [
+        "fiercely",
+        "passionately"
+      ],
+      "exampleTranslation": "Она яростно отрицала все обвинения.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:gesticulation",
+      "word": "gesticulation",
+      "pos": "noun",
+      "ipa": "/dʒeˌstɪkjʊˈleɪʃən/",
+      "example": "The speaker's wild **gesticulation** distracted the audience.",
+      "translation": "жестикуляция",
+      "synonyms": [
+        "gesturing"
+      ],
+      "exampleTranslation": "Бурная жестикуляция оратора отвлекала слушателей.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:dissemble",
+      "word": "dissemble",
+      "pos": "verb",
+      "ipa": "/dɪˈsembəl/",
+      "example": "Stop trying to **dissemble** and tell me the truth.",
+      "translation": "притворяться, скрывать (чувства, намерения)",
+      "synonyms": [
+        "pretend",
+        "feign"
+      ],
+      "exampleTranslation": "Хватит притворяться, скажи мне правду.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:hypocritical",
+      "word": "hypocritical",
+      "pos": "adjective",
+      "ipa": "/ˌhɪpəˈkrɪtɪkəl/",
+      "example": "It is **hypocritical** to preach thrift and spend lavishly.",
+      "translation": "лицемерный",
+      "synonyms": [
+        "insincere",
+        "two-faced"
+      ],
+      "exampleTranslation": "Лицемерно проповедовать бережливость и сорить деньгами.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:acute",
+      "word": "acute",
+      "pos": "adjective",
+      "ipa": "/əˈkjuːt/",
+      "example": "Dogs have an **acute** sense of smell.",
+      "translation": "острый, обострённый",
+      "synonyms": [
+        "sharp",
+        "keen"
+      ],
+      "exampleTranslation": "У собак острое обоняние.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    },
+    {
+      "id": "tell-tale-heart:foresight",
+      "word": "foresight",
+      "pos": "noun",
+      "ipa": "/ˈfɔːsaɪt/",
+      "example": "Thanks to her **foresight**, we had enough water for the trip.",
+      "translation": "предусмотрительность, дальновидность",
+      "synonyms": [
+        "prudence",
+        "forethought"
+      ],
+      "exampleTranslation": "Благодаря её предусмотрительности воды на поездку хватило.",
+      "updatedAt": "2026-12-10T12:00:00Z"
+    }
+  ]
+}
