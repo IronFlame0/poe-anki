@@ -1,0 +1,71 @@
+/* Кнопки ответа: сургучные печати + рубрикация. Расцветка «по смыслу»:
+   Снова — кровь, Трудно — ржавчина, Хорошо — бронза, Легко — золото. */
+.ink-line { position: relative; }
+.ink-line::after {
+  content: ""; position: absolute; left: 50%; bottom: -3px; height: 2px; width: 0; transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, var(--capc, var(--accent-2)) 15%, var(--capc, var(--accent)) 85%, transparent);
+  transition: width .45s cubic-bezier(.3, .6, .2, 1);
+}
+.rubric-label { font-family: "Cormorant SC", serif; font-weight: 700; letter-spacing: .03em; line-height: 1.15; color: var(--text); }
+.rubric-label::first-letter { color: var(--capc, var(--accent-2)); font-size: 1.35em; }
+
+/* «Показать ответ» — строка старой книги */
+.reveal-line {
+  display: flex; width: 100%; min-height: 64px; align-items: center; justify-content: center; gap: 12px;
+  border: none; border-top: 1px solid var(--accent); border-bottom: 1px solid var(--accent); border-radius: 0;
+  background: none; padding: 8px; cursor: pointer; color: var(--text);
+}
+.reveal-line .rubric-label { font-size: 23px; }
+.reveal-line:hover, .reveal-line:active { background: none; color: var(--text); }
+.reveal-line:hover .ink-line::after, .reveal-line:focus-visible .ink-line::after { width: 100%; }
+.reveal-line:active .ink-line::after { width: 110%; height: 3px; }
+.reveal-line:focus-visible { outline: none; }
+.reveal-line kbd { font-family: "EB Garamond", serif; font-style: italic; font-size: 13px; color: var(--muted); opacity: .8; }
+
+/* Печати */
+.seals { display: grid; grid-template-columns: repeat(4, 1fr); }
+.seal {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  min-height: 56px; padding: 4px 0 2px; border: none; border-radius: 0; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.seal:hover, .seal:active { background: none; }
+.seal + .seal::before { content: "✠"; position: absolute; left: -7px; top: 25px; font-size: 12px; color: var(--accent); opacity: .7; }
+.seal:focus-visible { outline: none; }
+.wax {
+  --sz: 60px;
+  width: var(--sz); height: var(--sz); display: grid; place-items: center; position: relative; border-radius: 50%;
+  filter: url(#wax-rough);
+  background: radial-gradient(circle at 34% 28%, var(--hi) 0%, var(--mid) 34%, var(--dark) 66%, var(--deep) 100%);
+  box-shadow: 0 3px 7px rgba(0, 0, 0, .4), inset 0 -4px 8px rgba(0, 0, 0, .35), inset 0 3px 6px var(--glint);
+  transition: transform .12s, box-shadow .12s;
+}
+.wax::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; box-shadow: inset 0 2px 3px rgba(0, 0, 0, .45), 0 1px 0 var(--glint); }
+.wax b { position: relative; font-family: "Cormorant SC", serif; font-weight: 700; font-size: 20px; color: var(--num); text-shadow: 0 1px 0 var(--glint), 0 -1px 1px rgba(0, 0, 0, .55); }
+.seal .rubric-label { font-size: 18px; }
+.seal .s-ivl { font-style: italic; font-size: 14px; color: var(--muted); }
+.seal:hover .wax { transform: rotate(-5deg) scale(1.04); }
+.seal:active .wax { transform: scale(.92); box-shadow: 0 1px 2px rgba(0, 0, 0, .4), inset 0 4px 10px rgba(0, 0, 0, .55); }
+.seal:hover .ink-line::after, .seal:focus-visible .ink-line::after { width: 90%; }
+.seal:focus-visible .wax { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--capc), 0 3px 7px rgba(0, 0, 0, .4); }
+.seal.s1 .wax::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: .75;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 66 66'%3E%3Cpath d='M9 21 L21 27 L19 34 L29 39' fill='none' stroke='%23000' stroke-opacity='.7' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+
+.s1 { --hi: #d64a3a; --mid: #8f1410; --dark: #5c0909; --deep: #300404; --num: #3f0505; --glint: rgba(255, 190, 160, .3); --capc: var(--accent-2); }
+.s2 { --hi: #dc8a55; --mid: #9a4a22; --dark: #66290f; --deep: #351405; --num: #4a1d08; --glint: rgba(255, 210, 170, .3); --capc: #b45a28; }
+.s3 { --hi: #d7b07a; --mid: #8f6a37; --dark: #5c4020; --deep: #2e1f0e; --num: #3d2a12; --glint: rgba(255, 230, 190, .35); --capc: #9a7238; }
+.s4 { --hi: #f7dd8c; --mid: #c99a2e; --dark: #8a6512; --deep: #4a3505; --num: #5a420a; --glint: rgba(255, 245, 210, .5); --capc: #b0841c; }
+
+@media (max-width: 420px) {
+  .wax { --sz: 54px; }
+  .seal .rubric-label { font-size: 16px; }
+  .seal .s-ivl { font-size: 13px; }
+  .seal + .seal::before { display: none; }
+}
+@media (hover: none) { .reveal-line kbd { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .wax, .ink-line::after { transition: none; }
+  .seal:hover .wax { transform: none; }
+}

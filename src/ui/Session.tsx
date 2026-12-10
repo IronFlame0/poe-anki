@@ -4,6 +4,7 @@ import * as log from '../log';
 import { db } from '../storage/local';
 import type { Rating, ReviewEvent, StoredCard } from '../types';
 import { Marked, speak } from './text';
+import './seals.css';
 
 function untilText(iso: string): string {
   const m = Math.ceil((new Date(iso).getTime() - Date.now()) / 60_000);
@@ -12,6 +13,7 @@ function untilText(iso: string): string {
   return 'в ' + new Date(iso).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
 }
 
+const ROMAN: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
 const GRADES: [Rating, string][] = [[1, 'Снова'], [2, 'Трудно'], [3, 'Хорошо'], [4, 'Легко']];
 
 export function SessionScreen({ onExit }: { onExit: () => void }) {
@@ -139,23 +141,24 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
       {card && (
         <div class="answer-bar">
           {!shown ? (
-            <div class="strip">
-              <button class="reveal" onClick={() => setShown(true)}>
-                <span class="g-label">Показать ответ</span>
-                <span class="g-ivl">коснитесь или нажмите пробел</span>
-              </button>
-            </div>
+            <button class="reveal-line" onClick={() => setShown(true)}>
+              <span class="rubric-label ink-line">Показать ответ</span>
+              <kbd>пробел</kbd>
+            </button>
           ) : (
-            <div class="strip grades">
+            <div class="seals">
               {GRADES.map(([r, label]) => (
-                <button key={r} class={'g' + r} onClick={() => grade(r)}>
-                  <span class="g-label">{label}</span>
-                  <span class="g-ivl">{ivl[r]}</span>
-                  <kbd>{r}</kbd>
+                <button key={r} class={'seal s' + r} onClick={() => grade(r)} aria-label={`${label}, ${ivl[r] ?? ''}`} title={`Клавиша ${r}`}>
+                  <span class="wax"><b>{ROMAN[r]}</b></span>
+                  <span class="rubric-label ink-line">{label}</span>
+                  <span class="s-ivl">{ivl[r]}</span>
                 </button>
               ))}
             </div>
           )}
+          <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+            <filter id="wax-rough"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves={2} seed={7} /><feDisplacementMap in="SourceGraphic" scale={4} /></filter>
+          </svg>
         </div>
       )}
     </div>
