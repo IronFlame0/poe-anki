@@ -3,68 +3,136 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>poe-anki: спайк Яндекс Диска</title>
+<title>Спайк Яндекс Диска · poe-anki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
-  body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; }
-  button { font-size: 16px; padding: 8px 14px; margin: 4px 4px 4px 0; }
-  input { font-size: 16px; padding: 6px; width: 100%; box-sizing: border-box; }
-  pre { background: #f4f4f4; padding: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
-  .ok { color: #1a7f37; } .fail { color: #c62828; }
-  fieldset { margin: 16px 0; }
+  :root {
+    --bg: #ece3d0; --bg2: #ddd0b6; --surface: rgba(255, 250, 238, .55);
+    --text: #1c1512; --muted: #6a5a4c; --border: #c3b291;
+    --accent: #7a1010; --accent-2: #a31b1b; --ok: #3d5a2a;
+    --vignette: rgba(60, 35, 15, .28);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0909; --bg2: #171010; --surface: rgba(255, 240, 230, .025);
+      --text: #e2d8cb; --muted: #8d8175; --border: #2c2220;
+      --accent: #b3261e; --accent-2: #e04a3c; --ok: #8fae6b;
+      --vignette: rgba(0, 0, 0, .75);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text);
+    background: radial-gradient(ellipse at 50% 0%, var(--bg2), transparent 70%), var(--bg);
+    font: 400 19px/1.55 "EB Garamond", Georgia, serif;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at center, transparent 45%, var(--vignette) 100%);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 72px 20px 96px; }
+  header { text-align: center; margin-bottom: 40px; }
+  .kicker { font-family: "Cormorant SC", serif; font-weight: 500; letter-spacing: .32em; font-size: 15px; color: var(--accent-2); }
+  h1 {
+    font-family: "Cormorant SC", serif; font-weight: 700;
+    font-size: clamp(36px, 7vw, 58px); line-height: 1.02; letter-spacing: .02em;
+    margin: 10px 0 14px; text-shadow: 0 0 24px rgba(179, 38, 30, .18);
+  }
+  h2 { font-family: "Cormorant SC", serif; font-weight: 700; font-size: 26px; margin: 40px 0 10px; border-bottom: 1px solid var(--accent); padding-bottom: 6px; }
+  .ornament { color: var(--accent); font-size: 22px; letter-spacing: .6em; margin: 0 0 18px; user-select: none; }
+  .lead { font-style: italic; color: var(--muted); margin: 0 auto; max-width: 30em; font-size: 18px; }
+  label { display: block; color: var(--muted); font-size: 16px; }
+  input {
+    font: inherit; color: var(--text); background: var(--surface); width: 100%;
+    border: 1px solid var(--border); border-radius: 2px; padding: 6px 10px; margin-top: 4px;
+  }
+  input:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+  code { font-size: .85em; word-break: break-all; color: var(--accent-2); }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  button {
+    font: inherit; font-size: 17px; color: var(--muted); background: none; border: 1px solid var(--border);
+    padding: 6px 14px; cursor: pointer; border-radius: 2px; transition: color .2s, border-color .2s;
+  }
+  button:hover { color: var(--accent-2); border-color: var(--accent); }
+  button.primary { color: #f3e9dc; background: var(--accent); border-color: var(--accent); }
+  button.primary:hover { background: var(--accent-2); color: #fff; }
+  .muted { color: var(--muted); font-size: 16px; }
+  ul.summary { list-style: none; padding: 0; margin: 0; }
+  ul.summary li { padding: 8px 4px; border-bottom: 1px solid var(--border); font-size: 17px; }
+  .ok::before { content: "✔ "; color: var(--ok); }
+  .fail::before { content: "✘ "; color: var(--accent-2); }
+  .info::before { content: "· "; color: var(--muted); }
+  pre {
+    background: var(--surface); border: 1px solid var(--border); padding: 12px; font-size: 13px; line-height: 1.4;
+    overflow-x: auto; white-space: pre-wrap; word-break: break-all; font-family: ui-monospace, Menlo, monospace;
+  }
+  @media (max-width: 640px) { .wrap { padding-top: 44px; } body { font-size: 18px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
-<h1>Спайк Яндекс Диска</h1>
-<p>Проверяет, пускает ли браузер со статического хостинга к API Диска: вход, list <code>app:/</code>, upload и download файла.</p>
+<div class="wrap">
+  <header>
+    <div class="kicker">Этап 0</div>
+    <h1>Спайк<br>Яндекс Диска</h1>
+    <p class="ornament">✠ ✠ ✠</p>
+    <p class="lead">Пускает ли браузер с GitHub Pages к Диску: вход, список папки, запись и чтение файла.</p>
+  </header>
 
-<fieldset>
-  <legend>1. OAuth</legend>
-  <label>ClientID приложения из oauth.yandex.ru (не секрет, хранится в localStorage)
-    <input id="clientId" placeholder="например 0123456789abcdef0123456789abcdef">
+  <h2>Вход</h2>
+  <label>ClientID приложения из oauth.yandex.ru (не секрет, хранится в браузере)
+    <input id="clientId" placeholder="0123456789abcdef0123456789abcdef" autocomplete="off">
   </label>
-  <p>Redirect URI, который нужно прописать в приложении: <code id="redirect"></code></p>
-  <button id="login">Войти через Яндекс</button>
-  <button id="logout">Выйти (стереть токен)</button>
-  <p id="tokenState"></p>
-</fieldset>
+  <p class="muted">Redirect URI в настройках приложения: <code id="redirect"></code></p>
+  <div class="btns">
+    <button id="login" class="primary">Войти через Яндекс</button>
+    <button id="logout">Выйти</button>
+  </div>
+  <p class="muted" id="tokenState"></p>
 
-<fieldset>
-  <legend>2. Проверки</legend>
-  <button id="runAll">Прогнать всё</button>
-  <button id="info">login:info</button>
-  <button id="list">list app:/</button>
-  <button id="upload">upload spike.json</button>
-  <button id="download">download spike.json</button>
-</fieldset>
+  <h2>Проверки</h2>
+  <div class="btns">
+    <button id="runAll" class="primary">Прогнать всё</button>
+    <button id="info">login:info</button>
+    <button id="list">list app:/</button>
+    <button id="upload">upload</button>
+    <button id="download">download</button>
+  </div>
 
-<h2>Итог</h2>
-<ul id="summary"></ul>
-<h2>Лог</h2>
-<pre id="log"></pre>
+  <h2>Итог</h2>
+  <ul class="summary" id="summary"></ul>
+
+  <h2>Лог</h2>
+  <pre id="log"></pre>
+</div>
 
 <script>
 const API = 'https://cloud-api.yandex.net/v1/disk';
 const TOKEN_KEY = 'spike.token';
 const CID_KEY = 'spike.clientId';
+const FILE = 'app:/spike.json';
 const redirectUri = location.origin + location.pathname;
 const $ = id => document.getElementById(id);
 $('redirect').textContent = redirectUri;
-$('clientId').value = localStorage.getItem(CID_KEY) || new URLSearchParams(location.search).get('client_id') || '';
+$('clientId').value = localStorage.getItem(CID_KEY) || '';
 $('clientId').oninput = e => localStorage.setItem(CID_KEY, e.target.value.trim());
 
-// Implicit flow: токен приходит во фрагменте #access_token=... Сразу убираем его из адресной строки.
+// Implicit flow: токен приходит во фрагменте #access_token=..., сразу убираем его из адресной строки.
 (function takeTokenFromHash() {
   const h = new URLSearchParams(location.hash.slice(1));
-  if (h.get('access_token')) {
-    localStorage.setItem(TOKEN_KEY, h.get('access_token'));
-    history.replaceState(null, '', location.pathname + location.search);
-  } else if (h.get('error')) {
-    log('OAuth ошибка: ' + h.get('error') + ' ' + (h.get('error_description') || ''));
-    history.replaceState(null, '', location.pathname + location.search);
-  }
+  if (h.get('access_token')) localStorage.setItem(TOKEN_KEY, h.get('access_token'));
+  else if (h.get('error')) log('OAuth ошибка: ' + h.get('error') + ' ' + (h.get('error_description') || ''));
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 })();
 const token = () => localStorage.getItem(TOKEN_KEY);
-function showToken() { $('tokenState').textContent = token() ? 'Токен есть.' : 'Токена нет.'; }
+function showToken() { $('tokenState').textContent = token() ? 'Токен получен.' : 'Токена нет, войдите.'; }
 showToken();
 
 $('login').onclick = () => {
@@ -80,24 +148,24 @@ $('login').onclick = () => {
 $('logout').onclick = () => { localStorage.removeItem(TOKEN_KEY); showToken(); };
 
 function log(msg) { $('log').textContent += msg + '\n'; }
-function result(name, ok, detail) {
+function result(name, cls, detail) {
   const li = document.createElement('li');
-  li.className = ok ? 'ok' : 'fail';
-  li.textContent = (ok ? '✔ ' : '✘ ') + name + (detail ? ' — ' + detail : '');
+  li.className = cls;
+  li.textContent = name + (detail ? ' — ' + detail : '');
   $('summary').appendChild(li);
 }
 const auth = () => ({ Authorization: 'OAuth ' + token() });
 
 // fetch, который отличает CORS-блок (TypeError) от HTTP-ошибки
 async function call(name, url, opts = {}) {
-  log(`→ ${opts.method || 'GET'} ${url.split('?')[0]}`);
+  log(`→ ${opts.method || 'GET'} ${new URL(url).host}${new URL(url).pathname}`);
   let r;
   try { r = await fetch(url, opts); }
-  catch (e) { result(name, false, 'запрос не дошёл (вероятно CORS): ' + e.message); log('  ' + e); throw e; }
+  catch (e) { result(name, 'fail', 'запрос не дошёл (вероятно CORS): ' + e.message); log('  ' + e); throw e; }
   const text = await r.text();
   log(`  ${r.status} ${text.slice(0, 300)}`);
-  if (!r.ok) { result(name, false, 'HTTP ' + r.status); throw new Error('HTTP ' + r.status); }
-  result(name, true, 'HTTP ' + r.status);
+  if (!r.ok) { result(name, 'fail', 'HTTP ' + r.status); throw new Error('HTTP ' + r.status); }
+  result(name, 'ok', 'HTTP ' + r.status);
   try { return JSON.parse(text); } catch { return text; }
 }
 
@@ -111,17 +179,49 @@ async function list() {
 async function upload() {
   const body = JSON.stringify({ spike: true, ts: new Date().toISOString(), ua: navigator.userAgent });
   const link = await call('upload: получить ссылку (cloud-api)',
-    API + '/resources/upload?path=' + encodeURIComponent('app:/spike.json') + '&overwrite=true', { headers: auth() });
-  log('  upload host: ' + new URL(link.href).host);
-  await call('upload: PUT на хост загрузки', link.href, { method: link.method || 'PUT', body });
+    API + '/resources/upload?path=' + encodeURIComponent(FILE) + '&overwrite=true', { headers: auth() });
+  await call('upload: PUT на ' + new URL(link.href).host, link.href, { method: link.method || 'PUT', body });
 }
+
+// Скачивание: основной путь и диагностика, если CORS не пускает.
 async function download() {
   const link = await call('download: получить ссылку (cloud-api)',
-    API + '/resources/download?path=' + encodeURIComponent('app:/spike.json'), { headers: auth() });
-  log('  download host: ' + new URL(link.href).host);
-  const data = await call('download: GET с хоста скачивания', link.href);
-  log('  содержимое: ' + JSON.stringify(data));
+    API + '/resources/download?path=' + encodeURIComponent(FILE), { headers: auth() });
+  const host = new URL(link.href).host;
+  log('  href host: ' + host);
+  try {
+    const data = await call('download: GET с ' + host, link.href);
+    log('  содержимое: ' + JSON.stringify(data));
+    return;
+  } catch (e) { /* дальше диагностика */ }
+
+  // 1. Есть ли редирект на другой хост
+  try {
+    const r = await fetch(link.href, { redirect: 'manual' });
+    result('диагностика: redirect=manual', 'info', 'type=' + r.type + ' status=' + r.status +
+      (r.type === 'opaqueredirect' ? ' (хост отдаёт редирект)' : ''));
+  } catch (e) { result('диагностика: redirect=manual', 'info', 'не дошёл: ' + e.message); }
+
+  // 2. Без CORS (no-cors): дойдёт ли запрос вообще. Тело в этом режиме не прочитать.
+  try {
+    const r = await fetch(link.href, { mode: 'no-cors' });
+    result('диагностика: no-cors', 'info', 'type=' + r.type + ' (запрос доходит, блок именно CORS)');
+  } catch (e) { result('диагностика: no-cors', 'info', 'не дошёл: ' + e.message); }
+
+  // 3. Метаданные файла через cloud-api (CORS там есть): md5, размер, время, поле file
+  try {
+    const m = await call('метаданные файла (cloud-api)',
+      API + '/resources?path=' + encodeURIComponent(FILE) + '&fields=md5,size,modified,file', { headers: auth() });
+    log('  file-ссылка в метаданных: ' + (m.file ? new URL(m.file).host : 'нет'));
+    if (m.file && m.file !== link.href) {
+      try {
+        const data = await call('download: GET по ссылке из метаданных (' + new URL(m.file).host + ')', m.file);
+        log('  содержимое: ' + JSON.stringify(data));
+      } catch (e) {}
+    }
+  } catch (e) {}
 }
+
 const guard = fn => async () => { if (!token()) return alert('Сначала войдите'); try { await fn(); } catch (e) {} };
 $('info').onclick = guard(info);
 $('list').onclick = guard(list);
@@ -129,7 +229,9 @@ $('upload').onclick = guard(upload);
 $('download').onclick = guard(download);
 $('runAll').onclick = guard(async () => {
   $('summary').innerHTML = ''; $('log').textContent = '';
-  for (const f of [info, list, upload, download]) { try { await f(); } catch (e) { if (f === upload) break; } }
+  for (const f of [info, list, upload, download]) {
+    try { await f(); } catch (e) { if (f === upload) break; }
+  }
   log('Готово. Скопируйте блок «Итог» в тред.');
 });
 </script>
