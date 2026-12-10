@@ -44,7 +44,7 @@ export function TodayScreen({ onStart, onDecks }: { onStart: () => void; onDecks
       {nothing ? (
         <p class="lead">
           На сегодня всё.
-          {t.nextLearningAt && <> Следующая карточка в обучении — в {new Date(t.nextLearningAt).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })}.</>}
+          {t.learningAhead[0] && <> В обучении ещё {t.learningAhead.length}, следующая — в {new Date(t.learningAhead[0].due).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })}.</>}
         </p>
       ) : (
         <div class="btns center-btns">

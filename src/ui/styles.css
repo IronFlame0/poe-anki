@@ -96,8 +96,9 @@ button.quiet { font-size: 15px; font-style: italic; }
   max-width: 760px; width: 100%; margin: 0 auto; padding: calc(10px + env(safe-area-inset-top)) 12px 0;
 }
 .counts { font-size: 17px; color: var(--muted); }
-.c-due { color: var(--accent-2); }
-.c-new { color: var(--ok); }
+.c-new { color: var(--text); }
+.c-learn { color: var(--accent-2); }
+.c-review { color: var(--ok); }
 .card { max-width: 680px; width: 100%; margin: 0 auto; padding: 28px 20px 200px; text-align: center; }
 .word {
   border: none; margin: 18px 0 4px; padding: 0;

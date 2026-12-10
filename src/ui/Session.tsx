@@ -5,38 +5,54 @@ import { db } from '../storage/local';
 import type { Rating, ReviewEvent, StoredCard } from '../types';
 import { Marked, speak } from './text';
 
+function untilText(iso: string): string {
+  const m = Math.ceil((new Date(iso).getTime() - Date.now()) / 60_000);
+  if (m <= 0) return 'уже сейчас';
+  if (m < 60) return `через ${m} мин`;
+  return 'в ' + new Date(iso).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
+}
+
 const GRADES: [Rating, string][] = [[1, 'Again'], [2, 'Hard'], [3, 'Good'], [4, 'Easy']];
 
 export function SessionScreen({ onExit }: { onExit: () => void }) {
   const [card, setCard] = useState<StoredCard | null | undefined>(undefined);
   const [shown, setShown] = useState(false);
   const [ivl, setIvl] = useState<Record<number, string>>({});
-  const [left, setLeft] = useState({ due: 0, fresh: 0 });
+  const [left, setLeft] = useState({ fresh: 0, learning: 0, review: 0 });
+  const [wait, setWait] = useState<string | undefined>();
   const [history, setHistory] = useState<ReviewEvent[]>([]);
   const busy = useRef(false);
 
-  const show = async (c?: StoredCard) => {
-    const next = c ?? (await nextCard());
+  const show = async (c?: StoredCard, opts?: { justAnswered?: string; force?: boolean }) => {
+    const n = c ? { card: c, waitUntil: undefined } : await nextCard(opts);
     const t = await today();
-    setLeft({ due: t.due.length, fresh: t.newCards.length });
+    setLeft({ fresh: t.newCards.length, learning: t.dueLearning + t.learningAhead.length, review: t.dueReview });
+    if (n.card) setIvl(await previewIntervals(n.card.id));
     setShown(false);
-    setCard(next ?? null);
-    if (next) setIvl(await previewIntervals(next.id));
+    setWait(n.waitUntil);
+    setCard(n.card ?? null);
   };
   useEffect(() => { show(); }, []);
 
-  const act = async (fn: () => Promise<ReviewEvent | void>, then?: StoredCard) => {
+  // Ждём карточку в обучении: как только срок наступит — показываем.
+  useEffect(() => {
+    if (card !== null || !wait) return;
+    const id = setInterval(() => { if (Date.now() >= new Date(wait).getTime()) show(); }, 5000);
+    return () => clearInterval(id);
+  }, [card, wait]);
+
+  const act = async (cardId: string, fn: () => Promise<ReviewEvent>) => {
     if (busy.current) return;
     busy.current = true;
     try {
       const ev = await fn();
-      if (ev) setHistory(h => [...h, ev]);
-      await show(then);
+      setHistory(h => [...h, ev]);
+      await show(undefined, { justAnswered: cardId });
     } finally { busy.current = false; }
   };
 
-  const grade = (r: Rating) => card && shown && act(() => log.review(card.id, r));
-  const suspend = () => card && act(() => log.suspend(card.id));
+  const grade = (r: Rating) => card && shown && act(card.id, () => log.review(card.id, r));
+  const suspend = () => card && act(card.id, () => log.suspend(card.id));
   const undo = async () => {
     const last = history[history.length - 1];
     if (!last || busy.current) return;
@@ -67,7 +83,9 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
     <div class="session">
       <div class="session-bar">
         <button class="link" onClick={onExit}>← Назад</button>
-        <span class="counts"><b class="c-due">{left.due}</b> · <b class="c-new">{left.fresh}</b></span>
+        <span class="counts" title="новые · в обучении · повторы">
+          <b class="c-new">{left.fresh}</b> · <b class="c-learn">{left.learning}</b> · <b class="c-review">{left.review}</b>
+        </span>
         <button class="link" disabled={!history.length} onClick={undo} title="Отменить (Ctrl/⌘+Z)">↶ Отменить</button>
       </div>
 
@@ -75,8 +93,23 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
       {card === null && (
         <div class="wrap center">
           <p class="ornament">✠</p>
-          <p class="lead">На сейчас карточек нет. Возвращайтесь позже.</p>
-          <div class="btns center-btns"><button class="primary" onClick={onExit}>К началу</button></div>
+          {wait ? (
+            <>
+              <p class="lead">
+                Новые на сегодня закончились. Карточки в обучении вернутся, когда подойдёт срок:
+                следующая — {untilText(wait)}. Страница покажет её сама.
+              </p>
+              <div class="btns center-btns">
+                <button onClick={() => show(undefined, { force: true })}>Показать сейчас</button>
+                <button class="primary" onClick={onExit}>К началу</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p class="lead">На сегодня всё.</p>
+              <div class="btns center-btns"><button class="primary" onClick={onExit}>К началу</button></div>
+            </>
+          )}
         </div>
       )}
       {card && (

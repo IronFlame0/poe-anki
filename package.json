@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource/cormorant-sc": "^5.3.1",
@@ -17,7 +18,9 @@
   "devDependencies": {
     "@babel/core": "^7.29.17",
     "@preact/preset-vite": "^2.10.6",
+    "fake-indexeddb": "^6.2.9",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }
