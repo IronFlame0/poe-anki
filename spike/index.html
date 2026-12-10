@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>poe-anki: спайк Яндекс Диска</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 16px; }
+  button { font-size: 16px; padding: 8px 14px; margin: 4px 4px 4px 0; }
+  input { font-size: 16px; padding: 6px; width: 100%; box-sizing: border-box; }
+  pre { background: #f4f4f4; padding: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+  .ok { color: #1a7f37; } .fail { color: #c62828; }
+  fieldset { margin: 16px 0; }
+</style>
+</head>
+<body>
+<h1>Спайк Яндекс Диска</h1>
+<p>Проверяет, пускает ли браузер со статического хостинга к API Диска: вход, list <code>app:/</code>, upload и download файла.</p>
+
+<fieldset>
+  <legend>1. OAuth</legend>
+  <label>ClientID приложения из oauth.yandex.ru (не секрет, хранится в localStorage)
+    <input id="clientId" placeholder="например 0123456789abcdef0123456789abcdef">
+  </label>
+  <p>Redirect URI, который нужно прописать в приложении: <code id="redirect"></code></p>
+  <button id="login">Войти через Яндекс</button>
+  <button id="logout">Выйти (стереть токен)</button>
+  <p id="tokenState"></p>
+</fieldset>
+
+<fieldset>
+  <legend>2. Проверки</legend>
+  <button id="runAll">Прогнать всё</button>
+  <button id="info">login:info</button>
+  <button id="list">list app:/</button>
+  <button id="upload">upload spike.json</button>
+  <button id="download">download spike.json</button>
+</fieldset>
+
+<h2>Итог</h2>
+<ul id="summary"></ul>
+<h2>Лог</h2>
+<pre id="log"></pre>
+
+<script>
+const API = 'https://cloud-api.yandex.net/v1/disk';
+const TOKEN_KEY = 'spike.token';
+const CID_KEY = 'spike.clientId';
+const redirectUri = location.origin + location.pathname;
+const $ = id => document.getElementById(id);
+$('redirect').textContent = redirectUri;
+$('clientId').value = localStorage.getItem(CID_KEY) || new URLSearchParams(location.search).get('client_id') || '';
+$('clientId').oninput = e => localStorage.setItem(CID_KEY, e.target.value.trim());
+
+// Implicit flow: токен приходит во фрагменте #access_token=... Сразу убираем его из адресной строки.
+(function takeTokenFromHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('access_token')) {
+    localStorage.setItem(TOKEN_KEY, h.get('access_token'));
+    history.replaceState(null, '', location.pathname + location.search);
+  } else if (h.get('error')) {
+    log('OAuth ошибка: ' + h.get('error') + ' ' + (h.get('error_description') || ''));
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+})();
+const token = () => localStorage.getItem(TOKEN_KEY);
+function showToken() { $('tokenState').textContent = token() ? 'Токен есть.' : 'Токена нет.'; }
+showToken();
+
+$('login').onclick = () => {
+  const cid = $('clientId').value.trim();
+  if (!cid) return alert('Укажите ClientID');
+  localStorage.setItem(CID_KEY, cid);
+  const u = new URL('https://oauth.yandex.ru/authorize');
+  u.searchParams.set('response_type', 'token');
+  u.searchParams.set('client_id', cid);
+  u.searchParams.set('redirect_uri', redirectUri);
+  location.href = u.toString();
+};
+$('logout').onclick = () => { localStorage.removeItem(TOKEN_KEY); showToken(); };
+
+function log(msg) { $('log').textContent += msg + '\n'; }
+function result(name, ok, detail) {
+  const li = document.createElement('li');
+  li.className = ok ? 'ok' : 'fail';
+  li.textContent = (ok ? '✔ ' : '✘ ') + name + (detail ? ' — ' + detail : '');
+  $('summary').appendChild(li);
+}
+const auth = () => ({ Authorization: 'OAuth ' + token() });
+
+// fetch, который отличает CORS-блок (TypeError) от HTTP-ошибки
+async function call(name, url, opts = {}) {
+  log(`→ ${opts.method || 'GET'} ${url.split('?')[0]}`);
+  let r;
+  try { r = await fetch(url, opts); }
+  catch (e) { result(name, false, 'запрос не дошёл (вероятно CORS): ' + e.message); log('  ' + e); throw e; }
+  const text = await r.text();
+  log(`  ${r.status} ${text.slice(0, 300)}`);
+  if (!r.ok) { result(name, false, 'HTTP ' + r.status); throw new Error('HTTP ' + r.status); }
+  result(name, true, 'HTTP ' + r.status);
+  try { return JSON.parse(text); } catch { return text; }
+}
+
+async function info() {
+  const j = await call('login:info (login.yandex.ru)', 'https://login.yandex.ru/info?format=json', { headers: auth() });
+  log('  uid=' + j.id + ' login=' + j.login);
+}
+async function list() {
+  await call('list app:/ (cloud-api)', API + '/resources?path=' + encodeURIComponent('app:/') + '&limit=100', { headers: auth() });
+}
+async function upload() {
+  const body = JSON.stringify({ spike: true, ts: new Date().toISOString(), ua: navigator.userAgent });
+  const link = await call('upload: получить ссылку (cloud-api)',
+    API + '/resources/upload?path=' + encodeURIComponent('app:/spike.json') + '&overwrite=true', { headers: auth() });
+  log('  upload host: ' + new URL(link.href).host);
+  await call('upload: PUT на хост загрузки', link.href, { method: link.method || 'PUT', body });
+}
+async function download() {
+  const link = await call('download: получить ссылку (cloud-api)',
+    API + '/resources/download?path=' + encodeURIComponent('app:/spike.json'), { headers: auth() });
+  log('  download host: ' + new URL(link.href).host);
+  const data = await call('download: GET с хоста скачивания', link.href);
+  log('  содержимое: ' + JSON.stringify(data));
+}
+const guard = fn => async () => { if (!token()) return alert('Сначала войдите'); try { await fn(); } catch (e) {} };
+$('info').onclick = guard(info);
+$('list').onclick = guard(list);
+$('upload').onclick = guard(upload);
+$('download').onclick = guard(download);
+$('runAll').onclick = guard(async () => {
+  $('summary').innerHTML = ''; $('log').textContent = '';
+  for (const f of [info, list, upload, download]) { try { await f(); } catch (e) { if (f === upload) break; } }
+  log('Готово. Скопируйте блок «Итог» в тред.');
+});
+</script>
+</body>
+</html>
