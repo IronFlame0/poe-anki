@@ -30,7 +30,8 @@ export function TodayScreen({ onStart, onDecks }: { onStart: () => void; onDecks
   );
 
   const newCount = t.newCards.length;
-  const nothing = t.due.length === 0 && newCount === 0;
+  const total = t.due.length + newCount + t.learningAhead.length;
+  const nothing = total === 0;
   return (
     <section class="center">
       <div class="stats">
@@ -39,13 +40,10 @@ export function TodayScreen({ onStart, onDecks }: { onStart: () => void; onDecks
       </div>
       <p class="muted">Сегодня выучено новых: {t.newDoneToday}. Лимит в день настраивается.</p>
       {nothing ? (
-        <p class="lead">
-          На сегодня всё.
-          {t.learningAhead[0] && <> В обучении ещё {t.learningAhead.length}, следующая — в {new Date(t.learningAhead[0].due).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })}.</>}
-        </p>
+        <p class="lead">На сегодня всё.</p>
       ) : (
         <div class="btns center-btns">
-          <button class="primary big" onClick={onStart}>Начать · {plural(t.due.length + newCount, 'карточка', 'карточки', 'карточек')}</button>
+          <button class="primary big" onClick={onStart}>{t.newDoneToday || t.learningAhead.length ? 'Продолжить' : 'Начать'} · {plural(total, 'карточка', 'карточки', 'карточек')}</button>
         </div>
       )}
     </section>

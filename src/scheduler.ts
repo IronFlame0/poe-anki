@@ -75,7 +75,7 @@ export interface Today {
   newCards: StoredCard[];
   newLeft: number;
   newDoneToday: number;
-  /** карточки в обучении (learning/relearning), у которых срок ещё не наступил, по возрастанию due */
+  /** карточки в обучении (learning/relearning), чей срок ещё не наступил, но сегодня; по возрастанию due */
   learningAhead: CardState[];
   /** сколько из due — в обучении, сколько — обычные повторы */
   dueLearning: number;
@@ -108,34 +108,43 @@ export async function today(now = new Date()): Promise<Today> {
       if (!known.has(c.id)) newCards.push(c);
     }
   }
-  const learningAhead = active.filter(s => isLearning(s) && s.due > nowIso).sort((a, b) => a.due.localeCompare(b.due));
+  const dayEnd = new Date(startOfDay(now).getTime() + 86_400_000).toISOString();
+  const learningAhead = active.filter(s => isLearning(s) && s.due > nowIso && s.due < dayEnd).sort((a, b) => a.due.localeCompare(b.due));
   const dueLearning = due.filter(isLearning).length;
   return { due, newCards, newLeft, newDoneToday, learningAhead, dueLearning, dueReview: due.length - dueLearning };
 }
 
-/** Как в Anki: карточки в обучении можно показать раньше срока, если больше нечего, но не дальше чем на 20 минут вперёд. */
-export const LEARN_AHEAD_MS = 20 * 60_000;
-
-export interface Next {
-  card?: StoredCard;
-  /** карточек на сейчас нет, но в обучении есть карточка с этим сроком */
-  waitUntil?: string;
-}
+export interface Next { card?: StoredCard }
 
 /**
- * Следующая карточка: сперва те, чей срок наступил, потом новые, потом — раньше срока — карточки в обучении.
- * `justAnswered` раньше срока не показывается: иначе после Hard/Again одна и та же карточка возвращается сразу же.
+ * Следующая карточка: сперва те, чей срок наступил, потом новые, потом — сразу, без ожидания —
+ * карточки в обучении со сроком до конца дня (занимаемся раз в день, ждать минуты незачем).
+ * Только что оценённая карточка подряд не повторяется, если есть другая; если осталась одна — показывается снова.
+ * Ничего не вернулось — на сегодня всё.
  */
-export async function nextCard(opts: { now?: Date; justAnswered?: string; force?: boolean } = {}): Promise<Next> {
+export async function nextCard(opts: { now?: Date; justAnswered?: string } = {}): Promise<Next> {
   const now = opts.now ?? new Date();
   const t = await today(now);
-  const id = t.due[0]?.cardId;
-  if (id) return { card: await db.cards.get(id) };
+  const due = t.due.find(s => s.cardId !== opts.justAnswered) ?? t.due[0];
+  const pickDue = due && (due.cardId !== opts.justAnswered || (!t.newCards[0] && !t.learningAhead.length));
+  if (pickDue) return { card: await db.cards.get(due.cardId) };
   if (t.newCards[0]) return { card: t.newCards[0] };
-  const limit = now.getTime() + LEARN_AHEAD_MS;
-  const ahead = t.learningAhead.find(s => (opts.force || s.cardId !== opts.justAnswered) && new Date(s.due).getTime() <= limit);
+  const ahead = t.learningAhead.find(s => s.cardId !== opts.justAnswered) ?? t.learningAhead[0] ?? (due && t.due[0]);
   if (ahead) return { card: await db.cards.get(ahead.cardId) };
-  return { waitUntil: t.learningAhead[0]?.due };
+  return {};
+}
+
+/** Сводка дня для экрана «Готово». */
+export async function daySummary(now = new Date()) {
+  const dayStart = startOfDay(now);
+  const tomorrowEnd = new Date(dayStart.getTime() + 2 * 86_400_000).toISOString();
+  const events = await db.events.where('ts').aboveOrEqual(dayStart.toISOString()).toArray();
+  const undone = new Set(events.filter(e => e.type === 'undo' && e.ref).map(e => e.ref!));
+  const reviews = events.filter(e => e.type === 'review' && !undone.has(e.id));
+  const t = await today(now);
+  const states = await db.cardState.toArray();
+  const tomorrow = states.filter(s => !s.suspended && s.reps > 0 && s.due < tomorrowEnd && s.due > now.toISOString()).length;
+  return { newCards: t.newDoneToday, reviews: reviews.length, again: reviews.filter(e => e.rating === 1).length, tomorrow };
 }
 
 /** Подписи интервалов на кнопках оценки. */

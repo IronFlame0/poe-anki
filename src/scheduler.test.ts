@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db, saveSettings } from './storage/local';
 import { importDeck } from './import';
-import { fmtInterval, nextCard, previewIntervals, today } from './scheduler';
+import { daySummary, fmtInterval, nextCard, previewIntervals, today } from './scheduler';
 import * as log from './log';
 import { ensureSample, SAMPLE_VERSION } from './ui/sample';
 import type { Rating } from './types';
@@ -31,43 +31,65 @@ async function rateNext(r: Rating, justAnswered?: string) {
 
 describe('очередь сессии', () => {
   for (const [name, r] of [['Hard', 2], ['Again', 1]] as const) {
-    it(`${name} подряд: та же карточка не возвращается сразу`, async () => {
+    it(`${name} подряд 30 раз: никогда одна и та же карточка два раза подряд, без ожидания`, async () => {
       await importDeck(sample);
       const shown: string[] = [];
       let last: string | undefined;
-      for (let i = 0; i < 40; i++) {
-        const { n, id } = await rateNext(r, last);
-        if (!id) { expect(n.waitUntil).toBeTruthy(); break; }
+      for (let i = 0; i < 30; i++) {
+        const { id } = await rateNext(r, last);
+        expect(id).toBeTruthy(); // карточка есть всегда, экрана ожидания нет
         if (last) expect(id).not.toBe(last);
-        shown.push(id);
+        shown.push(id!);
         last = id;
       }
-      // Hard: все 15 новых проходят по очереди. Again: через минуту карточка снова «к показу» и идёт раньше новых, как в Anki.
-      if (r === 2) expect(new Set(shown.slice(0, 15)).size).toBe(15);
-      else expect(new Set(shown).size).toBeGreaterThan(5);
-      expect(shown[0]).toBe(sample.cards[0].id);
+      if (r === 2) {
+        expect(new Set(shown.slice(0, 15)).size).toBe(15);
+        expect(shown[0]).toBe(sample.cards[0].id);
+      }
     });
   }
 
-  it('единственная карточка после Hard ждёт срока, а не показывается снова', async () => {
+  it('сессия заканчивается, когда все сегодняшние ушли на дни', async () => {
+    await importDeck(sample);
+    let last: string | undefined;
+    let steps = 0;
+    for (; steps < 200; steps++) {
+      const { n, id } = await rateNext(3, last);
+      if (!id) { expect(n.card).toBeUndefined(); break; }
+      last = id;
+    }
+    expect(steps).toBeLessThan(200);
+    const t = await today();
+    expect(t.learningAhead).toHaveLength(0);
+    expect(t.newCards).toHaveLength(0);
+    const states = await db.cardState.toArray();
+    expect(states).toHaveLength(15);
+    expect(states.every(s => s.state === 2)).toBe(true);
+  });
+
+  it('единственная карточка после Hard показывается снова сразу', async () => {
     await importDeck({ id: 'one', title: 'One', cards: [sample.cards[0]] });
     const { id } = await rateNext(2);
-    const n = await nextCard({ justAnswered: id });
-    expect(n.card).toBeUndefined();
-    const waitMs = new Date(n.waitUntil!).getTime() - Date.now();
-    expect(waitMs).toBeGreaterThan(60_000);
-    advance(waitMs + 1000);
     expect((await nextCard({ justAnswered: id })).card?.id).toBe(id);
   });
 
-  it('лимит новых в день соблюдается, повторы идут сверх лимита', async () => {
+  it('лимит новых в день соблюдается', async () => {
     await saveSettings({ newPerDay: 3 });
     await importDeck(sample);
     let last: string | undefined;
-    for (let i = 0; i < 3; i++) last = (await rateNext(3, last)).id;
+    for (let i = 0; i < 3; i++) last = (await rateNext(4, last)).id;
     const t = await today();
     expect(t.newCards).toHaveLength(0);
     expect(t.newDoneToday).toBe(3);
+  });
+
+  it('сводка дня считает новые, оценки и «Снова»', async () => {
+    await importDeck(sample);
+    const a = await rateNext(1);
+    const b = await rateNext(3, a.id);
+    await rateNext(3, b.id);
+    const sum = await daySummary();
+    expect(sum).toMatchObject({ newCards: 3, reviews: 3, again: 1 });
   });
 });
 
@@ -132,6 +154,7 @@ describe('колода-пример', () => {
     advance(60 * 60_000);
     const t = await today();
     expect(t.due.map(s => s.cardId)).not.toContain('tell-tale-heart:vex');
+    expect(t.learningAhead.map(s => s.cardId)).not.toContain('tell-tale-heart:vex');
     expect((await nextCard()).card?.id).toBe(sample.cards[0].id);
   });
 
