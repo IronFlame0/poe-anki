@@ -142,7 +142,8 @@ mark { background: none; color: var(--accent-2); font-style: normal; font-weight
 .strip .g-ivl { font-style: italic; font-size: 14px; color: var(--muted); }
 .g1 .g-label { color: var(--accent-2); }
 .g2 .g-label, .g4 .g-label { color: var(--muted); }
-.g3::after { opacity: 1 !important; box-shadow: 0 0 10px var(--accent-2); }
+.strip button:focus-visible { outline: none; background: linear-gradient(var(--surface), var(--surface)), var(--bg); }
+.strip button:focus-visible::after { opacity: 1; box-shadow: 0 0 10px var(--accent-2); }
 .strip .reveal { width: 100%; }
 .reveal .g-label { color: var(--text); }
 .strip kbd {
