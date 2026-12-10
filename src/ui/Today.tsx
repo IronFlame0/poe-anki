@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { today, type Today } from '../scheduler';
-import { db, getMeta, setMeta } from '../storage/local';
-import { loadSample } from './sample';
+import { db } from '../storage/local';
+import { ensureSample, loadSample } from './sample';
 import { plural } from './text';
 
 export function TodayScreen({ onStart, onDecks }: { onStart: () => void; onDecks: () => void }) {
@@ -10,11 +10,8 @@ export function TodayScreen({ onStart, onDecks }: { onStart: () => void; onDecks
   const [msg, setMsg] = useState('');
 
   const load = async () => {
-    // Первый запуск: сразу кладём колоду-пример, чтобы можно было начинать без лишних шагов.
-    if ((await db.decks.count()) === 0 && !(await getMeta('sampleSeeded', false))) {
-      try { await loadSample(); await setMeta('sampleSeeded', true); }
-      catch (e) { setMsg('Не удалось загрузить колоду-пример: ' + (e instanceof Error ? e.message : String(e))); }
-    }
+    try { await ensureSample(); }
+    catch (e) { setMsg('Не удалось загрузить колоду-пример: ' + (e instanceof Error ? e.message : String(e))); }
     setT(await today()); setDecks(await db.decks.count());
   };
   useEffect(() => { load(); }, []);

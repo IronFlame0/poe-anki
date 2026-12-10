@@ -1,285 +1,240 @@
 {
-  "id": "tell-tale-heart",
-  "title": "The Tell-Tale Heart (пример)",
+  "id": "tell-tale-heart-sample",
+  "title": "The Tell-Tale Heart · пример",
   "order": 1,
+  "sample": true,
+  "version": 2,
   "cards": [
     {
-      "id": "tell-tale-heart:vex",
-      "word": "vex",
-      "pos": "verb",
-      "ipa": "/veks/",
-      "example": "The constant noise from the street began to **vex** her.",
-      "translation": "раздражать, досаждать",
-      "synonyms": [
-        "annoy",
-        "irritate"
-      ],
-      "exampleTranslation": "Постоянный шум с улицы начал её раздражать.",
-      "updatedAt": "2026-12-10T12:00:00Z"
-    },
-    {
-      "id": "tell-tale-heart:dissimulation",
-      "word": "dissimulation",
+      "id": "tell-tale-heart-sample:heart",
+      "word": "heart",
       "pos": "noun",
-      "ipa": "/dɪˌsɪmjʊˈleɪʃən/",
-      "example": "He hid his anger with careful **dissimulation**.",
-      "translation": "притворство, скрывание истинных чувств",
-      "synonyms": [
-        "pretence",
-        "concealment"
-      ],
-      "exampleTranslation": "Он прятал гнев за тщательным притворством.",
-      "updatedAt": "2026-12-10T12:00:00Z"
+      "ipa": "/hɑːt/",
+      "example": "My **heart** was beating fast after the run.",
+      "translation": "сердце",
+      "exampleTranslation": "После пробежки у меня быстро билось сердце.",
+      "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
-      "id": "tell-tale-heart:sagacity",
-      "word": "sagacity",
+      "id": "tell-tale-heart-sample:eye",
+      "word": "eye",
       "pos": "noun",
-      "ipa": "/səˈɡæsɪti/",
-      "example": "Her **sagacity** in business made the family rich.",
-      "translation": "проницательность, прозорливость",
-      "synonyms": [
-        "wisdom",
-        "shrewdness"
-      ],
-      "exampleTranslation": "Её деловая проницательность сделала семью богатой.",
-      "updatedAt": "2026-12-10T12:00:00Z"
+      "ipa": "/aɪ/",
+      "example": "She has one blue **eye** and one green.",
+      "translation": "глаз",
+      "exampleTranslation": "У неё один глаз голубой, а другой зелёный.",
+      "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
-      "id": "tell-tale-heart:cautiously",
-      "word": "cautiously",
-      "pos": "adverb",
-      "ipa": "/ˈkɔːʃəsli/",
-      "example": "The cat crossed the icy roof **cautiously**.",
-      "translation": "осторожно",
-      "synonyms": [
-        "carefully",
-        "warily"
-      ],
-      "exampleTranslation": "Кот осторожно перебрался через обледеневшую крышу.",
-      "updatedAt": "2026-12-10T12:00:00Z"
-    },
-    {
-      "id": "tell-tale-heart:stealthily",
-      "word": "stealthily",
-      "pos": "adverb",
-      "ipa": "/ˈstelθɪli/",
-      "example": "The thief moved **stealthily** along the corridor.",
-      "translation": "крадучись, украдкой",
-      "synonyms": [
-        "furtively",
-        "quietly"
-      ],
-      "exampleTranslation": "Вор крадучись пробирался по коридору.",
-      "updatedAt": "2026-12-10T12:00:00Z"
-    },
-    {
-      "id": "tell-tale-heart:vulture",
-      "word": "vulture",
-      "pos": "noun",
-      "ipa": "/ˈvʌltʃə/",
-      "example": "A **vulture** circled slowly above the desert.",
-      "translation": "гриф, стервятник",
-      "synonyms": [],
-      "exampleTranslation": "Над пустыней медленно кружил гриф.",
-      "updatedAt": "2026-12-10T12:00:00Z"
-    },
-    {
-      "id": "tell-tale-heart:hearken",
-      "word": "hearken",
-      "pos": "verb",
-      "ipa": "/ˈhɑːkən/",
-      "example": "The old song asks us to **hearken** to the wind.",
-      "translation": "внимать, прислушиваться",
-      "synonyms": [
-        "listen",
-        "heed"
-      ],
-      "exampleTranslation": "Старая песня зовёт нас прислушаться к ветру.",
-      "poeNote": "архаичное и книжное слово; сегодня говорят listen.",
-      "updatedAt": "2026-12-10T12:00:00Z"
-    },
-    {
-      "id": "tell-tale-heart:stifled",
-      "word": "stifled",
+      "id": "tell-tale-heart-sample:old",
+      "word": "old",
       "pos": "adjective",
-      "ipa": "/ˈstaɪfəld/",
-      "example": "She gave a **stifled** laugh during the lecture.",
-      "translation": "сдавленный, приглушённый",
+      "ipa": "/əʊld/",
+      "example": "My grandfather is a kind **old** man.",
+      "translation": "старый, пожилой",
       "synonyms": [
-        "muffled",
-        "suppressed"
+        "elderly"
       ],
-      "exampleTranslation": "Во время лекции она сдавленно рассмеялась.",
-      "updatedAt": "2026-12-10T12:00:00Z"
+      "exampleTranslation": "Мой дедушка — добрый пожилой человек.",
+      "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
-      "id": "tell-tale-heart:crevice",
-      "word": "crevice",
+      "id": "tell-tale-heart-sample:night",
+      "word": "night",
       "pos": "noun",
-      "ipa": "/ˈkrevɪs/",
-      "example": "A small lizard hid in a **crevice** in the wall.",
-      "translation": "щель, трещина",
-      "synonyms": [
-        "crack",
-        "fissure"
-      ],
-      "exampleTranslation": "Маленькая ящерица спряталась в щели стены.",
-      "updatedAt": "2026-12-10T12:00:00Z"
+      "ipa": "/naɪt/",
+      "example": "I could not sleep last **night**.",
+      "translation": "ночь",
+      "exampleTranslation": "Я не мог уснуть прошлой ночью.",
+      "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
-      "id": "tell-tale-heart:scantling",
-      "word": "scantling",
+      "id": "tell-tale-heart-sample:lantern",
+      "word": "lantern",
       "pos": "noun",
-      "ipa": "/ˈskæntlɪŋ/",
-      "example": "The builders laid the floorboards across the **scantlings**.",
-      "translation": "брус, балка (под полом)",
+      "ipa": "/ˈlæntən/",
+      "example": "He carried a **lantern** into the dark garden.",
+      "translation": "фонарь (переносной)",
       "synonyms": [
-        "beam",
-        "joist"
+        "lamp"
       ],
-      "exampleTranslation": "Строители уложили половицы поперёк балок.",
-      "poeNote": "у По — балки под половицами; в современном языке слово почти не встречается.",
-      "updatedAt": "2026-12-10T12:00:00Z"
+      "exampleTranslation": "Он понёс фонарь в тёмный сад.",
+      "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
-      "id": "tell-tale-heart:suavity",
-      "word": "suavity",
+      "id": "tell-tale-heart-sample:floor",
+      "word": "floor",
       "pos": "noun",
-      "ipa": "/ˈswɑːvɪti/",
-      "example": "The diplomat answered every question with perfect **suavity**.",
-      "translation": "учтивость, обходительность",
-      "synonyms": [
-        "politeness",
-        "charm"
-      ],
-      "exampleTranslation": "Дипломат отвечал на каждый вопрос с безупречной учтивостью.",
-      "updatedAt": "2026-12-10T12:00:00Z"
+      "ipa": "/flɔː/",
+      "example": "The keys fell on the kitchen **floor**.",
+      "translation": "пол",
+      "exampleTranslation": "Ключи упали на пол в кухне.",
+      "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
-      "id": "tell-tale-heart:audacity",
-      "word": "audacity",
+      "id": "tell-tale-heart-sample:bed",
+      "word": "bed",
       "pos": "noun",
-      "ipa": "/ɔːˈdæsɪti/",
-      "example": "Nobody could believe the **audacity** of his plan.",
-      "translation": "дерзость, смелость",
-      "synonyms": [
-        "boldness",
-        "daring"
-      ],
-      "exampleTranslation": "Никто не мог поверить в дерзость его замысла.",
-      "updatedAt": "2026-12-10T12:00:00Z"
+      "ipa": "/bed/",
+      "example": "The children are already in **bed**.",
+      "translation": "кровать, постель",
+      "exampleTranslation": "Дети уже в постели.",
+      "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
-      "id": "tell-tale-heart:derision",
-      "word": "derision",
+      "id": "tell-tale-heart-sample:door",
+      "word": "door",
       "pos": "noun",
-      "ipa": "/dɪˈrɪʒən/",
-      "example": "His first paintings were met with **derision**.",
-      "translation": "насмешка, издёвка",
-      "synonyms": [
-        "mockery",
-        "scorn"
-      ],
-      "exampleTranslation": "Его первые картины встретили насмешками.",
-      "updatedAt": "2026-12-10T12:00:00Z"
+      "ipa": "/dɔː/",
+      "example": "Please close the **door** behind you.",
+      "translation": "дверь",
+      "exampleTranslation": "Пожалуйста, закрой за собой дверь.",
+      "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
-      "id": "tell-tale-heart:mockery",
-      "word": "mockery",
+      "id": "tell-tale-heart-sample:watch",
+      "word": "watch",
       "pos": "noun",
-      "ipa": "/ˈmɒkəri/",
-      "example": "The trial was a **mockery** of justice.",
-      "translation": "издевательство, насмешка",
-      "synonyms": [
-        "ridicule",
-        "travesty"
-      ],
-      "exampleTranslation": "Этот суд был издевательством над правосудием.",
-      "updatedAt": "2026-12-10T12:00:00Z"
+      "ipa": "/wɒtʃ/",
+      "example": "My **watch** stopped at midnight.",
+      "translation": "часы (наручные)",
+      "exampleTranslation": "Мои часы остановились в полночь.",
+      "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
-      "id": "tell-tale-heart:vehemently",
-      "word": "vehemently",
-      "pos": "adverb",
-      "ipa": "/ˈviːəməntli/",
-      "example": "She **vehemently** denied every accusation.",
-      "translation": "яростно, горячо",
-      "synonyms": [
-        "fiercely",
-        "passionately"
-      ],
-      "exampleTranslation": "Она яростно отрицала все обвинения.",
-      "updatedAt": "2026-12-10T12:00:00Z"
-    },
-    {
-      "id": "tell-tale-heart:gesticulation",
-      "word": "gesticulation",
-      "pos": "noun",
-      "ipa": "/dʒeˌstɪkjʊˈleɪʃən/",
-      "example": "The speaker's wild **gesticulation** distracted the audience.",
-      "translation": "жестикуляция",
-      "synonyms": [
-        "gesturing"
-      ],
-      "exampleTranslation": "Бурная жестикуляция оратора отвлекала слушателей.",
-      "updatedAt": "2026-12-10T12:00:00Z"
-    },
-    {
-      "id": "tell-tale-heart:dissemble",
-      "word": "dissemble",
+      "id": "tell-tale-heart-sample:hear",
+      "word": "hear",
       "pos": "verb",
-      "ipa": "/dɪˈsembəl/",
-      "example": "Stop trying to **dissemble** and tell me the truth.",
-      "translation": "притворяться, скрывать (чувства, намерения)",
+      "ipa": "/hɪə/",
+      "example": "Can you **hear** the rain on the roof?",
+      "translation": "слышать",
       "synonyms": [
-        "pretend",
-        "feign"
+        "listen"
       ],
-      "exampleTranslation": "Хватит притворяться, скажи мне правду.",
-      "updatedAt": "2026-12-10T12:00:00Z"
+      "exampleTranslation": "Слышишь дождь по крыше?",
+      "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
-      "id": "tell-tale-heart:hypocritical",
-      "word": "hypocritical",
+      "id": "tell-tale-heart-sample:beat",
+      "word": "beat",
+      "pos": "verb",
+      "ipa": "/biːt/",
+      "example": "Her heart began to **beat** faster.",
+      "translation": "биться, стучать",
+      "synonyms": [
+        "pound"
+      ],
+      "exampleTranslation": "Её сердце забилось быстрее.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:loud",
+      "word": "loud",
       "pos": "adjective",
-      "ipa": "/ˌhɪpəˈkrɪtɪkəl/",
-      "example": "It is **hypocritical** to preach thrift and spend lavishly.",
-      "translation": "лицемерный",
+      "ipa": "/laʊd/",
+      "example": "The music next door is too **loud**.",
+      "translation": "громкий",
       "synonyms": [
-        "insincere",
-        "two-faced"
+        "noisy"
       ],
-      "exampleTranslation": "Лицемерно проповедовать бережливость и сорить деньгами.",
-      "updatedAt": "2026-12-10T12:00:00Z"
+      "exampleTranslation": "Музыка у соседей слишком громкая.",
+      "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
-      "id": "tell-tale-heart:acute",
-      "word": "acute",
-      "pos": "adjective",
-      "ipa": "/əˈkjuːt/",
-      "example": "Dogs have an **acute** sense of smell.",
-      "translation": "острый, обострённый",
-      "synonyms": [
-        "sharp",
-        "keen"
-      ],
-      "exampleTranslation": "У собак острое обоняние.",
-      "updatedAt": "2026-12-10T12:00:00Z"
-    },
-    {
-      "id": "tell-tale-heart:foresight",
-      "word": "foresight",
+      "id": "tell-tale-heart-sample:fear",
+      "word": "fear",
       "pos": "noun",
-      "ipa": "/ˈfɔːsaɪt/",
-      "example": "Thanks to her **foresight**, we had enough water for the trip.",
-      "translation": "предусмотрительность, дальновидность",
+      "ipa": "/fɪə/",
+      "example": "She has a **fear** of spiders.",
+      "translation": "страх",
       "synonyms": [
-        "prudence",
-        "forethought"
+        "terror"
       ],
-      "exampleTranslation": "Благодаря её предусмотрительности воды на поездку хватило.",
-      "updatedAt": "2026-12-10T12:00:00Z"
+      "exampleTranslation": "Она боится пауков.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:mad",
+      "word": "mad",
+      "pos": "adjective",
+      "ipa": "/mæd/",
+      "example": "People thought the old painter was **mad**.",
+      "translation": "сумасшедший, безумный",
+      "synonyms": [
+        "crazy",
+        "insane"
+      ],
+      "exampleTranslation": "Люди думали, что старый художник сошёл с ума.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:nervous",
+      "word": "nervous",
+      "pos": "adjective",
+      "ipa": "/ˈnɜːvəs/",
+      "example": "I always feel **nervous** before exams.",
+      "translation": "нервный, взволнованный",
+      "synonyms": [
+        "anxious"
+      ],
+      "exampleTranslation": "Перед экзаменами я всегда нервничаю.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:dead",
+      "word": "dead",
+      "pos": "adjective",
+      "ipa": "/ded/",
+      "example": "The plant is **dead** — nobody watered it.",
+      "translation": "мёртвый",
+      "exampleTranslation": "Растение засохло — никто его не поливал.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:knock",
+      "word": "knock",
+      "pos": "verb",
+      "ipa": "/nɒk/",
+      "example": "Someone **knocked** at the door late at night.",
+      "translation": "стучать (в дверь)",
+      "exampleTranslation": "Кто-то постучал в дверь поздно ночью.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:laugh",
+      "word": "laugh",
+      "pos": "verb",
+      "ipa": "/lɑːf/",
+      "example": "We **laughed** at his funny story.",
+      "translation": "смеяться",
+      "synonyms": [
+        "giggle"
+      ],
+      "exampleTranslation": "Мы смеялись над его смешной историей.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:police",
+      "word": "police",
+      "pos": "noun",
+      "ipa": "/pəˈliːs/",
+      "example": "The neighbours called the **police**.",
+      "translation": "полиция",
+      "exampleTranslation": "Соседи вызвали полицию.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:sound",
+      "word": "sound",
+      "pos": "noun",
+      "ipa": "/saʊnd/",
+      "example": "I heard a strange **sound** in the attic.",
+      "translation": "звук",
+      "synonyms": [
+        "noise"
+      ],
+      "exampleTranslation": "Я услышал странный звук на чердаке.",
+      "updatedAt": "2026-12-10T16:30:00Z"
     }
   ]
 }

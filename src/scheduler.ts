@@ -85,7 +85,9 @@ export interface Today {
 /** Что показывать сейчас. День начинается в 4 утра, как в Anki. */
 export async function today(now = new Date()): Promise<Today> {
   const { newPerDay } = await getSettings();
-  const states = await db.cardState.toArray();
+  // состояния карточек, которых больше нет в колодах (удалённый пример), в очередь не берём
+  const cardIds = new Set((await db.cards.toCollection().primaryKeys()) as string[]);
+  const states = (await db.cardState.toArray()).filter(s => cardIds.has(s.cardId));
   const dayStart = startOfDay(now).toISOString();
   const nowIso = now.toISOString();
   const active = states.filter(s => !s.suspended && s.reps > 0);

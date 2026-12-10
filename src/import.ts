@@ -41,23 +41,32 @@ export function validateDeck(raw: unknown): DeckFile {
     id: o.id.trim(),
     title: typeof o.title === 'string' && o.title.trim() ? o.title.trim() : o.id.trim(),
     order: typeof o.order === 'number' ? o.order : undefined,
+    sample: o.sample === true || undefined,
+    version: typeof o.version === 'number' ? o.version : undefined,
     cards,
   };
 }
 
 export interface ImportResult { title: string; added: number; updated: number }
 
-/** Импорт колоды. Повторный импорт обновляет тексты по id; прогресс в логе событий не трогается. */
-export async function importDeck(raw: unknown): Promise<ImportResult> {
+/**
+ * Импорт колоды. Повторный импорт обновляет тексты по id; прогресс в логе событий не трогается.
+ * replace: карточки колоды, которых нет в файле, удаляются (их события остаются в логе, в очередь они не попадут).
+ */
+export async function importDeck(raw: unknown, opts: { replace?: boolean } = {}): Promise<ImportResult> {
   const deck = validateDeck(raw);
   return db.transaction('rw', db.decks, db.cards, async () => {
     const prev = await db.decks.get(deck.id);
     const order = deck.order ?? prev?.order ?? ((await db.decks.orderBy('order').last())?.order ?? 0) + 1;
-    const d: Deck = { id: deck.id, title: deck.title, order, importedAt: new Date().toISOString() };
+    const d: Deck = { id: deck.id, title: deck.title, order, importedAt: new Date().toISOString(), sample: deck.sample, version: deck.version };
     await db.decks.put(d);
     const existing = new Set((await db.cards.where('deckId').equals(deck.id).primaryKeys()) as string[]);
     const stored: StoredCard[] = deck.cards.map((c, ord) => ({ ...c, deckId: deck.id, ord }));
     await db.cards.bulkPut(stored);
+    if (opts.replace) {
+      const keep = new Set(stored.map(c => c.id));
+      await db.cards.bulkDelete([...existing].filter(id => !keep.has(id)));
+    }
     const updated = stored.filter(c => existing.has(c.id)).length;
     return { title: d.title, added: stored.length - updated, updated };
   });
@@ -70,7 +79,7 @@ export async function exportAll() {
     version: 1,
     exportedAt: new Date().toISOString(),
     decks: await Promise.all((await db.decks.orderBy('order').toArray()).map(async d => ({
-      id: d.id, title: d.title, order: d.order,
+      id: d.id, title: d.title, order: d.order, sample: d.sample, version: d.version,
       cards: (await db.cards.where('[deckId+ord]').between([d.id, -Infinity], [d.id, Infinity]).toArray())
         .map(({ deckId, ord, ...c }) => c),
     }))),

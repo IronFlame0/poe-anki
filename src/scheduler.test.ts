@@ -5,6 +5,7 @@ import { db, saveSettings } from './storage/local';
 import { importDeck } from './import';
 import { fmtInterval, nextCard, previewIntervals, today } from './scheduler';
 import * as log from './log';
+import { ensureSample, SAMPLE_VERSION } from './ui/sample';
 import type { Rating } from './types';
 
 const sample = JSON.parse(readFileSync(new URL('../public/decks/tell-tale-heart.sample.json', import.meta.url), 'utf8'));
@@ -44,7 +45,7 @@ describe('очередь сессии', () => {
       // Hard: все 15 новых проходят по очереди. Again: через минуту карточка снова «к показу» и идёт раньше новых, как в Anki.
       if (r === 2) expect(new Set(shown.slice(0, 15)).size).toBe(15);
       else expect(new Set(shown).size).toBeGreaterThan(5);
-      expect(shown[0]).toBe('tell-tale-heart:vex');
+      expect(shown[0]).toBe(sample.cards[0].id);
     });
   }
 
@@ -97,5 +98,47 @@ describe('undo', () => {
     const ev = await log.review(id, 1);
     await log.undo(ev);
     expect(await db.cardState.get(id)).toEqual(before);
+  });
+});
+
+describe('колода-пример', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify(sample)));
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('версия в файле совпадает с SAMPLE_VERSION', () => expect(sample.version).toBe(SAMPLE_VERSION));
+
+  it('первый запуск кладёт пример, повторный ничего не задваивает', async () => {
+    await Promise.all([ensureSample(), ensureSample()]);
+    await ensureSample();
+    expect(await db.decks.count()).toBe(1);
+    expect(await db.cards.count()).toBe(sample.cards.length);
+  });
+
+  it('старый пример заменяется, свои колоды и лог не трогаются', async () => {
+    const legacy = { id: 'tell-tale-heart', title: 'The Tell-Tale Heart (пример)', order: 1,
+      cards: [{ id: 'tell-tale-heart:vex', word: 'vex' }, { id: 'tell-tale-heart:sagacity', word: 'sagacity' }] };
+    const mine = { id: 'my-deck', title: 'Моя', order: 2, cards: [{ id: 'my:cat', word: 'cat' }] };
+    await importDeck(legacy);
+    await importDeck(mine);
+    await log.review('tell-tale-heart:vex', 1);
+    await ensureSample();
+    const ids = (await db.decks.toArray()).map(d => d.id).sort();
+    expect(ids).toEqual(['my-deck', sample.id].sort());
+    expect(await db.cards.where('deckId').equals('tell-tale-heart').count()).toBe(0);
+    expect(await db.events.count()).toBe(1);
+    // старая карточка с прогрессом не попадает в очередь
+    advance(60 * 60_000);
+    const t = await today();
+    expect(t.due.map(s => s.cardId)).not.toContain('tell-tale-heart:vex');
+    expect((await nextCard()).card?.id).toBe(sample.cards[0].id);
+  });
+
+  it('пример старой версии обновляется с удалением лишних карточек', async () => {
+    await importDeck({ ...sample, version: 1, cards: [...sample.cards, { id: sample.id + ':extra', word: 'extra' }] });
+    await ensureSample();
+    expect(await db.cards.get(sample.id + ':extra')).toBeUndefined();
+    expect((await db.decks.get(sample.id))?.version).toBe(SAMPLE_VERSION);
   });
 });

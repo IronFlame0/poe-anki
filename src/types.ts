@@ -23,6 +23,9 @@ export interface DeckFile {
   id: string;
   title: string;
   order?: number;
+  /** колода-пример из public/decks; обновляется приложением по version */
+  sample?: boolean;
+  version?: number;
   cards: DeckCard[];
 }
 
@@ -31,6 +34,8 @@ export interface Deck {
   title: string;
   order: number;
   importedAt: string;
+  sample?: boolean;
+  version?: number;
 }
 
 export type Rating = 1 | 2 | 3 | 4;
