@@ -12,21 +12,21 @@
     --bg: #ece3d0; --bg2: #ddd0b6; --surface: rgba(255, 250, 238, .55);
     --text: #1c1512; --muted: #6a5a4c; --border: #c3b291;
     --accent: #7a1010; --accent-2: #a31b1b; --vignette: rgba(60, 35, 15, .28);
-    --glass: rgba(120, 90, 40, .10); --glass-red: rgba(163, 27, 27, .16); --lead: #8f7d5f;
+    --glass: rgba(120, 90, 40, .10); --glass-red: rgba(163, 27, 27, .16); --lead: #a8956f;
     --candle: rgba(255, 170, 70, .55);
   }
   @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
     --bg: #0b0909; --bg2: #171010; --surface: rgba(255, 240, 230, .025);
     --text: #e2d8cb; --muted: #8d8175; --border: #2c2220;
     --accent: #b3261e; --accent-2: #e04a3c; --vignette: rgba(0, 0, 0, .75);
-    --glass: rgba(255, 220, 180, .03); --glass-red: rgba(179, 38, 30, .16); --lead: #3a2d29;
+    --glass: rgba(255, 220, 180, .03); --glass-red: rgba(179, 38, 30, .16); --lead: #4d3c35;
     --candle: rgba(255, 150, 60, .35);
   } }
   :root[data-theme=dark] {
     --bg: #0b0909; --bg2: #171010; --surface: rgba(255, 240, 230, .025);
     --text: #e2d8cb; --muted: #8d8175; --border: #2c2220;
     --accent: #b3261e; --accent-2: #e04a3c; --vignette: rgba(0, 0, 0, .75);
-    --glass: rgba(255, 220, 180, .03); --glass-red: rgba(179, 38, 30, .16); --lead: #3a2d29;
+    --glass: rgba(255, 220, 180, .03); --glass-red: rgba(179, 38, 30, .16); --lead: #4d3c35;
     --candle: rgba(255, 150, 60, .35);
   }
   * { box-sizing: border-box; }
@@ -66,23 +66,23 @@
   .arches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .arches.single { grid-template-columns: 1fr; }
   .arch {
-    --shape: polygon(0 100%, 0 40%, 4% 26%, 12% 13%, 25% 4%, 50% 0, 75% 4%, 88% 13%, 96% 26%, 100% 40%, 100% 100%);
+    --shape: polygon(0 100%, 0.0% 52.0%, 0.8% 43.2%, 3.1% 35.1%, 7.0% 27.6%, 12.5% 20.8%, 19.5% 14.6%, 28.1% 9.1%, 38.3% 4.2%, 50.0% 0.0%, 61.7% 4.2%, 71.9% 9.1%, 80.5% 14.6%, 87.5% 20.8%, 93.0% 27.6%, 96.9% 35.1%, 99.2% 43.2%, 100.0% 52.0%, 100% 100%);
     position: relative; height: 104px; clip-path: var(--shape); background: var(--lead);
   }
-  .single .arch { --shape: polygon(0 100%, 0 46%, 2% 32%, 6% 20%, 14% 9%, 28% 2%, 50% 0, 72% 2%, 86% 9%, 94% 20%, 98% 32%, 100% 46%, 100% 100%); height: 88px; }
+  .single .arch { --shape: polygon(0 100%, 0.0% 62.0%, 0.5% 53.6%, 2.0% 45.6%, 4.5% 38.2%, 8.0% 31.2%, 12.5% 24.8%, 18.0% 18.8%, 24.5% 13.4%, 32.0% 8.4%, 40.5% 4.0%, 50.0% 0.0%, 59.5% 4.0%, 68.0% 8.4%, 75.5% 13.4%, 82.0% 18.8%, 87.5% 24.8%, 92.0% 31.2%, 95.5% 38.2%, 98.0% 45.6%, 99.5% 53.6%, 100.0% 62.0%, 100% 100%); height: 88px; }
   .arch .pane {
     position: absolute; inset: 2px; clip-path: var(--shape); overflow: hidden;
     background:
-      linear-gradient(var(--lead), var(--lead)) 50% 0 / 1px 46% no-repeat,
-      linear-gradient(var(--lead), var(--lead)) 0 44% / 100% 1px no-repeat,
+      linear-gradient(var(--lead), var(--lead)) 50% 0 / 1px 34% no-repeat,
+      linear-gradient(var(--lead), var(--lead)) 0 34% / 100% 1px no-repeat,
       radial-gradient(ellipse at 50% 18%, var(--glass), transparent 70%),
       var(--bg);
     display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 12px; gap: 1px;
   }
-  .single .arch .pane { background: linear-gradient(var(--lead), var(--lead)) 0 42% / 100% 1px no-repeat, radial-gradient(ellipse at 50% 18%, var(--glass), transparent 70%), var(--bg); }
+  .single .arch .pane { background: linear-gradient(var(--lead), var(--lead)) 0 40% / 100% 1px no-repeat, radial-gradient(ellipse at 50% 18%, var(--glass), transparent 70%), var(--bg); }
   .arch.red .pane { background:
-      linear-gradient(var(--lead), var(--lead)) 50% 0 / 1px 46% no-repeat,
-      linear-gradient(var(--lead), var(--lead)) 0 44% / 100% 1px no-repeat,
+      linear-gradient(var(--lead), var(--lead)) 50% 0 / 1px 34% no-repeat,
+      linear-gradient(var(--lead), var(--lead)) 0 34% / 100% 1px no-repeat,
       radial-gradient(ellipse at 50% 20%, var(--glass-red), transparent 85%),
       linear-gradient(var(--glass-red), var(--glass-red)), var(--bg); }
   .arch.red .lbl { color: var(--accent-2); }
