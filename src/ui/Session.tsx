@@ -12,7 +12,7 @@ function untilText(iso: string): string {
   return 'в ' + new Date(iso).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
 }
 
-const GRADES: [Rating, string][] = [[1, 'Again'], [2, 'Hard'], [3, 'Good'], [4, 'Easy']];
+const GRADES: [Rating, string][] = [[1, 'Снова'], [2, 'Трудно'], [3, 'Хорошо'], [4, 'Легко']];
 
 export function SessionScreen({ onExit }: { onExit: () => void }) {
   const [card, setCard] = useState<StoredCard | null | undefined>(undefined);
@@ -139,11 +139,16 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
       {card && (
         <div class="answer-bar">
           {!shown ? (
-            <button class="primary reveal" onClick={() => setShown(true)}>Показать ответ <kbd>пробел</kbd></button>
+            <div class="strip">
+              <button class="reveal" onClick={() => setShown(true)}>
+                <span class="g-label">Показать ответ</span>
+                <span class="g-ivl">коснитесь или нажмите пробел</span>
+              </button>
+            </div>
           ) : (
-            <div class="grades">
+            <div class="strip grades">
               {GRADES.map(([r, label]) => (
-                <button key={r} class={'grade g' + r} onClick={() => grade(r)}>
+                <button key={r} class={'g' + r} onClick={() => grade(r)}>
                   <span class="g-label">{label}</span>
                   <span class="g-ivl">{ivl[r]}</span>
                   <kbd>{r}</kbd>

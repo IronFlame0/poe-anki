@@ -2,7 +2,7 @@ import { importDeck } from '../import';
 import { db, getMeta, setMeta } from '../storage/local';
 
 /** Должна совпадать с version в public/decks/tell-tale-heart.sample.json. */
-export const SAMPLE_VERSION = 2;
+export const SAMPLE_VERSION = 3;
 const SAMPLE_URL = () => import.meta.env.BASE_URL + 'decks/tell-tale-heart.sample.json';
 /** Так назывался первый пример (без поля version). */
 const LEGACY_SAMPLE_ID = 'tell-tale-heart';
