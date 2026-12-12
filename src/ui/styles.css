@@ -182,3 +182,7 @@ summary { margin-bottom: 12px; }
 .tool textarea, .tool input:not([type=checkbox]) { display:block; width:100%; min-width:0; max-width:100%; font:inherit; color:var(--text); background:var(--surface); padding:8px; border:1px solid var(--border); margin-top:5px; }
 .tool textarea { overflow-wrap:anywhere; }
 .tool button { min-height:44px; }
+.report { margin-top:20px; }
+.report summary { color:var(--muted); font-size:16px; }
+.tool select { font: inherit; color:var(--text); background:var(--surface); padding:6px; margin:8px 0; }
+.tool li,.tool p {overflow-wrap:anywhere}

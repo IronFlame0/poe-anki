@@ -1,3 +1,4 @@
+import { Report } from './Account';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { nextCard, previewIntervals, today } from '../scheduler';
 import { Finished } from './Finished';
@@ -10,6 +11,7 @@ import { Marked } from './text';
 import './seals.css';
 import { stamp, turn } from './turn';
 
+const ipa:Record<string,string> = {close:'/kləʊz/',use:'/juːz/',lead:'/liːd/',tear:'/tɪə/'};
 const ROMAN: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
 const GRADES: [Rating, string][] = [[1, 'Снова'], [2, 'Трудно'], [3, 'Хорошо'], [4, 'Легко']];
 
@@ -68,6 +70,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.key === ' ' || e.key === 'Enter') && e.target instanceof HTMLElement && e.target.closest('.example-hint, .known, .speak')) return;
+      if (e.target instanceof HTMLElement && e.target.closest('.report')) return;
       if (busy.current || e.repeat || e.target instanceof HTMLInputElement) return;
       if (!card && (e.key === ' ' || e.key === 'Enter')) return;
       if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); undo(); return; }
@@ -105,7 +108,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
             <h2 class="word">{card.word}</h2>
             <p class="meta">
               {definition?.pos && <span class="pos">{definition?.pos}</span>}
-              {card.ipa && <span class="ipa">{card.ipa}</span>}
+              {card.ipa && <span class="ipa">{ipa[card.word] ?? card.ipa}</span>}
               <Voice word={card.word} />
             </p>
             {example?.[0] && <p class="example"><Marked text={example?.[0]} /></p>}
@@ -119,6 +122,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
               {definition?.translation && <p class="translation">{definition?.translation}</p>}
               {card.synonyms?.length ? <p class="synonyms">{card.synonyms.join(', ')}</p> : null}
               {card.forms && <p class="muted">Формы · {card.forms}</p>}
+              <Report cardId={card.id} word={card.word} />
               {card.poeNote && <p class="poe-note"><span>У По:</span> {card.poeNote}</p>}
             </div>
           )}

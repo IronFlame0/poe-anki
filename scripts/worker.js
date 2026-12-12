@@ -23,3 +23,16 @@ self.addEventListener('fetch', event => {
   event.respondWith(caches.open(nameOfCache).then(cache => cache.match(key))
     .then(response => response || fetch(request)));
 });
+
+self.addEventListener('push', event => {
+  event.waitUntil(self.registration.showNotification('Memoria', {
+    body:'Время повторить слова.', icon:new URL('icon-192.png',scope).href, tag:'memoria-daily',
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list => {
+    const open = list.find(client => client.url.startsWith(scope));
+    return open ? open.focus() : self.clients.openWindow(scope);
+  }));
+});

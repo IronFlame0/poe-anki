@@ -1,5 +1,5 @@
+import { Account } from './Account';
 import { Exchange } from './Exchange';
-import { Reminder } from './Reminder';
 import { useEffect, useState } from 'preact/hooks';
 import { db, deviceId, getSettings, type Settings } from '../storage/local';
 
@@ -39,7 +39,7 @@ export function SettingsScreen() {
       </label>
       <p class="muted">{saved ? 'Сохранено.' : 'Повторы идут без лимита.'}</p>
 
-      <Reminder />
+      <Account />
       <Exchange refresh={() => getSettings().then(setS)} />
       <Install />
       <h2>Горячие клавиши</h2>

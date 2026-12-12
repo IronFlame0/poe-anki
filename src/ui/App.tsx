@@ -8,7 +8,7 @@ export type Screen = 'today' | 'session' | 'settings';
 const TABS: [Screen, string][] = [['today', 'Сегодня'], ['settings', 'Настройки']];
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>(new URLSearchParams(location.search).has('disk') ? 'settings' : 'today');
+  const [screen, setScreen] = useState<Screen>(['disk','code','error'].some(k=>new URLSearchParams(location.search).has(k)) ? 'settings' : 'today');
   if (screen === 'session') return <SessionScreen onExit={() => setScreen('today')} />;
   return (
     <div class="wrap">

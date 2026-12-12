@@ -1,3 +1,5 @@
+import extra from './lessons.json';
+const extraLessons = new Map(Object.entries(extra));
 import type { DeckCard } from './types';
 
 const lessons: Record<string, [string, string]> = {
@@ -27,6 +29,8 @@ const lessons: Record<string, [string, string]> = {
 
 export function exampleFor(card: DeckCard) {
   const word = card.word.toLowerCase();
+  const entry = extraLessons.get(word);
+  if (entry) return entry.slice(1);
   if (Object.hasOwn(lessons, word)) return lessons[word];
   if (card.machine || (card.source && card.source !== 'Учебный пример')) return;
   if (card.example && card.exampleTranslation && !/…|\.{3}/.test(card.example + card.exampleTranslation))
@@ -43,6 +47,8 @@ const meanings = new Map<string,[string,string]>([
 ]);
 
 export function meaning(card: DeckCard) {
+  const entry = extraLessons.get(card.word.toLowerCase());
+  if (entry) return {translation:entry[0],pos:entry[3]};
   const pair = meanings.get(card.word.toLowerCase());
   return pair ? {pos:pair[0], translation:pair[1]} : card;
 }

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
-import { calendar } from './ui/Reminder';
+import lessons from './lessons.json';
 import { encode, decode, parsePartner, shareLink, textLimit, type Archive } from './storage/transfer';
 import { additions, basics } from './course';
 import { exampleFor } from './examples';
@@ -37,19 +37,21 @@ it('сводка и личная история несовместимы',async(
   const code=await encode(archive);
   expect(()=>parsePartner(code)).toThrow();
 });
-it('вечерний выбор прошедшего времени переносит начало на завтра',()=>{
-  const result=calendar('08:25',new Date(2026,11,31,20));
-  expect(result).toContain('DTSTART:20270101T082500\r\n');
-  expect(result).toContain('RRULE:FREQ=DAILY');
-  expect(result).toContain('BEGIN:VALARM');
-  expect(()=>calendar('25:01')).toThrow();
+it('новые примеры содержат выделенное слово, значение, перевод и часть речи',()=>{
+  expect(Object.keys(lessons)).toHaveLength(400);
+  for(const [word,[meaning,en,ru,pos]] of Object.entries(lessons)){
+    expect(en.match(/\*\*([^*]+)\*\*/)?.[1].toLowerCase()).toBe(word);
+    expect(en).toMatch(/[.?!]$/);
+    expect(ru).toMatch(/[.?!]$/);
+    expect(meaning && pos).toBeTruthy();
+  }
 });
-it('первые сто слов имеют полные пары, а старые книжные отрывки скрыты',()=>{
+it('первые 500 слов имеют полные пары, а старые книжные отрывки скрыты',()=>{
   const decks:DeckFile[]=JSON.parse(readFileSync(new URL('../public/decks/route.json',import.meta.url),'utf8'));
   const cards=decks.flatMap(d=>d.cards).concat(additions);
   const ready=new Set(cards.filter(c=>exampleFor(c)?.every(Boolean)).map(c=>c.id));
-  expect(basics.slice(0,100).filter(id=>!ready.has(id))).toEqual([]);
-  expect(ready.size).toBe(176);
+  expect(basics.slice(0,500).filter(id=>!ready.has(id))).toEqual([]);
+  expect(ready.size).toBe(550);
   expect(exampleFor({id:'test',word:'bird',example:'…bird…',exampleTranslation:'птица'})).toBeUndefined();
 });
 

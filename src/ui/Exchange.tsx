@@ -59,7 +59,7 @@ export function Exchange({refresh}:{refresh:()=>void}) {
   }
   return <>
     <details class="tool"><summary>Сравнение с напарником</summary>
-      {mine && <Numbers data={mine} label="Я" />}
+      {mine && peer && <Numbers data={mine} label="Я" />}
       {peer && <><Numbers data={peer} label="Напарник" />
         <p class="muted">{new Date(peer.time).toLocaleString('ru-RU')}</p>
         <button onClick={()=>{ localStorage.removeItem(peerKey); setPeer(undefined); setNotice(''); }}>Скрыть сравнение</button></>}
