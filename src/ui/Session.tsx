@@ -6,8 +6,7 @@ import { db } from '../storage/local';
 import type { Rating, ReviewEvent, StoredCard } from '../types';
 import { Marked, speak } from './text';
 import './seals.css';
-
-
+import { stamp, turn } from './turn';
 
 const ROMAN: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
 const GRADES: [Rating, string][] = [[1, 'Снова'], [2, 'Трудно'], [3, 'Хорошо'], [4, 'Легко']];
@@ -20,30 +19,33 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
 
   const [history, setHistory] = useState<ReviewEvent[]>([]);
   const busy = useRef(false);
-
-
+  const page = useRef<HTMLElement>(null);
+  const controls = useRef<HTMLDivElement>(null);
 
   const show = async (c?: StoredCard, opts?: { justAnswered?: string }) => {
     const n = c ? { card: c } : await nextCard(opts);
     const t = await today();
     setLeft({ fresh: t.newCards.length, learning: t.dueLearning + t.learningAhead.length, review: t.dueReview });
     if (n.card) setIvl(await previewIntervals(n.card.id));
+    if (c || opts) turn(page.current, !!c);
     setShown(false);
     setCard(n.card ?? null);
   };
   useEffect(() => { show(); }, []);
 
-  const act = async (cardId: string, fn: () => Promise<ReviewEvent>) => {
+  const act = async (cardId: string, fn: () => Promise<ReviewEvent>, rating?: Rating) => {
     if (busy.current) return;
     busy.current = true;
     try {
-      const ev = await fn();
+      const [ev] = await Promise.all([
+        fn(), rating ? stamp(controls.current?.querySelector<HTMLElement>('.s' + rating + ' .wax')) : undefined,
+      ]);
       setHistory(h => [...h, ev]);
       await show(undefined, { justAnswered: cardId });
     } finally { busy.current = false; }
   };
 
-  const grade = (r: Rating) => card && shown && act(card.id, () => log.review(card.id, r));
+  const grade = (r: Rating) => card && shown && act(card.id, () => log.review(card.id, r), r);
   const suspend = () => card && act(card.id, () => log.suspend(card.id));
   const undo = async () => {
     const last = history[history.length - 1];
@@ -59,7 +61,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return;
+      if (busy.current || e.repeat || e.target instanceof HTMLInputElement) return;
       if (!card && (e.key === ' ' || e.key === 'Enter')) return;
       if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); undo(); return; }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -85,13 +87,13 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
 
       {card === undefined && <p class="muted center">Загрузка…</p>}
       {card === null && (
-        <div class="wrap center">
+        <section class="wrap center" ref={page}>
           <Finished />
           <div class="btns center-btns"><button class="primary" onClick={onExit}>К началу</button></div>
-        </div>
+        </section>
       )}
       {card && (
-        <article class="card" key={card.id}>
+        <article class="card" ref={page} key={card.id}>
           <div class="front">
             <h2 class="word">{card.word}</h2>
             <p class="meta">
@@ -122,7 +124,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
               <kbd>пробел</kbd>
             </button>
           ) : (
-            <div class="seals">
+            <div class="seals" ref={controls}>
               {GRADES.map(([r, label]) => (
                 <button key={r} class={'seal s' + r} onClick={() => grade(r)} aria-label={`${label}, ${ivl[r] ?? ''}`} title={`Клавиша ${r}`}>
                   <span class="wax"><b>{ROMAN[r]}</b></span>

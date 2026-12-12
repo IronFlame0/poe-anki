@@ -69,3 +69,28 @@
   .wax, .ink-line::after { transition: none; }
   .seal:hover .wax { transform: none; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .back { animation: ink-appear 300ms ease-out both; }
+}
+@keyframes ink-appear {
+  from { opacity: 0; filter: blur(3px); transform: translateY(3px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+.turn-leaf {
+  position: fixed; overflow: hidden; pointer-events: none; z-index: 1;
+  contain: layout paint;
+}
+.turn-paper {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at top, var(--bg2), var(--bg));
+}
+.turn-paper .back { animation: none; }
+.turn-fold {
+  position: absolute; top: 0; bottom: 0; width: 22%; margin-left: -18%;
+  border-radius: 0 70% 35% 0 / 0 55% 45% 0;
+  transform-origin: 82% center;
+  background: linear-gradient(90deg, transparent, #1e110945 17%, var(--bg2) 24%,
+    var(--bg) 44%, #c7a876 77%, #6d5030 98%);
+  box-shadow: 12px 8px 25px #130b065c;
+}
