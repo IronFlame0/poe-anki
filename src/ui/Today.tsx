@@ -45,7 +45,7 @@ export function TodayScreen({ onStart }: { onStart: () => void }) {
       <button class="primary big" onClick={onStart}>{t.newDoneToday ? 'Продолжить' : 'Начать'} · {plural(total,'карточка','карточки','карточек')}</button>
     </div> : <Finished crest={false} key={t.limit + ':' + JSON.stringify(enabledSongs())}/>}
     <Songs reload={load}/>
-    <p><a href="/share/challenge-poe/">Маршрут, песни и прогресс вдвоём →</a></p>
+    <p><a href="/share/challenge-poe/">Маршрут, песни и прогресс →</a></p>
     <a class="muted" href={import.meta.env.BASE_URL + 'decks/sources.txt'}>Источники и лицензия словаря</a>
   </section>;
 }

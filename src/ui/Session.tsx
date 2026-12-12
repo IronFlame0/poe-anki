@@ -4,7 +4,9 @@ import { Finished } from './Finished';
 import * as log from '../log';
 import { db } from '../storage/local';
 import type { Rating, ReviewEvent, StoredCard } from '../types';
-import { Marked, speak } from './text';
+import { exampleFor, meaning } from '../examples';
+import { Voice } from './Voice';
+import { Marked } from './text';
 import './seals.css';
 import { stamp, turn } from './turn';
 
@@ -13,6 +15,9 @@ const GRADES: [Rating, string][] = [[1, 'Снова'], [2, 'Трудно'], [3, 
 
 export function SessionScreen({ onExit }: { onExit: () => void }) {
   const [card, setCard] = useState<StoredCard | null | undefined>(undefined);
+  const example = card && exampleFor(card);
+  const definition = card && meaning(card);
+  const [hint, setHint] = useState(false);
   const [shown, setShown] = useState(false);
   const [ivl, setIvl] = useState<Record<number, string>>({});
   const [left, setLeft] = useState({ fresh: 0, learning: 0, review: 0 });
@@ -28,6 +33,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
     setLeft({ fresh: t.newCards.length, learning: t.dueLearning + t.learningAhead.length, review: t.dueReview });
     if (n.card) setIvl(await previewIntervals(n.card.id));
     if (c || opts) turn(page.current, !!c);
+    setHint(false);
     setShown(false);
     setCard(n.card ?? null);
   };
@@ -61,6 +67,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.key === ' ' || e.key === 'Enter') && e.target instanceof HTMLElement && e.target.closest('.example-hint, .known, .speak')) return;
       if (busy.current || e.repeat || e.target instanceof HTMLInputElement) return;
       if (!card && (e.key === ' ' || e.key === 'Enter')) return;
       if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); undo(); return; }
@@ -97,24 +104,24 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
           <div class="front">
             <h2 class="word">{card.word}</h2>
             <p class="meta">
-              {card.pos && <span class="pos">{card.pos}</span>}
+              {definition?.pos && <span class="pos">{definition?.pos}</span>}
               {card.ipa && <span class="ipa">{card.ipa}</span>}
-              <button class="speak" aria-label="Произнести" onClick={() => speak(card.word)}>🔊</button>
+              <Voice word={card.word} />
             </p>
-            {card.example && <p class="example"><Marked text={card.example} /></p>}
+            {example?.[0] && <p class="example"><Marked text={example?.[0]} /></p>}
+            {example?.[1] && (shown || hint
+              ? <p class="ex-tr" lang="ru">{example?.[1]}</p>
+              : <button type="button" class="link example-hint" onClick={() => setHint(true)}>Перевести пример</button>)}
           </div>
           {shown && (
             <div class="back">
               <p class="ornament small">✠</p>
-              {card.translation && <p class="translation">{card.translation}</p>}
+              {definition?.translation && <p class="translation">{definition?.translation}</p>}
               {card.synonyms?.length ? <p class="synonyms">{card.synonyms.join(', ')}</p> : null}
               {card.forms && <p class="muted">Формы · {card.forms}</p>}
-              {card.source && <p class="muted">{card.source}{card.machine && ' · машинный перевод примера'}</p>}
-              {card.exampleTranslation && <p class="ex-tr">{card.exampleTranslation}</p>}
               {card.poeNote && <p class="poe-note"><span>У По:</span> {card.poeNote}</p>}
             </div>
           )}
-          <p class="center"><button class="link quiet" onClick={suspend}>Знаю — не показывать</button></p>
         </article>
       )}
 
@@ -126,7 +133,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
               <kbd>пробел</kbd>
             </button>
           ) : (
-            <div class="seals" ref={controls}>
+            <><div class="seals" ref={controls}>
               {GRADES.map(([r, label]) => (
                 <button key={r} class={'seal s' + r} onClick={() => grade(r)} aria-label={`${label}, ${ivl[r] ?? ''}`} title={`Клавиша ${r}`}>
                   <span class="wax"><b>{ROMAN[r]}</b></span>
@@ -135,6 +142,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
                 </button>
               ))}
             </div>
+            <button class="known" onClick={suspend}>Знаю — не показывать</button></>
           )}
           <svg width="0" height="0" style="position:absolute" aria-hidden="true">
             <filter id="wax-rough"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves={2} seed={7} /><feDisplacementMap in="SourceGraphic" scale={4} /></filter>

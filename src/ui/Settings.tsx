@@ -1,3 +1,5 @@
+import { Exchange } from './Exchange';
+import { Reminder } from './Reminder';
 import { useEffect, useState } from 'preact/hooks';
 import { db, deviceId, getSettings, type Settings } from '../storage/local';
 
@@ -37,6 +39,8 @@ export function SettingsScreen() {
       </label>
       <p class="muted">{saved ? 'Сохранено.' : 'Повторы идут без лимита.'}</p>
 
+      <Reminder />
+      <Exchange refresh={() => getSettings().then(setS)} />
       <Install />
       <h2>Горячие клавиши</h2>
       <p class="muted">Пробел — показать ответ (и «Good», если ответ открыт) · 1–4 — оценка · Ctrl/⌘+Z или U — отменить · Esc — выйти.</p>

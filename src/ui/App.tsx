@@ -15,7 +15,7 @@ export function App() {
       <header class="masthead">
         <img class="crest" alt="" src={import.meta.env.BASE_URL + 'raven.svg'}/>
         <div class="kicker">Эдгар По в оригинале</div>
-        <h1>Слова</h1>
+        <h1>Memoria</h1>
         <nav class="tabs">
           {TABS.map(([id, label]) => (
             <button key={id} class={screen === id ? 'tab active' : 'tab'} onClick={() => setScreen(id)}>{label}</button>
