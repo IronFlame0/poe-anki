@@ -87,7 +87,9 @@ export interface Today {
 export async function today(now = new Date()): Promise<Today> {
   const { newPerDay } = await getSettings();
   // состояния карточек, которых больше нет в колодах (удалённый пример), в очередь не берём
-  const cardIds = new Set((await db.cards.toCollection().primaryKeys()) as string[]);
+  const catalog = await getMeta<string[] | null>('catalog', null);
+  const cards = catalog ? db.cards.where('deckId').anyOf(catalog) : db.cards.toCollection();
+  const cardIds = new Set(await cards.primaryKeys());
   const states = (await db.cardState.toArray()).filter(s => cardIds.has(s.cardId));
   const dayStart = startOfDay(now).toISOString();
   const nowIso = now.toISOString();
@@ -99,7 +101,7 @@ export async function today(now = new Date()): Promise<Today> {
 
   // «не новые»: уже оценённые или приостановленные
   const known = new Set(states.filter(s => s.reps > 0 || s.suspended).map(s => s.cardId));
-  const decks = await db.decks.orderBy('order').toArray();
+  const decks = (await db.decks.orderBy('order').toArray()).filter(d => !catalog || catalog.includes(d.id));
   const focus = await getMeta('focus', '');
   const selected = decks.find(d => d.id === focus);
   const newCards: StoredCard[] = [];

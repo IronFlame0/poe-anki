@@ -2,7 +2,8 @@ import 'fake-indexeddb/auto';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db, saveSettings, setMeta } from './storage/local';
-import { savePersonal, songPairs, importDeck } from './import';
+import { ensureSongs, songDecks } from './catalog';
+import { importDeck } from './import';
 import { daySummary, fmtInterval, nextCard, previewIntervals, today } from './scheduler';
 import * as log from './log';
 import { ensureSample, SAMPLE_VERSION } from './ui/sample';
@@ -140,7 +141,6 @@ describe('маршрут', () => {
     const plan = JSON.parse(readFileSync(new URL('../scripts/route.json', import.meta.url), 'utf8'));
     expect(route.map(d => [d.title, d.cards.length])).toEqual(plan.map(([n,title,,size]) => [title,size+(n===1?35:0)]));
     expect((await today()).newCards.slice(0, 4).map(c => c.word)).toEqual(['I', 'you', 'see', 'hear']);
-    expect(await songPairs("I hear, I HEAR zzzxyz")).toBe('i = я\nhear = слышать\nzzzxyz = ');
   });
 
   it('старый пример заменяется, свои колоды и лог не трогаются', async () => {
@@ -171,12 +171,18 @@ describe('маршрут', () => {
   });
 });
 
-it('дополняет песню без повторов и сохраняет прогресс при правке', async () => {
-  const id = await savePersonal('Song', 'stay = стой\nStay = стой');
+async function installSong(translation: string) {
+  const decks = songDecks([{ id: 'test', title: 'Song', cards: [{id:'stay', word:'stay', translation}] }]);
+  await ensureSongs(decks);
+  return decks[0].id;
+}
+
+it('обновляет общую песню без потери прогресса', async () => {
+  const id = await installSong('стой');
   const first = (await nextCard()).card!;
   await log.review(first.id, 3);
-  await savePersonal('song', 'stay = останься\ncome back — вернись');
-  expect(await db.cards.where('deckId').equals(id).count()).toBe(2);
+  await installSong('останься');
+  expect(await db.cards.where('deckId').equals(id).count()).toBe(1);
   expect((await db.cards.get(first.id))?.translation).toBe('останься');
   expect((await db.cardState.get(first.id))?.reps).toBe(1);
 });
@@ -197,9 +203,30 @@ it('выбор песни ограничивает только новые сл�
   await importDeck(sample);
   await log.review(sample.cards[0].id, 1);
   advance(3600000);
-  const id = await savePersonal('Song', 'stay = останься');
+  const id = await installSong('останься');
   await setMeta('focus', id);
   const t = await today();
   expect(t.newCards.map(c => c.word)).toEqual(['stay']);
   expect(t.due.map(s => s.cardId)).toContain(sample.cards[0].id);
+});
+
+it('сводка содержит только счётчики изучаемых и выученных карточек каталога', async () => {
+  const { progress } = await import('./progress');
+  await importDeck(sample);
+  const song = await installSong('останься');
+  const id = song + ':stay';
+  const event = await log.review(id, 3);
+  await log.review(sample.cards[0].id, 3);
+  await db.cardState.update(sample.cards[0].id, {scheduledDays:21});
+  expect(await progress()).toEqual({[sample.id]:[0,1], [song]:[1,0]});
+  await log.undo(event);
+  expect(await progress()).toEqual({[sample.id]:[0,1]});
+  await log.suspend(sample.cards[0].id);
+  expect(await progress()).toEqual({});
+});
+
+it('отклоняет дубли песен и карточки без перевода', () => {
+  const song = {id:'demo', title:'Demo', cards:[{id:'a', word:'stay', translation:'останься'}]};
+  expect(() => songDecks([song, song])).toThrow();
+  expect(() => songDecks([{...song, cards:[{id:'b',word:'stay'}]}])).toThrow();
 });

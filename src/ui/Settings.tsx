@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'preact/hooks';
 import { db, deviceId, getSettings, saveSettings, type Settings } from '../storage/local';
 
+import { exportAll } from '../import';
+
+async function backup() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(await exportAll())], {type:'application/json'}));
+  Object.assign(document.createElement('a'), {href:url, download:'poe-anki-backup.json'}).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function SettingsScreen() {
   const [s, setS] = useState<Settings | null>(null);
   const [dev, setDev] = useState('');
@@ -13,6 +21,7 @@ export function SettingsScreen() {
   const wipe = async () => {
     if (!confirm('Стереть все колоды и весь прогресс в этом браузере? Если не скачан бэкап, вернуть будет нельзя.')) return;
     await db.delete();
+    localStorage.removeItem('poe:progress:1');
     location.reload();
   };
 
@@ -29,8 +38,8 @@ export function SettingsScreen() {
       <p class="muted">Пробел — показать ответ (и «Good», если ответ открыт) · 1–4 — оценка · Ctrl/⌘+Z или U — отменить · Esc — выйти.</p>
 
       <h2>Устройство</h2>
-      <p class="muted">Идентификатор: <code>{dev}</code>. Всё хранится в IndexedDB этого браузера. Safari может стереть данные сайта, который долго не открывали, — время от времени скачивайте бэкап на экране «Колоды».</p>
-      <div class="btns"><button onClick={wipe}>Стереть локальные данные…</button></div>
+      <p class="muted">Идентификатор: <code>{dev}</code>. Всё хранится в IndexedDB этого браузера. Safari может стереть данные сайта, который долго не открывали, — время от времени скачивайте бэкап.</p>
+      <div class="btns"><button onClick={backup}>Скачать бэкап</button><button onClick={wipe}>Стереть локальные данные…</button></div>
     </section>
   );
 }

@@ -1,12 +1,11 @@
 import { useState } from 'preact/hooks';
 import { TodayScreen } from './Today';
 import { SessionScreen } from './Session';
-import { DecksScreen } from './Decks';
 import { SettingsScreen } from './Settings';
 
-export type Screen = 'today' | 'session' | 'decks' | 'settings';
+export type Screen = 'today' | 'session' | 'settings';
 
-const TABS: [Screen, string][] = [['today', 'Сегодня'], ['decks', 'Колоды'], ['settings', 'Настройки']];
+const TABS: [Screen, string][] = [['today', 'Сегодня'], ['settings', 'Настройки']];
 
 export function App() {
   const [screen, setScreen] = useState<Screen>('today');
@@ -23,10 +22,9 @@ export function App() {
           ))}
         </nav>
       </header>
-      {screen === 'today' && <TodayScreen onStart={() => setScreen('session')} onDecks={() => setScreen('decks')} />}
-      {screen === 'decks' && <DecksScreen />}
+      {screen === 'today' && <TodayScreen onStart={() => setScreen('session')} />}
       {screen === 'settings' && <SettingsScreen />}
-      <footer class="muted foot">Данные хранятся только в этом браузере. Синхронизация с Диском — позже.</footer>
+      <footer class="muted foot">Ваш прогресс хранится в этом браузере.</footer>
     </div>
   );
 }
