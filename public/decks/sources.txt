@@ -18,3 +18,11 @@ https://creativecommons.org/licenses/by-sa/4.0/
 
 Для разбора словоформ использованы списки исключений Princeton WordNet 3.0.
 https://wordnet.princeton.edu/license-and-commercial-use
+
+Для версии 5 использованы LemmInflect, NLTK и eSpeak NG (транскрипции).
+Машинные переводы примеров получены локально моделью Argos Translate en_ru 1.9.
+Машинный перевод и автоматический выбор значения слова могут содержать ошибки.
+https://github.com/bjascob/LemmInflect
+https://www.nltk.org/
+https://github.com/espeak-ng/espeak-ng
+https://www.argosopentech.com/

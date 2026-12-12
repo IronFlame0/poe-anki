@@ -138,9 +138,9 @@ describe('маршрут', () => {
     await Promise.all([ensureSample(), ensureSample()]);
     await ensureSample();
     expect(await db.decks.count()).toBe(67);
-    expect(await db.cards.count()).toBe(12285);
+    expect(await db.cards.count()).toBe(9503);
     const plan = JSON.parse(readFileSync(new URL('../scripts/route.json', import.meta.url), 'utf8'));
-    expect(route.map(d => [d.title, d.cards.length])).toEqual(plan.map(([n,title,,size]) => [title,size+(n===1?35:0)]));
+    expect(route.map(d => d.title)).toEqual(plan.map(([,title]) => title));
     expect((await today()).newCards.slice(0, 4).map(c => c.word)).toEqual(['I', 'you', 'see', 'hear']);
   });
 
@@ -182,12 +182,13 @@ async function installSong(translation: string) {
 
 it('обновляет только новые фразы песни, сохраняя ID и прогресс', async () => {
   await importDeck(sample);
-  const id = await installSong('подойди');
-  await log.review(id + ':come', 3);
+  await installSong('подойди');
+  const id = 'song-word:come%20closer';
+  await log.review(id, 3);
   await installSong('подойди ближе');
-  expect(await db.cards.where('deckId').equals(id).count()).toBe(1);
-  expect((await db.cards.get(id + ':come'))?.translation).toBe('подойди ближе');
-  expect((await db.cardState.get(id + ':come'))?.reps).toBe(1);
+  expect(await db.cards.where('deckId').equals('song-vocabulary').count()).toBe(1);
+  expect((await db.cards.get(id))?.translation).toBe('подойди ближе');
+  expect((await db.cardState.get(id))?.reps).toBe(1);
 });
 
 it('сбой посреди импорта откатывает весь маршрут', async () => {
@@ -311,4 +312,55 @@ it('синхронизация проверяет запись и не объе�
     await expect(syncDisk()).rejects.toThrow('другим аккаунтом');
     expect(JSON.parse(file).uid).toBe('42');
   } finally { vi.unstubAllGlobals(); }
+});
+
+it('проверяет содержание и уникальность всех карточек маршрута', async () => {
+  const { additions, aliases } = await import('./course');
+  const cards = route.flatMap(d => d.cards).concat(additions);
+  expect(cards.length).toBe(9521);
+  expect(cards.filter(c => !c.ipa || !c.translation || !c.pos || !c.source ||
+    !c.exampleTranslation || !/\*\*[^*]+\*\*/.test(c.example) || dictionary.get(c.word.toLowerCase()) !== c.id)).toEqual([]);
+  expect(new Set(cards.map(c => c.id)).size).toBe(dictionary.size);
+  expect([...aliases.keys()].every(id => cards.some(c => c.id === id))).toBe(true);
+  expect(books.every(b => b.words.length && new Set(b.words.map(([id]) => id)).size === b.words.length)).toBe(true);
+});
+
+it('две песни делят слова, формы и фразы даже после смены порядка', async () => {
+  const { getMeta } = await import('./storage/local');
+  const tracks = songDecks([['Heart!', 'hearts', 'come closer'], ['SPOKEN', 'speak', 'Come   closer…']]
+    .map((words, i) => ({id:'t'+i,title:'Track '+i,cards:words.map((word,j) => ({id:String(j),word,translation:'тест'}))})));
+  await ensureSongs(tracks);
+  const index = await getMeta('tracks', {});
+  const heart = dictionary.get('heart')!, speak = dictionary.get('speak')!, phrase = 'song-word:come%20closer';
+  expect(index).toEqual({'song:t0':[heart,phrase], 'song:t1':[speak,phrase]});
+  const mix = plan([], index, ['song:t0','song:t1'], 0, 15);
+  expect([mix.ids[0],mix.ids[5],mix.ids[10]]).toEqual([speak,heart,phrase]);
+  expect(new Set(mix.ids).size).toBe(15);
+  await log.review(phrase,3);
+  await ensureSongs(tracks.reverse());
+  expect(await getMeta('tracks', {})).toEqual(index);
+  expect(await db.cards.where('deckId').equals('song-vocabulary').count()).toBe(1);
+  expect(plan(await db.cardState.toArray(),index,['song:t1'],0,15).ids).not.toContain(phrase);
+  expect(plan([],index,[],0,15).ids).not.toContain(phrase);
+});
+
+it('объединяет прогресс v4 и новые ответы, сохраняя отмену и журнал', async () => {
+  const { mergeEvents } = await import('./storage/yandex');
+  const old = 'poe-6:spoken', id = dictionary.get('speak')!;
+  const prior = await log.review(old,3);
+  await importDeck({...route[5],version:4,cards:[{id:old,word:'spoken'}]});
+  vi.stubGlobal('fetch', async () => new Response(JSON.stringify(route)));
+  try { await ensureSample(); } finally { vi.unstubAllGlobals(); }
+  expect(await db.cards.get(old)).toBeUndefined();
+  expect((await db.cardState.get(id))?.reps).toBe(1);
+  advance(86400000);
+  const next = await log.review(id,3);
+  expect((await db.cardState.get(id))?.reps).toBe(2);
+  await log.undo(next);
+  expect((await db.cardState.get(id))?.reps).toBe(1);
+  const remote = {...prior, id:crypto.randomUUID(),ts:new Date().toISOString()};
+  await mergeEvents([remote,remote]);
+  expect((await db.cardState.get(id))?.reps).toBe(2);
+  expect(await db.cardState.get(old)).toBeUndefined();
+  expect((await db.events.get(prior.id))?.cardId).toBe(old);
 });

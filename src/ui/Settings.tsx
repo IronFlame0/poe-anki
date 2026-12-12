@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { db, deviceId, getSettings, type Settings } from '../storage/local';
 
 import { changePace } from '../scheduler';
+import { Install } from './Install';
 import { Disk } from './Disk';
 import { exportAll } from '../import';
 
@@ -23,7 +24,7 @@ export function SettingsScreen() {
   const wipe = async () => {
     if (!confirm('Стереть все колоды и весь прогресс в этом браузере? Если не скачан бэкап, вернуть будет нельзя.')) return;
     await db.delete();
-    localStorage.removeItem('poe:progress:2');
+    localStorage.removeItem('poe:progress:3');
     location.reload();
   };
 
@@ -36,6 +37,7 @@ export function SettingsScreen() {
       </label>
       <p class="muted">{saved ? 'Сохранено.' : 'Повторы идут без лимита.'}</p>
 
+      <Install />
       <h2>Горячие клавиши</h2>
       <p class="muted">Пробел — показать ответ (и «Good», если ответ открыт) · 1–4 — оценка · Ctrl/⌘+Z или U — отменить · Esc — выйти.</p>
 

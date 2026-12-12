@@ -19,7 +19,7 @@ export function Songs({ reload }: { reload: () => void }) {
         localStorage.setItem('poe:changed', String(Date.now()));
         setActive(ids);
         reload();
-        progress().then(counts => { if (counts) localStorage.setItem('poe:progress:2', JSON.stringify(counts)); });
+        progress().then(counts => { if (counts) localStorage.setItem('poe:progress:3', JSON.stringify(counts)); });
       }} /> {song.title}
     </label>)}
     <p class="muted">При отключении уже начатые слова остаются в повторениях.</p>

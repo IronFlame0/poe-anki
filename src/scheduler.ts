@@ -1,5 +1,5 @@
 import { createEmptyCard, fsrs, type Card as FsrsCard, type Grade } from 'ts-fsrs';
-import { enabledSongs, plan, type Tracks } from './course';
+import { canonical, aliases, enabledSongs, plan, type Tracks } from './course';
 import { db, getMeta, getSettings, saveSettings } from './storage/local';
 import type { CardState, ReviewEvent, StoredCard } from './types';
 
@@ -48,8 +48,8 @@ function effective(events: ReviewEvent[]): ReviewEvent[] {
 
 /** Пересчитать кэш одной карточки. */
 export async function rebuildCard(cardId: string): Promise<CardState> {
-  const all = await db.events.where('cardId').equals(cardId).toArray();
-  // undo лежит с тем же cardId, поэтому хватает событий этой карточки
+  cardId = canonical(cardId);
+  const all = await db.events.where('cardId').anyOf([cardId, ...(aliases.get(cardId) ?? [])]).toArray();
   const st = replayCard(cardId, effective(all));
   if (all.length) await db.cardState.put(st);
   else await db.cardState.delete(cardId);
@@ -60,7 +60,11 @@ export async function rebuildCard(cardId: string): Promise<CardState> {
 export async function rebuildAll(): Promise<void> {
   const all = await db.events.toArray();
   const byCard = new Map<string, ReviewEvent[]>();
-  for (const e of all) (byCard.get(e.cardId) ?? byCard.set(e.cardId, []).get(e.cardId)!).push(e);
+  for (const e of all) {
+    const id = canonical(e.cardId);
+    if (!byCard.has(id)) byCard.set(id, []);
+    byCard.get(id)!.push(e);
+  }
   const states = [...byCard].map(([id, evs]) => replayCard(id, effective(evs)));
   await db.transaction('rw', db.cardState, async () => {
     await db.cardState.clear();

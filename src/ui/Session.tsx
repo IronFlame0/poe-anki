@@ -108,6 +108,8 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
               <p class="ornament small">✠</p>
               {card.translation && <p class="translation">{card.translation}</p>}
               {card.synonyms?.length ? <p class="synonyms">{card.synonyms.join(', ')}</p> : null}
+              {card.forms && <p class="muted">Формы · {card.forms}</p>}
+              {card.source && <p class="muted">{card.source}{card.machine && ' · машинный перевод примера'}</p>}
               {card.exampleTranslation && <p class="ex-tr">{card.exampleTranslation}</p>}
               {card.poeNote && <p class="poe-note"><span>У По:</span> {card.poeNote}</p>}
             </div>

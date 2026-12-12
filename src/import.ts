@@ -31,6 +31,7 @@ export function validateDeck(raw: unknown): DeckFile {
     return {
       id,
       word: str(c.word, 'word', i, true)!,
+      source: str(c.source, 'source', i), forms: str(c.forms, 'forms', i), machine: c.machine === true,
       pos: str(c.pos, 'pos', i), ipa: str(c.ipa, 'ipa', i), example: str(c.example, 'example', i),
       translation: str(c.translation, 'translation', i), synonyms: syn?.length ? syn : undefined,
       exampleTranslation: str(c.exampleTranslation, 'exampleTranslation', i), poeNote: str(c.poeNote, 'poeNote', i),

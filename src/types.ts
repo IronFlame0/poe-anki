@@ -3,6 +3,9 @@ export interface DeckCard {
   id: string;
   word: string;
   pos?: string;
+  source?: string;
+  machine?: boolean;
+  forms?: string;
   ipa?: string;
   example?: string;
   translation?: string;

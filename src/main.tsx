@@ -16,16 +16,21 @@ render(<App />, document.getElementById('app')!);
 
 window.addEventListener('storage', e => {
   if (e.key === 'poe:songs:1') progress().then(counts => {
-    if (counts) localStorage.setItem('poe:progress:2', JSON.stringify(counts));
+    if (counts) localStorage.setItem('poe:progress:3', JSON.stringify(counts));
   });
 });
 
 liveQuery(progress).subscribe({
   next: counts => {
     if (counts) {
-      try { localStorage.setItem('poe:progress:2', JSON.stringify(counts)); }
+      try { localStorage.setItem('poe:progress:3', JSON.stringify(counts)); }
       catch { console.warn('Cannot save the challenge summary'); }
     }
   },
   error: error => console.error('Cannot update the challenge summary', error),
 });
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js', { updateViaCache: 'none' })
+    .catch(error => console.error('Offline setup failed', error));
+}
