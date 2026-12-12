@@ -8,14 +8,14 @@ export type Screen = 'today' | 'session' | 'settings';
 const TABS: [Screen, string][] = [['today', 'Сегодня'], ['settings', 'Настройки']];
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>('today');
+  const [screen, setScreen] = useState<Screen>(new URLSearchParams(location.search).has('disk') ? 'settings' : 'today');
   if (screen === 'session') return <SessionScreen onExit={() => setScreen('today')} />;
   return (
     <div class="wrap">
       <header class="masthead">
+        <img class="crest" alt="" src={import.meta.env.BASE_URL + 'raven.svg'}/>
         <div class="kicker">Эдгар По в оригинале</div>
         <h1>Слова</h1>
-        <p class="ornament">✠ ✠ ✠</p>
         <nav class="tabs">
           {TABS.map(([id, label]) => (
             <button key={id} class={screen === id ? 'tab active' : 'tab'} onClick={() => setScreen(id)}>{label}</button>

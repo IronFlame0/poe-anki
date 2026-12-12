@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 118" fill="none">
+ <defs>
+  <g id="arch" stroke="#a5844c" stroke-width="1.2">
+   <path d="M122 94V66Q124 34 180 4M129 91V68Q130 37 180 11M131 54Q151 47 149 28M150 28Q168 34 180 12M118 95H20l12-4 10 4-10 4-12-4H3M55 95q28-1 44-18l11-15v32M70 95q21-2 33-18v18M100 87l-7 8 7 8 8-8zM110 59l4-9 4 9-4 10zM114 68v29"/>
+   <path d="M40 95q36 0 48-23M60 93q-8-11-17-5 7 0 9 5M129 76l-9 13M134 52l-5 20M180 1v17"/>
+   <path fill="#a5844c" d="M84 76l7-13-1 14-8 5zM114 47l-2-7 2-8 2 8zM32 93l4 2-4 2-4-2z"/>
+  </g>
+ </defs>
+ <use href="#arch"/><use href="#arch" transform="translate(360) scale(-1 1)"/>
+ <circle cx="180" cy="57" r="35" stroke="#a5844c"/><circle cx="180" cy="57" r="31" stroke="#a5844c" stroke-dasharray="1 3"/>
+ <path fill="#241c19" stroke="#bb955a" d="M173 40q10-12 21-2 6 0 16 10l-19-2 5 4-10-2q-1 7 6 16 3 12-9 18l4 10-4 1-5-12-7-1-8 11-4-1 7-13-29 12 10-10-14 6q22-21 28-32z"/>
+ <path stroke="#b99a67" d="M146 78l24-24q8-5 12 1-4-3-19 15l-13 8m9-5 17-11-8 10 16-10m4-20 16 4m-17 19-8 11m-45 18 46 7 46-7-2 9-44 8-44-8zm46 7v10m-44-13 40 7m8 0 40-7m-91 0h-10m104 0h10"/>
+ <circle cx="186" cy="41" r="1.7" fill="#f5d792"/>
+ <path d="m180 99 5 6-5 10-5-10z" fill="#922a25" stroke="#b99a67"/>
+</svg>

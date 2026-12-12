@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { daySummary, nextCard, previewIntervals, today } from '../scheduler';
-import { plural } from './text';
+import { nextCard, previewIntervals, today } from '../scheduler';
+import { Finished } from './Finished';
 import * as log from '../log';
 import { db } from '../storage/local';
 import type { Rating, ReviewEvent, StoredCard } from '../types';
 import { Marked, speak } from './text';
 import './seals.css';
 
-type Summary = Awaited<ReturnType<typeof daySummary>>;
+
 
 const ROMAN: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
 const GRADES: [Rating, string][] = [[1, 'Снова'], [2, 'Трудно'], [3, 'Хорошо'], [4, 'Легко']];
@@ -17,11 +17,11 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
   const [shown, setShown] = useState(false);
   const [ivl, setIvl] = useState<Record<number, string>>({});
   const [left, setLeft] = useState({ fresh: 0, learning: 0, review: 0 });
-  const [summary, setSummary] = useState<Summary | null>(null);
+
   const [history, setHistory] = useState<ReviewEvent[]>([]);
   const busy = useRef(false);
 
-  const finish = async () => { setSummary(await daySummary()); setCard(null); };
+
 
   const show = async (c?: StoredCard, opts?: { justAnswered?: string }) => {
     const n = c ? { card: c } : await nextCard(opts);
@@ -29,7 +29,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
     setLeft({ fresh: t.newCards.length, learning: t.dueLearning + t.learningAhead.length, review: t.dueReview });
     if (n.card) setIvl(await previewIntervals(n.card.id));
     setShown(false);
-    if (n.card) { setSummary(null); setCard(n.card); } else await finish();
+    setCard(n.card ?? null);
   };
   useEffect(() => { show(); }, []);
 
@@ -60,6 +60,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
+      if (!card && (e.key === ' ' || e.key === 'Enter')) return;
       if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); undo(); return; }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!shown) setShown(true); else grade(3); }
@@ -74,7 +75,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
   return (
     <div class="session">
       <div class="session-bar">
-        {card ? <button class="link" onClick={finish} title="Незакрытые слова придут завтра">Закончить на сегодня</button>
+        {card ? <button class="link" onClick={onExit}>Прерваться</button>
           : <button class="link" onClick={onExit}>← Назад</button>}
         <span class="counts" title="новые · в обучении · повторы">
           <b class="c-new">{left.fresh}</b> · <b class="c-learn">{left.learning}</b> · <b class="c-review">{left.review}</b>
@@ -85,14 +86,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
       {card === undefined && <p class="muted center">Загрузка…</p>}
       {card === null && (
         <div class="wrap center">
-          <p class="ornament">✠</p>
-          <p class="lead">Готово на сегодня.</p>
-          {summary && (
-            <p class="muted">
-              Новых слов: {summary.newCards} · оценок: {summary.reviews} · «Снова»: {summary.again}.<br />
-              {summary.tomorrow ? `Завтра к повторению: ${plural(summary.tomorrow, 'карточка', 'карточки', 'карточек')}.` : 'Завтра повторять нечего.'}
-            </p>
-          )}
+          <Finished />
           <div class="btns center-btns"><button class="primary" onClick={onExit}>К началу</button></div>
         </div>
       )}

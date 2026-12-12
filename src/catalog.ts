@@ -2,6 +2,7 @@ import { db, getMeta, setMeta } from './storage/local';
 import { importDeck, validateDeck } from './import';
 import type { DeckFile } from './types';
 
+import { additions, dictionary, type Tracks } from './course';
 import files from './songs.json';
 
 export function songDecks(files: { id: string; title: string; cards: unknown[] }[]): DeckFile[] {
@@ -20,14 +21,29 @@ export function songDecks(files: { id: string; title: string; cards: unknown[] }
 
 export const songs = songDecks(files);
 export const bookIds = Array.from({length: 67}, (_, i) => i ? 'poe-' + (i+1) : 'tell-tale-heart-sample');
-export const catalog = [...bookIds, ...songs.map(d => d.id)];
 
 export async function ensureSongs(decks = songs) {
-  const revision = JSON.stringify(decks);
+  const revision = JSON.stringify([2, decks]);
   if (await getMeta('songs', '') === revision) return;
   await db.transaction('rw', db.cards, db.decks, db.meta, async () => {
-    for (const deck of decks) await importDeck(deck, { replace: true });
+    await importDeck({ id: 'core', order: 0, title: 'Базовый английский', cards: additions });
+    const index = new Map(dictionary);
+    const tracks: Tracks = {};
+    for (const deck of decks) {
+      const ids = new Set<string>();
+      const cards = deck.cards.filter(card => {
+        const word = card.word.trim().toLowerCase().replaceAll('’', "'").replace(/\s+/g, ' ');
+        const existing = index.get(word);
+        ids.add(existing ?? card.id);
+        if (existing) return false;
+        index.set(word, card.id);
+        return true;
+      });
+      tracks[deck.id] = [...ids];
+      await importDeck({ ...deck, cards }, { replace: true });
+    }
+    await setMeta('tracks', tracks);
     await setMeta('songs', revision);
-    await setMeta('catalog', [...bookIds, ...decks.map(d => d.id)]);
+    await setMeta('catalog', ['core', ...bookIds, ...decks.map(d => d.id)]);
   });
 }

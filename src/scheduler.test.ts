@@ -1,10 +1,11 @@
 import 'fake-indexeddb/auto';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { db, saveSettings, setMeta } from './storage/local';
+import { db, saveSettings } from './storage/local';
 import { ensureSongs, songDecks } from './catalog';
 import { importDeck } from './import';
-import { daySummary, fmtInterval, nextCard, previewIntervals, today } from './scheduler';
+import { basics, books, currentBook, dictionary, plan } from './course';
+import { changePace, tomorrowPlan, daySummary, fmtInterval, nextCard, previewIntervals, today } from './scheduler';
 import * as log from './log';
 import { ensureSample, SAMPLE_VERSION } from './ui/sample';
 import type { Rating } from './types';
@@ -172,19 +173,21 @@ describe('маршрут', () => {
 });
 
 async function installSong(translation: string) {
-  const decks = songDecks([{ id: 'test', title: 'Song', cards: [{id:'stay', word:'stay', translation}] }]);
+  const decks = songDecks([{ id: 'test', title: 'Song', cards: [
+    {id:'come', word:'come closer', translation}, {id:'heart', word:'Heart', translation:'сердце'}
+  ] }]);
   await ensureSongs(decks);
   return decks[0].id;
 }
 
-it('обновляет общую песню без потери прогресса', async () => {
-  const id = await installSong('стой');
-  const first = (await nextCard()).card!;
-  await log.review(first.id, 3);
-  await installSong('останься');
+it('обновляет только новые фразы песни, сохраняя ID и прогресс', async () => {
+  await importDeck(sample);
+  const id = await installSong('подойди');
+  await log.review(id + ':come', 3);
+  await installSong('подойди ближе');
   expect(await db.cards.where('deckId').equals(id).count()).toBe(1);
-  expect((await db.cards.get(first.id))?.translation).toBe('останься');
-  expect((await db.cardState.get(first.id))?.reps).toBe(1);
+  expect((await db.cards.get(id + ':come'))?.translation).toBe('подойди ближе');
+  expect((await db.cardState.get(id + ':come'))?.reps).toBe(1);
 });
 
 it('сбой посреди импорта откатывает весь маршрут', async () => {
@@ -199,34 +202,113 @@ it('сбой посреди импорта откатывает весь мар�
   } finally { vi.unstubAllGlobals(); }
 });
 
-it('выбор песни ограничивает только новые слова', async () => {
+it('общая очередь распределяет места и не дублирует слова', () => {
+  const tracks = {song:['phrase1','phrase2','phrase3',dictionary.get('heart')!]};
+  expect(plan([],tracks,[],0,15).counts).toEqual([5,10,0]);
+  const mix = plan([],tracks,['song'],0,15);
+  expect(mix.counts).toEqual([5,7,3]);
+  expect(new Set(mix.ids).size).toBe(15);
+  expect(basics).toHaveLength(2000);
+  expect(books).toHaveLength(67);
+  expect(currentBook(new Set(books[0].words.map(([id]) => id)))?.id).toBe('b2');
+});
+
+it('подключённая песня дополняет книгу и сохраняет все повторы', async () => {
   await importDeck(sample);
   await log.review(sample.cards[0].id, 1);
   advance(3600000);
-  const id = await installSong('останься');
-  await setMeta('focus', id);
-  const t = await today();
-  expect(t.newCards.map(c => c.word)).toEqual(['stay']);
-  expect(t.due.map(s => s.cardId)).toContain(sample.cards[0].id);
+  const id = await installSong('подойди');
+  vi.stubGlobal('localStorage',{getItem:()=>JSON.stringify([id])});
+  try {
+    const t = await today();
+    expect(t.newCards.map(c => c.word)).toContain('come closer');
+    expect(t.newCards.map(c => c.word)).toContain('see');
+    expect(t.due.map(s => s.cardId)).toContain(sample.cards[0].id);
+  } finally { vi.unstubAllGlobals(); }
 });
 
-it('сводка содержит только счётчики изучаемых и выученных карточек каталога', async () => {
+it('один ответ учитывается в базе, песне и всех книгах с этим словом', async () => {
   const { progress } = await import('./progress');
   await importDeck(sample);
-  const song = await installSong('останься');
-  const id = song + ':stay';
+  const song = await installSong('ближе');
+  const id = dictionary.get('heart')!;
   const event = await log.review(id, 3);
-  await log.review(sample.cards[0].id, 3);
-  await db.cardState.update(sample.cards[0].id, {scheduledDays:21});
-  expect(await progress()).toEqual({[sample.id]:[0,1], [song]:[1,0]});
+  const result = (await progress())!;
+  for (const key of ['base','all','b1',song]) expect(result[key].slice(0,2)).toEqual([1,0]);
+  expect(Object.keys(result).filter(k => /^b[0-9]/.test(k)).length).toBeGreaterThan(1);
   await log.undo(event);
-  expect(await progress()).toEqual({[sample.id]:[0,1]});
-  await log.suspend(sample.cards[0].id);
-  expect(await progress()).toEqual({});
+  expect((await progress())![song]).toBeUndefined();
+  await log.suspend(id);
+  expect((await progress())![song][1]).toBe(1);
+});
+
+it('темп меняется в 04:00, просмотр завтрашнего дня не добавляет оценок', async () => {
+  await importDeck(sample);
+  await saveSettings({newPerDay:1});
+  await rateNext(4);
+  await changePace(3);
+  await changePace(5);
+  expect((await today()).newCards).toHaveLength(0);
+  const preview = await tomorrowPlan();
+  expect(preview.fresh).toHaveLength(5);
+  expect(await db.events.count()).toBe(1);
+  const next = new Date();
+  next.setDate(next.getDate()+1);
+  next.setHours(4,0,0,0);
+  expect((await today(new Date(+next-1))).limit).toBe(1);
+  expect((await today(next)).newCards).toEqual(preview.fresh);
+});
+
+it('объединение журналов идемпотентно и не принимает битые данные', async () => {
+  const { mergeEvents } = await import('./storage/yandex');
+  const ev = {id:'event', cardId:'a', device:'device', ts:T0.toISOString(), type:'review', rating:3} as const;
+  await mergeEvents([ev,ev]);
+  await mergeEvents([ev]);
+  expect((await db.cardState.get('a'))?.reps).toBe(1);
+  await expect(mergeEvents([{...ev,id:'other',ts:'bad'}])).rejects.toThrow();
+  expect(await db.events.count()).toBe(1);
 });
 
 it('отклоняет дубли песен и карточки без перевода', () => {
   const song = {id:'demo', title:'Demo', cards:[{id:'a', word:'stay', translation:'останься'}]};
   expect(() => songDecks([song, song])).toThrow();
   expect(() => songDecks([{...song, cards:[{id:'b',word:'stay'}]}])).toThrow();
+});
+
+it('на маленьком лимите чередует все источники в течение нескольких дней', () => {
+  const seen = new Set<number>();
+  for (let d=0; d<15; d++) {
+    const counts = plan([], {song:['phrase']}, ['song'], 0, 1, d).counts;
+    seen.add(counts.indexOf(1));
+  }
+  expect(seen.size).toBe(3);
+});
+
+it('синхронизация проверяет запись и не объединяет разные аккаунты', async () => {
+  const { syncDisk } = await import('./storage/yandex');
+  const store = new Map<string,string>();
+  const storage = { getItem:(k:string)=>store.get(k), setItem:(k:string,v:string)=>store.set(k,v), removeItem:(k:string)=>store.delete(k) };
+  vi.stubGlobal('localStorage', storage);
+  vi.stubGlobal('sessionStorage', storage);
+  vi.stubGlobal('confirm', () => true);
+  store.set('poe.disk.session','test');
+  let uid = '42';
+  let file = '';
+  await db.meta.put({key:'deviceId',value:'desktop-abcdef'});
+  vi.stubGlobal('fetch', async (url:string, init:RequestInit) => {
+    if (url.endsWith('/disk/')) return Response.json({user:{uid}});
+    if (url.includes('resources?')) return Response.json({_embedded:{items:[],total:0}});
+    if (url.includes('resources/')) return Response.json({href:'https://test.yandex.net/file'});
+    expect(init.headers).toBeUndefined();
+    if (init.method==='PUT') file = String(init.body);
+    return new Response(file);
+  });
+  try {
+    await log.review('one',3);
+    expect(await syncDisk()).toContain('Синхронизировано');
+    expect(JSON.parse(file).events).toHaveLength(1);
+    uid = '43';
+    await expect(syncDisk()).rejects.toThrow('другим аккаунтом');
+    expect(JSON.parse(file).uid).toBe('42');
+  } finally { vi.unstubAllGlobals(); }
 });

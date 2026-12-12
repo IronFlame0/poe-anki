@@ -110,3 +110,31 @@ for n,title,ru,size in route:
         deck['cards']=cards[:21]+cards[35:85]+cards[21:35]+cards[85:]
     decks.append(deck)
 Path('public/decks/route.json').write_text(json.dumps(decks,ensure_ascii=False,separators=(',',':'))+'\n')
+
+# Preserve historical IDs while indexing occurrences across all sources.
+short = dict(he='он', we='мы', it='это, оно', my='мой', a='неопределённый артикль',
+             an='неопределённый артикль перед гласным звуком', am='есть (с I)',
+             no='нет', up='вверх', to='к, частица инфинитива', **{'is':'есть, является','in':'в', 'if':'если', 'or':'или',
+             'as':'как', 'on':'на', 'at':'у, в', 'of':'из, принадлежность', 'by':'у, рядом с', 'so':'так, поэтому'})
+ids = {c['word'].lower(): c['id'] for deck in decks for c in deck['cards']}
+addition = [dict(word=w, id='core:'+w, translation=t) for w,t in short.items() if w not in ids]
+ids.update({c['word']:c['id'] for c in addition})
+index = {w:i for i,w in enumerate(ids)}
+books = []
+popularity = collections.Counter()
+for n, title, *_ in route:
+    matches = collections.Counter()
+    for lemma, m in tokens[n]:
+        word = m[0].lower()
+        key = word if word in ids else lemma
+        if key in ids:
+            matches[key]+=1
+    popularity.update(matches)
+    # Keep the originally assigned words in a familiar order.
+    preferred = [c['word'].lower() for c in decks[n-1]['cards']]
+    order = dict.fromkeys(preferred + [w for w,_ in matches.most_common()])
+    books.append(dict(title=title, words=[[index[w], matches[w]] for w in order if matches[w]], length=len(tokens[n])))
+intro = 'i you he she we it my a an the is am are have do see hear old man eye heart door room bed night day hand open light floor time know very slowly go come eat drink work live water food house home mother father child friend good bad love want need help what when how who where why'.split()
+base_words = list(dict.fromkeys(w for w in intro+[k for k,_ in popularity.most_common()] if w in ids))[:2000]
+course = dict(ids=list(ids.values()), basics=[index[w] for w in base_words], books=books, addition=addition)
+Path('src/course.json').write_text(json.dumps(course,ensure_ascii=False,separators=(',',':'))+'\n')

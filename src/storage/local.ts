@@ -31,7 +31,7 @@ export async function getMeta<T>(key: string, fallback: T): Promise<T> {
 }
 export const setMeta = (key: string, value: unknown) => db.meta.put({ key, value });
 
-export interface Settings { newPerDay: number }
+export interface Settings { newPerDay: number; previous?: number; from?: string }
 export const DEFAULT_SETTINGS: Settings = { newPerDay: 15 };
 export const getSettings = async (): Promise<Settings> => ({ ...DEFAULT_SETTINGS, ...(await getMeta('settings', {})) });
 export const saveSettings = (s: Settings) => setMeta('settings', s);

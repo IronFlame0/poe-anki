@@ -14,10 +14,16 @@ import './ui/styles.css';
 render(<App />, document.getElementById('app')!);
 
 
+window.addEventListener('storage', e => {
+  if (e.key === 'poe:songs:1') progress().then(counts => {
+    if (counts) localStorage.setItem('poe:progress:2', JSON.stringify(counts));
+  });
+});
+
 liveQuery(progress).subscribe({
   next: counts => {
     if (counts) {
-      try { localStorage.setItem('poe:progress:1', JSON.stringify(counts)); }
+      try { localStorage.setItem('poe:progress:2', JSON.stringify(counts)); }
       catch { console.warn('Cannot save the challenge summary'); }
     }
   },

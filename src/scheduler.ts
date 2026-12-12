@@ -1,5 +1,6 @@
 import { createEmptyCard, fsrs, type Card as FsrsCard, type Grade } from 'ts-fsrs';
-import { db, getMeta, getSettings } from './storage/local';
+import { enabledSongs, plan, type Tracks } from './course';
+import { db, getMeta, getSettings, saveSettings } from './storage/local';
 import type { CardState, ReviewEvent, StoredCard } from './types';
 
 const f = fsrs();
@@ -69,10 +70,45 @@ export async function rebuildAll(): Promise<void> {
 
 const startOfDay = (d = new Date()) => { const x = new Date(d); x.setHours(4, 0, 0, 0); if (d < x) x.setDate(x.getDate() - 1); return x; };
 
+function nextDay(now: Date) {
+  const d = startOfDay(now);
+  d.setDate(d.getDate() + 1);
+  return d;
+}
+
+export async function pace(now = new Date()) {
+  const s = await getSettings();
+  return s.from && s.from > now.toISOString() ? s.previous ?? s.newPerDay : s.newPerDay;
+}
+
+export async function changePace(value: number, now = new Date()) {
+  const previous = await pace(now);
+  if (typeof localStorage !== 'undefined') localStorage.setItem('poe:changed', String(Date.now()));
+  await saveSettings({ newPerDay: Math.min(200, Math.max(0, Math.round(value))), previous, from: nextDay(now).toISOString() });
+}
+
+async function activeStates(catalog: string[] | null) {
+  const states = await db.cardState.toArray();
+  const cards = await db.cards.bulkGet(states.map(s => s.cardId));
+  return states.filter((_,i) => cards[i] && (!catalog || catalog.includes(cards[i]!.deckId)));
+}
+
+export async function tomorrowPlan(now = new Date()) {
+  const start = nextDay(now);
+  const t = await today(start);
+  const states = await activeStates(await getMeta<string[] | null>('catalog', null));
+  const reviews = states.filter(s => !s.suspended && s.reps && s.due < nextDay(start).toISOString())
+    .sort((a,b) => a.due.localeCompare(b.due));
+  return { fresh: t.newCards, repeat: (await db.cards.bulkGet(reviews.map(s => s.cardId))).filter((x): x is StoredCard => !!x), limit: t.limit };
+}
+
 export interface Today {
   /** к показу сейчас (due <= now): повторы и карточки в обучении */
   due: CardState[];
   source?: string;
+  counts?: number[];
+  percent?: number;
+  limit: number;
   newCards: StoredCard[];
   newLeft: number;
   newDoneToday: number;
@@ -85,12 +121,10 @@ export interface Today {
 
 /** Что показывать сейчас. День начинается в 4 утра, как в Anki. */
 export async function today(now = new Date()): Promise<Today> {
-  const { newPerDay } = await getSettings();
+  const newPerDay = await pace(now);
   // состояния карточек, которых больше нет в колодах (удалённый пример), в очередь не берём
   const catalog = await getMeta<string[] | null>('catalog', null);
-  const cards = catalog ? db.cards.where('deckId').anyOf(catalog) : db.cards.toCollection();
-  const cardIds = new Set(await cards.primaryKeys());
-  const states = (await db.cardState.toArray()).filter(s => cardIds.has(s.cardId));
+  const states = await activeStates(catalog);
   const dayStart = startOfDay(now).toISOString();
   const nowIso = now.toISOString();
   const active = states.filter(s => !s.suspended && s.reps > 0);
@@ -101,22 +135,29 @@ export async function today(now = new Date()): Promise<Today> {
 
   // «не новые»: уже оценённые или приостановленные
   const known = new Set(states.filter(s => s.reps > 0 || s.suspended).map(s => s.cardId));
-  const decks = (await db.decks.orderBy('order').toArray()).filter(d => !catalog || catalog.includes(d.id));
-  const focus = await getMeta('focus', '');
-  const selected = decks.find(d => d.id === focus);
+  const tracks = await getMeta<Tracks | null>('tracks', null);
+  const date = startOfDay(now);
+  const serial = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
+  const mix = tracks && plan(states, tracks, enabledSongs(), newDoneToday, newPerDay, serial);
   const newCards: StoredCard[] = [];
-  for (const d of selected ? [selected] : decks) {
-    if (newCards.length >= newLeft) break;
-    const cards = await db.cards.where('[deckId+ord]').between([d.id, -Infinity], [d.id, Infinity]).toArray();
-    for (const c of cards) {
+  if (mix) {
+    for (const card of await db.cards.bulkGet(mix.ids)) {
+      if (card) newCards.push(card);
+    }
+  } else {
+    for (const d of await db.decks.orderBy('order').toArray()) {
       if (newCards.length >= newLeft) break;
-      if (!known.has(c.id)) newCards.push(c);
+      const cards = await db.cards.where('[deckId+ord]').between([d.id, -Infinity], [d.id, Infinity]).toArray();
+      for (const c of cards) {
+        if (newCards.length >= newLeft) break;
+        if (!known.has(c.id)) newCards.push(c);
+      }
     }
   }
-  const dayEnd = new Date(startOfDay(now).getTime() + 86_400_000).toISOString();
+  const dayEnd = nextDay(now).toISOString();
   const learningAhead = active.filter(s => isLearning(s) && s.due > nowIso && s.due < dayEnd).sort((a, b) => a.due.localeCompare(b.due));
   const dueLearning = due.filter(isLearning).length;
-  return { source: selected?.title, due, newCards, newLeft, newDoneToday, learningAhead, dueLearning, dueReview: due.length - dueLearning };
+  return { source: mix?.current?.title, counts: mix?.counts, percent: mix?.percent, limit: newPerDay, due, newCards, newLeft, newDoneToday, learningAhead, dueLearning, dueReview: due.length - dueLearning };
 }
 
 export interface Next { card?: StoredCard }
@@ -142,13 +183,13 @@ export async function nextCard(opts: { now?: Date; justAnswered?: string } = {})
 /** Сводка дня для экрана «Готово». */
 export async function daySummary(now = new Date()) {
   const dayStart = startOfDay(now);
-  const tomorrowEnd = new Date(dayStart.getTime() + 2 * 86_400_000).toISOString();
+  const tomorrowEnd = nextDay(nextDay(now)).toISOString();
   const events = await db.events.where('ts').aboveOrEqual(dayStart.toISOString()).toArray();
   const undone = new Set(events.filter(e => e.type === 'undo' && e.ref).map(e => e.ref!));
   const reviews = events.filter(e => e.type === 'review' && !undone.has(e.id));
   const t = await today(now);
-  const states = await db.cardState.toArray();
-  const tomorrow = states.filter(s => !s.suspended && s.reps > 0 && s.due < tomorrowEnd && s.due > now.toISOString()).length;
+  const states = await activeStates(await getMeta<string[] | null>('catalog', null));
+  const tomorrow = states.filter(s => !s.suspended && s.reps > 0 && s.due < tomorrowEnd && s.due >= nextDay(now).toISOString()).length;
   return { newCards: t.newDoneToday, reviews: reviews.length, again: reviews.filter(e => e.rating === 1).length, tomorrow };
 }
 

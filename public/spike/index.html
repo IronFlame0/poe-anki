@@ -128,6 +128,14 @@ $('clientId').oninput = e => localStorage.setItem(CID_KEY, e.target.value.trim()
 // Implicit flow: токен приходит во фрагменте #access_token=..., сразу убираем его из адресной строки.
 (function takeTokenFromHash() {
   const h = new URLSearchParams(location.hash.slice(1));
+  const expected = sessionStorage.getItem('poe.disk.state');
+  if (expected && location.hash) {
+    sessionStorage.removeItem('poe.disk.state');
+    const ok = h.get('state') === expected && h.get('access_token');
+    if (ok) sessionStorage.setItem('poe.disk.session', h.get('access_token'));
+    location.replace('../?disk=' + (ok ? 'ready' : 'error'));
+    return;
+  }
   if (h.get('access_token')) localStorage.setItem(TOKEN_KEY, h.get('access_token'));
   else if (h.get('error')) log('OAuth ошибка: ' + h.get('error') + ' ' + (h.get('error_description') || ''));
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);

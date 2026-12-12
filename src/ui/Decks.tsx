@@ -1,23 +1,27 @@
 import { useEffect, useState } from 'preact/hooks';
-import { catalog } from '../catalog';
-import { db, getMeta } from '../storage/local';
-import type { Deck } from '../types';
+import { progress } from '../progress';
+import { songs } from '../catalog';
+import { enabledSongs, songKey } from '../course';
 
-export function Source({ choose }: { choose: (id: string) => void }) {
-  const [decks, setDecks] = useState<Deck[]>([]);
-  const [focus, setFocus] = useState('');
+export function Songs({ reload }: { reload: () => void }) {
+  const [active, setActive] = useState(enabledSongs);
   useEffect(() => {
-    db.decks.bulkGet(catalog).then(rows => setDecks(rows.filter((d): d is Deck => !!d)));
-    getMeta('focus', '').then(setFocus);
+    const update = () => setActive(enabledSongs());
+    window.addEventListener('storage', update);
+    return () => window.removeEventListener('storage', update);
   }, []);
-  return <label>Новые слова
-    <select value={focus} onChange={e => {
-      const id = e.currentTarget.value;
-      setFocus(id);
-      choose(id);
-    }}>
-      <option value="">Все по порядку</option>
-      {decks.map(d => <option key={d.id} value={d.id}>{d.title}</option>)}
-    </select>
-  </label>;
+  if (!songs.length) return null;
+  return <details class="music"><summary>Песни · подключено {active.length}</summary>
+    {songs.map(song => <label key={song.id}>
+      <input type="checkbox" checked={active.includes(song.id)} onChange={e => {
+        const ids = e.currentTarget.checked ? [...active, song.id] : active.filter(id => id !== song.id);
+        localStorage.setItem(songKey, JSON.stringify(ids));
+        localStorage.setItem('poe:changed', String(Date.now()));
+        setActive(ids);
+        reload();
+        progress().then(counts => { if (counts) localStorage.setItem('poe:progress:2', JSON.stringify(counts)); });
+      }} /> {song.title}
+    </label>)}
+    <p class="muted">При отключении уже начатые слова остаются в повторениях.</p>
+  </details>;
 }

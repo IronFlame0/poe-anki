@@ -1,21 +1,40 @@
-import { db } from './storage/local';
-import type { CardState } from './types';
-
-export function summarize(states: CardState[], ids: string[]) {
-  const counts = new Map(ids.map(id => [id, [0, 0]]));
-  for (const state of states) {
-    if (state.suspended || !state.reps) continue;
-    const deck = state.cardId.slice(0, state.cardId.lastIndexOf(':'));
-    const pair = counts.get(deck);
-    if (pair) pair[state.scheduledDays >= 21 ? 1 : 0]++;
-  }
-  return Object.fromEntries([...counts].filter(([,pair]) => pair[0] + pair[1]));
-}
+import { db, getMeta, getSettings } from './storage/local';
+import { books, basics, coverage, currentBook, enabledSongs, familiar, dictionary, type Tracks } from './course';
 
 export async function progress() {
-  const catalog = await db.meta.get('catalog');
-  if (!catalog) return null;
+  const tracks = await getMeta<Tracks | null>('tracks', null);
+  if (!tracks) return null;
   const states = await db.cardState.toArray();
-  const cards = await db.cards.bulkGet(states.map(s => s.cardId));
-  return summarize(states.filter((_,i) => cards[i]), catalog.value as string[]);
+  const known = familiar(states);
+  const seen = new Map(states.map(s => [s.cardId, s]));
+  const counts: Record<string, number[]> = {};
+  function add(key: string, ids: string[], percent = 0) {
+    let learning = 0, learned = 0;
+    for (const id of ids) {
+      const state = seen.get(id);
+      if (state?.suspended || (state?.reps && state.scheduledDays >= 21)) learned++;
+      else if (state?.reps) learning++;
+    }
+    if (learning || learned) counts[key] = [learning, learned, percent];
+  }
+  add('base', basics);
+  add('all', [...dictionary.values()]);
+  const book = currentBook(known);
+  if (book) {
+    let missing = book.words.reduce((n,[,w]) => n + w, 0) * 0.98;
+    for (const [id, w] of book.words) if (known.has(id)) missing -= w;
+    let remaining = 0;
+    for (const [id,w] of book.words) {
+      if (missing <= 0) break;
+      if (!known.has(id)) { missing -= w; remaining++; }
+    }
+    const { newPerDay } = await getSettings();
+    const fresh = (id: string) => !known.has(id) && !seen.get(id)?.reps;
+    const hasSongs = enabledSongs().some(id => tracks[id]?.some(fresh));
+    const rate = newPerDay * (15 - (basics.some(fresh) ? 5 : 0) - (hasSongs ? 3 : 0)) / 15;
+    counts.eta = [rate ? Math.ceil(remaining/rate) : 0, newPerDay, 0];
+  }
+  for (const book of books) add(book.id, book.words.map(([id]) => id), coverage(book.words, known));
+  for (const [id, ids] of Object.entries(tracks)) add(id, ids);
+  return counts;
 }
