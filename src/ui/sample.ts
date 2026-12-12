@@ -1,37 +1,44 @@
-import { importDeck } from '../import';
+import { importDeck, validateDeck } from '../import';
 import { db, getMeta, setMeta } from '../storage/local';
 
-/** Должна совпадать с version в public/decks/tell-tale-heart.sample.json. */
-export const SAMPLE_VERSION = 3;
-const SAMPLE_URL = () => import.meta.env.BASE_URL + 'decks/tell-tale-heart.sample.json';
-/** Так назывался первый пример (без поля version). */
-const LEGACY_SAMPLE_ID = 'tell-tale-heart';
+export const SAMPLE_VERSION = 4;
+const FIRST = 'tell-tale-heart-sample';
 
 export async function loadSample(): Promise<string> {
-  const r = await fetch(SAMPLE_URL(), { cache: 'no-cache' });
-  if (!r.ok) throw new Error('Не удалось загрузить пример: HTTP ' + r.status);
-  const res = await importDeck(await r.json(), { replace: true });
-  return `«${res.title}»: новых карточек ${res.added}, обновлено ${res.updated}.`;
-}
-
-/**
- * При запуске: первый раз — положить пример; если пример устарел — заменить его карточки целиком.
- * Свои импортированные колоды не трогаются. Повторный вызов (две вкладки) ничего не задваивает: всё пишется по id.
- */
-export async function ensureSample(): Promise<void> {
-  const decks = await db.decks.toArray();
-  // Первый пример: id tell-tale-heart, без version, «(пример)» в названии.
-  const legacy = decks.find(d => d.id === LEGACY_SAMPLE_ID && !d.version && /пример/.test(d.title));
-  if (legacy) {
-    await db.transaction('rw', db.decks, db.cards, async () => {
+  const r = await fetch(import.meta.env.BASE_URL + 'decks/route.json', { cache: 'no-cache' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const raw = await r.json();
+  if (!Array.isArray(raw) || raw.length !== 67) throw new Error('Неполный маршрут');
+  const decks = raw.map(validateDeck);
+  const words = new Set<string>();
+  for (const [i, d] of decks.entries()) {
+    if (d.id !== (i ? 'poe-' + (i + 1) : FIRST) || d.version !== SAMPLE_VERSION || !d.cards.length)
+      throw new Error('Проверьте версию маршрута');
+    for (const c of d.cards) {
+      if (!c.translation || words.has(c.word.toLowerCase())) throw new Error('Ошибка в словаре: ' + c.word);
+      words.add(c.word.toLowerCase());
+    }
+  }
+  if (words.size !== 12285) throw new Error('Неполный словарь');
+  await db.transaction('rw', db.decks, db.cards, db.meta, async () => {
+    if (await getMeta('routeVersion', 0) === SAMPLE_VERSION && (await db.decks.get(FIRST))?.version === SAMPLE_VERSION) return;
+    for (const d of decks) {
+      const prev = await db.decks.get(d.id);
+      if (prev && !(prev.sample || (prev.title === d.title && prev.version === d.version)))
+        throw new Error('ID занят собственной колодой: ' + d.id);
+      await importDeck(d, { replace: d.id === FIRST });
+    }
+    const legacy = await db.decks.get('tell-tale-heart');
+    if (legacy && !legacy.version && legacy.title === 'The Tell-Tale Heart (пример)') {
       await db.cards.where('deckId').equals(legacy.id).delete();
       await db.decks.delete(legacy.id);
-    });
-  }
-  const sample = decks.find(d => d.sample);
-  const firstRun = decks.length === 0 && !(await getMeta('sampleSeeded', false));
-  if (firstRun || legacy || (sample && (sample.version ?? 0) < SAMPLE_VERSION)) {
+    }
+    await setMeta('routeVersion', SAMPLE_VERSION);
+  });
+  return 'Маршрут загружен';
+}
+
+export async function ensureSample(): Promise<void> {
+  if (await getMeta('routeVersion', 0) !== SAMPLE_VERSION || (await db.decks.get(FIRST))?.version !== SAMPLE_VERSION)
     await loadSample();
-    await setMeta('sampleSeeded', true);
-  }
 }

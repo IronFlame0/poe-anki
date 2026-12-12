@@ -1,8 +1,8 @@
 import 'fake-indexeddb/auto';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { db, saveSettings } from './storage/local';
-import { importDeck } from './import';
+import { db, saveSettings, setMeta } from './storage/local';
+import { savePersonal, songPairs, importDeck } from './import';
 import { daySummary, fmtInterval, nextCard, previewIntervals, today } from './scheduler';
 import * as log from './log';
 import { ensureSample, SAMPLE_VERSION } from './ui/sample';
@@ -123,9 +123,10 @@ describe('undo', () => {
   });
 });
 
-describe('колода-пример', () => {
+const route = JSON.parse(readFileSync(new URL('../public/decks/route.json', import.meta.url), 'utf8'));
+describe('маршрут', () => {
   beforeEach(() => {
-    vi.stubGlobal('fetch', async () => new Response(JSON.stringify(sample)));
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify(route)));
   });
   afterEach(() => vi.unstubAllGlobals());
 
@@ -134,8 +135,12 @@ describe('колода-пример', () => {
   it('первый запуск кладёт пример, повторный ничего не задваивает', async () => {
     await Promise.all([ensureSample(), ensureSample()]);
     await ensureSample();
-    expect(await db.decks.count()).toBe(1);
-    expect(await db.cards.count()).toBe(sample.cards.length);
+    expect(await db.decks.count()).toBe(67);
+    expect(await db.cards.count()).toBe(12285);
+    const plan = JSON.parse(readFileSync(new URL('../scripts/route.json', import.meta.url), 'utf8'));
+    expect(route.map(d => [d.title, d.cards.length])).toEqual(plan.map(([n,title,,size]) => [title,size+(n===1?35:0)]));
+    expect((await today()).newCards.slice(0, 4).map(c => c.word)).toEqual(['I', 'you', 'see', 'hear']);
+    expect(await songPairs("I hear, I HEAR zzzxyz")).toBe('i = я\nhear = слышать\nzzzxyz = ');
   });
 
   it('старый пример заменяется, свои колоды и лог не трогаются', async () => {
@@ -147,7 +152,7 @@ describe('колода-пример', () => {
     await log.review('tell-tale-heart:vex', 1);
     await ensureSample();
     const ids = (await db.decks.toArray()).map(d => d.id).sort();
-    expect(ids).toEqual(['my-deck', sample.id].sort());
+    expect(ids).toEqual(['my-deck', ...route.map(d => d.id)].sort());
     expect(await db.cards.where('deckId').equals('tell-tale-heart').count()).toBe(0);
     expect(await db.events.count()).toBe(1);
     // старая карточка с прогрессом не попадает в очередь
@@ -164,4 +169,37 @@ describe('колода-пример', () => {
     expect(await db.cards.get(sample.id + ':extra')).toBeUndefined();
     expect((await db.decks.get(sample.id))?.version).toBe(SAMPLE_VERSION);
   });
+});
+
+it('дополняет песню без повторов и сохраняет прогресс при правке', async () => {
+  const id = await savePersonal('Song', 'stay = стой\nStay = стой');
+  const first = (await nextCard()).card!;
+  await log.review(first.id, 3);
+  await savePersonal('song', 'stay = останься\ncome back — вернись');
+  expect(await db.cards.where('deckId').equals(id).count()).toBe(2);
+  expect((await db.cards.get(first.id))?.translation).toBe('останься');
+  expect((await db.cardState.get(first.id))?.reps).toBe(1);
+});
+
+it('сбой посреди импорта откатывает весь маршрут', async () => {
+  await importDeck({ ...sample, version: 3 });
+  await importDeck({ id: 'poe-3', title: 'Своя', cards: [{ id: 'own', word: 'own' }] });
+  vi.stubGlobal('fetch', async () => new Response(JSON.stringify(route)));
+  try {
+    await expect(ensureSample()).rejects.toThrow('ID занят');
+    expect((await db.decks.get(sample.id))?.version).toBe(3);
+    expect(await db.decks.count()).toBe(2);
+    expect(await db.cards.get('own')).toBeDefined();
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it('выбор песни ограничивает только новые слова', async () => {
+  await importDeck(sample);
+  await log.review(sample.cards[0].id, 1);
+  advance(3600000);
+  const id = await savePersonal('Song', 'stay = останься');
+  await setMeta('focus', id);
+  const t = await today();
+  expect(t.newCards.map(c => c.word)).toEqual(['stay']);
+  expect(t.due.map(s => s.cardId)).toContain(sample.cards[0].id);
 });

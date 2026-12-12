@@ -1,0 +1,404 @@
+[
+  [
+    1,
+    "The Tell-Tale Heart",
+    "Сердце-обличитель",
+    360
+  ],
+  [
+    2,
+    "The Black Cat",
+    "Чёрный кот",
+    698
+  ],
+  [
+    3,
+    "The Cask Of Amontillado",
+    "Бочонок амонтильядо",
+    303
+  ],
+  [
+    4,
+    "The Oval Portrait",
+    "Овальный портрет",
+    168
+  ],
+  [
+    5,
+    "The Masque Of The Red Death",
+    "Маска Красной смерти",
+    289
+  ],
+  [
+    6,
+    "The Fall Of The House Of Usher",
+    "Падение дома Ашеров",
+    792
+  ],
+  [
+    7,
+    "The Pit And The Pendulum",
+    "Колодец и маятник",
+    459
+  ],
+  [
+    8,
+    "William Wilson",
+    "",
+    693
+  ],
+  [
+    9,
+    "The Purloined Letter",
+    "Похищенное письмо",
+    407
+  ],
+  [
+    10,
+    "The Murders In The Rue Morgue",
+    "Убийство на улице Морг",
+    557
+  ],
+  [
+    11,
+    "The Gold-Bug",
+    "Золотой жук",
+    542
+  ],
+  [
+    12,
+    "Maelzel’s Chess-Player",
+    "",
+    217
+  ],
+  [
+    13,
+    "Narrative of A. Gordon Pym",
+    "роман",
+    1651
+  ],
+  [
+    14,
+    "A Descent Into The Maelstrom",
+    "",
+    106
+  ],
+  [
+    15,
+    "The Mystery Of Marie Roget",
+    "",
+    382
+  ],
+  [
+    16,
+    "The Oblong Box",
+    "",
+    81
+  ],
+  [
+    17,
+    "Silence—A Fable",
+    "",
+    26
+  ],
+  [
+    18,
+    "The Unparalleled Adventures Of One Hans Pfaall",
+    "",
+    431
+  ],
+  [
+    19,
+    "The Conversation Of Eiros And Charmion",
+    "",
+    37
+  ],
+  [
+    20,
+    "The Balloon-Hoax",
+    "",
+    97
+  ],
+  [
+    21,
+    "Ms. Found In A Bottle",
+    "",
+    80
+  ],
+  [
+    22,
+    "Von Kempelen And His Discovery",
+    "",
+    53
+  ],
+  [
+    23,
+    "The Facts In The Case Of M. Valdemar",
+    "",
+    66
+  ],
+  [
+    24,
+    "The Sphinx",
+    "",
+    39
+  ],
+  [
+    25,
+    "The Thousand-And-Second Tale Of Scheherazade",
+    "",
+    122
+  ],
+  [
+    26,
+    "The Imp Of The Perverse",
+    "",
+    52
+  ],
+  [
+    27,
+    "The Premature Burial",
+    "",
+    119
+  ],
+  [
+    28,
+    "Eleonora",
+    "",
+    51
+  ],
+  [
+    29,
+    "Mesmeric Revelation",
+    "",
+    76
+  ],
+  [
+    30,
+    "The Power Of Words",
+    "",
+    26
+  ],
+  [
+    31,
+    "Shadow—A Parable",
+    "",
+    20
+  ],
+  [
+    32,
+    "Hop-Frog",
+    "",
+    76
+  ],
+  [
+    33,
+    "Some Words With A Mummy",
+    "",
+    139
+  ],
+  [
+    34,
+    "Thou Art The Man",
+    "",
+    126
+  ],
+  [
+    35,
+    "Mystification",
+    "",
+    67
+  ],
+  [
+    36,
+    "The System Of Doctor Tarr And Professor Fether",
+    "",
+    145
+  ],
+  [
+    37,
+    "Never Bet The Devil Your Head",
+    "",
+    85
+  ],
+  [
+    38,
+    "The Colloquy Of Monos And Una",
+    "",
+    69
+  ],
+  [
+    39,
+    "The Man That Was Used Up",
+    "",
+    78
+  ],
+  [
+    40,
+    "Diddling",
+    "",
+    87
+  ],
+  [
+    41,
+    "The Assignation",
+    "",
+    94
+  ],
+  [
+    42,
+    "A Predicament",
+    "",
+    75
+  ],
+  [
+    43,
+    "The Devil In The Belfry",
+    "",
+    65
+  ],
+  [
+    44,
+    "The Man Of The Crowd",
+    "",
+    75
+  ],
+  [
+    45,
+    "The Island Of The Fay",
+    "",
+    41
+  ],
+  [
+    46,
+    "Berenice",
+    "",
+    66
+  ],
+  [
+    47,
+    "The Literary Life Of Thingum Bob, Esq",
+    "",
+    158
+  ],
+  [
+    48,
+    "Loss Of Breath",
+    "",
+    92
+  ],
+  [
+    49,
+    "Bon-Bon",
+    "",
+    115
+  ],
+  [
+    50,
+    "Poems",
+    "все стихи",
+    546
+  ],
+  [
+    51,
+    "The Poetic Principle",
+    "",
+    115
+  ],
+  [
+    52,
+    "Philosophy Of Furniture",
+    "",
+    43
+  ],
+  [
+    53,
+    "The Landscape Garden",
+    "",
+    62
+  ],
+  [
+    54,
+    "The Domain Of Arnheim",
+    "",
+    64
+  ],
+  [
+    55,
+    "Landor’s Cottage",
+    "",
+    86
+  ],
+  [
+    56,
+    "Old English Poetry",
+    "",
+    29
+  ],
+  [
+    57,
+    "How To Write A Blackwood Article",
+    "",
+    68
+  ],
+  [
+    58,
+    "Mellonta Tauta",
+    "",
+    97
+  ],
+  [
+    59,
+    "Metzengerstein",
+    "",
+    57
+  ],
+  [
+    60,
+    "X-Ing A Paragrab",
+    "",
+    46
+  ],
+  [
+    61,
+    "Lionizing",
+    "",
+    32
+  ],
+  [
+    62,
+    "The Business Man",
+    "",
+    73
+  ],
+  [
+    63,
+    "The Angel Of The Odd",
+    "",
+    79
+  ],
+  [
+    64,
+    "Four Beasts In One—The Homo-Cameleopard",
+    "",
+    56
+  ],
+  [
+    65,
+    "The Duc De L’Omelette",
+    "",
+    25
+  ],
+  [
+    66,
+    "A Tale Of Jerusalem",
+    "",
+    42
+  ],
+  [
+    67,
+    "Why The Little Frenchman Wears His Hand In A Sling",
+    "",
+    77
+  ]
+]

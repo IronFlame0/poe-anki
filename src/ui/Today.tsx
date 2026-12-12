@@ -11,7 +11,7 @@ export function TodayScreen({ onStart, onDecks }: { onStart: () => void; onDecks
 
   const load = async () => {
     try { await ensureSample(); }
-    catch (e) { setMsg('Не удалось загрузить колоду-пример: ' + (e instanceof Error ? e.message : String(e))); }
+    catch (e) { setMsg('Не удалось загрузить маршрут: ' + (e instanceof Error ? e.message : String(e))); }
     setT(await today()); setDecks(await db.decks.count());
   };
   useEffect(() => { load(); }, []);
@@ -20,9 +20,9 @@ export function TodayScreen({ onStart, onDecks }: { onStart: () => void; onDecks
 
   if (decks === 0) return (
     <section class="center">
-      <p class="lead">Колод пока нет. Загрузите пример — двадцать слов из «The Tell-Tale Heart» — или импортируйте свой JSON.</p>
+      <p class="lead">Колод пока нет. Загрузите маршрут — или импортируйте свой JSON.</p>
       <div class="btns center-btns">
-        <button class="primary" onClick={async () => { try { setMsg(await loadSample()); load(); } catch (e) { setMsg(String(e)); } }}>Загрузить пример</button>
+        <button class="primary" onClick={async () => { try { setMsg(await loadSample()); load(); } catch (e) { setMsg(String(e)); } }}>Загрузить маршрут</button>
         <button onClick={onDecks}>Импорт колоды</button>
       </div>
       {msg && <p class="muted">{msg}</p>}
@@ -34,6 +34,8 @@ export function TodayScreen({ onStart, onDecks }: { onStart: () => void; onDecks
   const nothing = total === 0;
   return (
     <section class="center">
+      {msg && <p role="alert">{msg}</p>}
+      <button class="tab" onClick={onDecks}>Новые слова · {t.source ?? 'все колоды по порядку'}</button>
       <div class="stats">
         <div><span class="num">{t.due.length}</span><span class="label">к повторению</span></div>
         <div><span class="num">{newCount}</span><span class="label">новых осталось</span></div>

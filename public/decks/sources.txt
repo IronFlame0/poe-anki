@@ -1,0 +1,20 @@
+Тексты — Edgar Allan Poe, The Works of Edgar Allan Poe, Raven Edition.
+Project Gutenberg, тома 1–5, фрагменты с выделением слов
+https://www.gutenberg.org/ebooks/2147
+https://www.gutenberg.org/ebooks/2148
+https://www.gutenberg.org/ebooks/2149
+https://www.gutenberg.org/ebooks/2150
+https://www.gutenberg.org/ebooks/2151
+
+Словарь — FreeDict eng-rus 2026.12.07, WikDict на основе Wiktionary через DBnary.
+https://download.freedict.org/dictionaries/eng-rus/2026.12.07/
+Copyright (C) 2002-2026 Wiktionary contributors
+Copyright (C) 2014-2026 Karl Bartel (WikDict)
+https://www.wikdict.com/ · https://kaiko.getalp.org/about-dbnary/
+Авторы статей указаны в истории страниц https://en.wiktionary.org/wiki/WORD
+Переводы отобраны, сокращены, частично исправлены и связаны с примерами.
+Адаптированный словарь распространяется на условиях CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Для разбора словоформ использованы списки исключений Princeton WordNet 3.0.
+https://wordnet.princeton.edu/license-and-commercial-use

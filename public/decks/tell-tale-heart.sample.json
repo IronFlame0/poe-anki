@@ -1,10 +1,68 @@
 {
   "id": "tell-tale-heart-sample",
-  "title": "The Tell-Tale Heart · пример",
+  "title": "The Tell-Tale Heart",
   "order": 1,
   "sample": true,
-  "version": 3,
+  "version": 4,
   "cards": [
+    {
+      "id": "tell-tale-heart-sample:i",
+      "word": "I",
+      "translation": "я",
+      "example": "I hear a sound.",
+      "exampleTranslation": "Я слышу звук."
+    },
+    {
+      "id": "tell-tale-heart-sample:you",
+      "word": "you",
+      "translation": "ты, вы",
+      "example": "Can you hear it?",
+      "exampleTranslation": "Ты это слышишь?"
+    },
+    {
+      "id": "tell-tale-heart-sample:see",
+      "word": "see",
+      "translation": "видеть",
+      "example": "I see a door.",
+      "exampleTranslation": "Я вижу дверь."
+    },
+    {
+      "id": "tell-tale-heart-sample:hear",
+      "word": "hear",
+      "pos": "verb",
+      "ipa": "/hɪə/",
+      "example": "Can you **hear** the rain on the roof?",
+      "translation": "слышать",
+      "synonyms": [
+        "listen"
+      ],
+      "exampleTranslation": "Слышишь дождь по крыше?",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:old",
+      "word": "old",
+      "translation": "старый",
+      "example": "The house is old.",
+      "exampleTranslation": "Дом старый."
+    },
+    {
+      "id": "tell-tale-heart-sample:man",
+      "word": "man",
+      "translation": "мужчина, человек",
+      "example": "The man is here.",
+      "exampleTranslation": "Мужчина здесь."
+    },
+    {
+      "id": "tell-tale-heart-sample:eye",
+      "word": "eye",
+      "pos": "noun",
+      "ipa": "/aɪ/",
+      "example": "She has one blue **eye** and one green.",
+      "translation": "глаз",
+      "exampleTranslation": "У неё один глаз голубой, а другой зелёный.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
     {
       "id": "tell-tale-heart-sample:heart",
       "word": "heart",
@@ -13,6 +71,156 @@
       "example": "My **heart** was beating fast after the run.",
       "translation": "сердце",
       "exampleTranslation": "После пробежки у меня быстро билось сердце.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:door",
+      "word": "door",
+      "pos": "noun",
+      "ipa": "/dɔː/",
+      "example": "Please close the **door** behind you.",
+      "translation": "дверь",
+      "exampleTranslation": "Пожалуйста, закрой за собой дверь.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:room",
+      "word": "room",
+      "translation": "комната",
+      "example": "My room is small.",
+      "exampleTranslation": "Моя комната маленькая."
+    },
+    {
+      "id": "tell-tale-heart-sample:bed",
+      "word": "bed",
+      "translation": "кровать",
+      "example": "I sit on the bed.",
+      "exampleTranslation": "Я сижу на кровати."
+    },
+    {
+      "id": "tell-tale-heart-sample:night",
+      "word": "night",
+      "pos": "noun",
+      "ipa": "/naɪt/",
+      "example": "I could not sleep last **night**.",
+      "translation": "ночь",
+      "exampleTranslation": "Я не мог уснуть прошлой ночью.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:day",
+      "word": "day",
+      "translation": "день",
+      "example": "It is a new day.",
+      "exampleTranslation": "Настал новый день."
+    },
+    {
+      "id": "tell-tale-heart-sample:hand",
+      "word": "hand",
+      "translation": "кисть руки",
+      "example": "Take my hand.",
+      "exampleTranslation": "Возьми меня за руку."
+    },
+    {
+      "id": "tell-tale-heart-sample:open",
+      "word": "open",
+      "translation": "открывать",
+      "example": "I open the door.",
+      "exampleTranslation": "Я открываю дверь."
+    },
+    {
+      "id": "tell-tale-heart-sample:light",
+      "word": "light",
+      "translation": "свет",
+      "example": "I see a light.",
+      "exampleTranslation": "Я вижу свет."
+    },
+    {
+      "id": "tell-tale-heart-sample:floor",
+      "word": "floor",
+      "pos": "noun",
+      "ipa": "/flɔː/",
+      "example": "The keys fell on the kitchen **floor**.",
+      "translation": "пол",
+      "exampleTranslation": "Ключи упали на пол в кухне.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:time",
+      "word": "time",
+      "translation": "время",
+      "example": "What time is it?",
+      "exampleTranslation": "Который час?"
+    },
+    {
+      "id": "tell-tale-heart-sample:know",
+      "word": "know",
+      "translation": "знать",
+      "example": "I know him.",
+      "exampleTranslation": "Я его знаю."
+    },
+    {
+      "id": "tell-tale-heart-sample:very",
+      "word": "very",
+      "translation": "очень",
+      "example": "It is very dark.",
+      "exampleTranslation": "Очень темно."
+    },
+    {
+      "id": "tell-tale-heart-sample:slowly",
+      "word": "slowly",
+      "translation": "медленно",
+      "example": "I walk slowly.",
+      "exampleTranslation": "Я иду медленно."
+    },
+    {
+      "id": "tell-tale-heart-sample:beat",
+      "word": "beat",
+      "pos": "verb",
+      "ipa": "/biːt/",
+      "example": "Her heart began to **beat** faster.",
+      "translation": "биться, стучать",
+      "synonyms": [
+        "pound"
+      ],
+      "exampleTranslation": "Её сердце забилось быстрее.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:police",
+      "word": "police",
+      "pos": "noun",
+      "ipa": "/pəˈliːs/",
+      "example": "The neighbours called the **police**.",
+      "translation": "полиция",
+      "exampleTranslation": "Соседи вызвали полицию.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:lantern",
+      "word": "lantern",
+      "pos": "noun",
+      "ipa": "/ˈlæntən/",
+      "example": "He carried a **lantern** into the dark garden.",
+      "translation": "фонарь (переносной)",
+      "synonyms": [
+        "lamp"
+      ],
+      "exampleTranslation": "Он понёс фонарь в тёмный сад.",
+      "updatedAt": "2026-12-10T16:30:00Z"
+    },
+    {
+      "id": "tell-tale-heart-sample:mad",
+      "word": "mad",
+      "pos": "adjective",
+      "ipa": "/mæd/",
+      "example": "People thought the old painter was **mad**.",
+      "translation": "сумасшедший, безумный",
+      "synonyms": [
+        "crazy",
+        "insane"
+      ],
+      "exampleTranslation": "Люди думали, что старый художник сошёл с ума.",
       "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
@@ -30,16 +238,6 @@
       "updatedAt": "2026-12-10T16:40:00Z"
     },
     {
-      "id": "tell-tale-heart-sample:eye",
-      "word": "eye",
-      "pos": "noun",
-      "ipa": "/aɪ/",
-      "example": "She has one blue **eye** and one green.",
-      "translation": "глаз",
-      "exampleTranslation": "У неё один глаз голубой, а другой зелёный.",
-      "updatedAt": "2026-12-10T16:30:00Z"
-    },
-    {
       "id": "tell-tale-heart-sample:groan",
       "word": "groan",
       "pos": "noun",
@@ -53,16 +251,6 @@
       "updatedAt": "2026-12-10T16:40:00Z"
     },
     {
-      "id": "tell-tale-heart-sample:night",
-      "word": "night",
-      "pos": "noun",
-      "ipa": "/naɪt/",
-      "example": "I could not sleep last **night**.",
-      "translation": "ночь",
-      "exampleTranslation": "Я не мог уснуть прошлой ночью.",
-      "updatedAt": "2026-12-10T16:30:00Z"
-    },
-    {
       "id": "tell-tale-heart-sample:shriek",
       "word": "shriek",
       "pos": "noun",
@@ -74,19 +262,6 @@
       ],
       "exampleTranslation": "С тёмной улицы донёсся внезапный вопль.",
       "updatedAt": "2026-12-10T16:40:00Z"
-    },
-    {
-      "id": "tell-tale-heart-sample:lantern",
-      "word": "lantern",
-      "pos": "noun",
-      "ipa": "/ˈlæntən/",
-      "example": "He carried a **lantern** into the dark garden.",
-      "translation": "фонарь (переносной)",
-      "synonyms": [
-        "lamp"
-      ],
-      "exampleTranslation": "Он понёс фонарь в тёмный сад.",
-      "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
       "id": "tell-tale-heart-sample:suspicion",
@@ -103,16 +278,6 @@
       "updatedAt": "2026-12-10T16:40:00Z"
     },
     {
-      "id": "tell-tale-heart-sample:floor",
-      "word": "floor",
-      "pos": "noun",
-      "ipa": "/flɔː/",
-      "example": "The keys fell on the kitchen **floor**.",
-      "translation": "пол",
-      "exampleTranslation": "Ключи упали на пол в кухне.",
-      "updatedAt": "2026-12-10T16:30:00Z"
-    },
-    {
       "id": "tell-tale-heart-sample:dreadfully",
       "word": "dreadfully",
       "pos": "adverb",
@@ -125,16 +290,6 @@
       ],
       "exampleTranslation": "После ночной смены я ужасно устал.",
       "updatedAt": "2026-12-10T16:40:00Z"
-    },
-    {
-      "id": "tell-tale-heart-sample:door",
-      "word": "door",
-      "pos": "noun",
-      "ipa": "/dɔː/",
-      "example": "Please close the **door** behind you.",
-      "translation": "дверь",
-      "exampleTranslation": "Пожалуйста, закрой за собой дверь.",
-      "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
       "id": "tell-tale-heart-sample:cautiously",
@@ -151,19 +306,6 @@
       "updatedAt": "2026-12-10T16:40:00Z"
     },
     {
-      "id": "tell-tale-heart-sample:hear",
-      "word": "hear",
-      "pos": "verb",
-      "ipa": "/hɪə/",
-      "example": "Can you **hear** the rain on the roof?",
-      "translation": "слышать",
-      "synonyms": [
-        "listen"
-      ],
-      "exampleTranslation": "Слышишь дождь по крыше?",
-      "updatedAt": "2026-12-10T16:30:00Z"
-    },
-    {
       "id": "tell-tale-heart-sample:stealthily",
       "word": "stealthily",
       "pos": "adverb",
@@ -176,19 +318,6 @@
       ],
       "exampleTranslation": "Вор крадучись пробирался по коридору.",
       "updatedAt": "2026-12-10T16:40:00Z"
-    },
-    {
-      "id": "tell-tale-heart-sample:beat",
-      "word": "beat",
-      "pos": "verb",
-      "ipa": "/biːt/",
-      "example": "Her heart began to **beat** faster.",
-      "translation": "биться, стучать",
-      "synonyms": [
-        "pound"
-      ],
-      "exampleTranslation": "Её сердце забилось быстрее.",
-      "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
       "id": "tell-tale-heart-sample:acute",
@@ -205,20 +334,6 @@
       "updatedAt": "2026-12-10T16:40:00Z"
     },
     {
-      "id": "tell-tale-heart-sample:mad",
-      "word": "mad",
-      "pos": "adjective",
-      "ipa": "/mæd/",
-      "example": "People thought the old painter was **mad**.",
-      "translation": "сумасшедший, безумный",
-      "synonyms": [
-        "crazy",
-        "insane"
-      ],
-      "exampleTranslation": "Люди думали, что старый художник сошёл с ума.",
-      "updatedAt": "2026-12-10T16:30:00Z"
-    },
-    {
       "id": "tell-tale-heart-sample:hypocritical",
       "word": "hypocritical",
       "pos": "adjective",
@@ -231,16 +346,6 @@
       ],
       "exampleTranslation": "Лицемерно проповедовать бережливость и сорить деньгами.",
       "updatedAt": "2026-12-10T16:40:00Z"
-    },
-    {
-      "id": "tell-tale-heart-sample:police",
-      "word": "police",
-      "pos": "noun",
-      "ipa": "/pəˈliːs/",
-      "example": "The neighbours called the **police**.",
-      "translation": "полиция",
-      "exampleTranslation": "Соседи вызвали полицию.",
-      "updatedAt": "2026-12-10T16:30:00Z"
     },
     {
       "id": "tell-tale-heart-sample:triumph",

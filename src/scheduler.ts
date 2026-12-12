@@ -1,5 +1,5 @@
 import { createEmptyCard, fsrs, type Card as FsrsCard, type Grade } from 'ts-fsrs';
-import { db, getSettings } from './storage/local';
+import { db, getMeta, getSettings } from './storage/local';
 import type { CardState, ReviewEvent, StoredCard } from './types';
 
 const f = fsrs();
@@ -72,6 +72,7 @@ const startOfDay = (d = new Date()) => { const x = new Date(d); x.setHours(4, 0,
 export interface Today {
   /** к показу сейчас (due <= now): повторы и карточки в обучении */
   due: CardState[];
+  source?: string;
   newCards: StoredCard[];
   newLeft: number;
   newDoneToday: number;
@@ -99,8 +100,10 @@ export async function today(now = new Date()): Promise<Today> {
   // «не новые»: уже оценённые или приостановленные
   const known = new Set(states.filter(s => s.reps > 0 || s.suspended).map(s => s.cardId));
   const decks = await db.decks.orderBy('order').toArray();
+  const focus = await getMeta('focus', '');
+  const selected = decks.find(d => d.id === focus);
   const newCards: StoredCard[] = [];
-  for (const d of decks) {
+  for (const d of selected ? [selected] : decks) {
     if (newCards.length >= newLeft) break;
     const cards = await db.cards.where('[deckId+ord]').between([d.id, -Infinity], [d.id, Infinity]).toArray();
     for (const c of cards) {
@@ -111,7 +114,7 @@ export async function today(now = new Date()): Promise<Today> {
   const dayEnd = new Date(startOfDay(now).getTime() + 86_400_000).toISOString();
   const learningAhead = active.filter(s => isLearning(s) && s.due > nowIso && s.due < dayEnd).sort((a, b) => a.due.localeCompare(b.due));
   const dueLearning = due.filter(isLearning).length;
-  return { due, newCards, newLeft, newDoneToday, learningAhead, dueLearning, dueReview: due.length - dueLearning };
+  return { source: selected?.title, due, newCards, newLeft, newDoneToday, learningAhead, dueLearning, dueReview: due.length - dueLearning };
 }
 
 export interface Next { card?: StoredCard }
