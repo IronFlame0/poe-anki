@@ -7,8 +7,8 @@ export function nextTip(state:{
   desktop:boolean;
   installed:boolean;
 },seen:(id:Tip)=>boolean):Tip|undefined {
+  if(!state.installed && !seen('install')) return 'install';
   if(!state.loggedIn && !seen('login')) return 'login';
   if(state.loggedIn && state.hasFriends===false && !seen('friends')) return 'friends';
   if(state.desktop && !seen('phone')) return 'phone';
-  if(!state.installed && !seen('install')) return 'install';
 }
