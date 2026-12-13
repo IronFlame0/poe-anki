@@ -1,6 +1,13 @@
 import { complete } from '../storage/library';
 import { useEffect, useState } from 'preact/hooks';
 
+export function isInstalled(){
+  return matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches ||
+    (navigator as Navigator & {standalone?:boolean}).standalone===true ||
+    localStorage.getItem('memoria:installed')==='1';
+}
+window.addEventListener('appinstalled',()=>localStorage.setItem('memoria:installed','1'));
+
 interface InstallEvent extends Event { prompt(): Promise<unknown> }
 let invitation: InstallEvent | undefined;
 window.addEventListener('beforeinstallprompt', event => {
@@ -12,7 +19,7 @@ export function Install() {
   const [full,setFull]=useState(complete);
   const [ready, setReady] = useState(false);
   const [prompt, setPrompt] = useState(invitation);
-  const [installed, setInstalled] = useState(matchMedia('(display-mode: standalone)').matches);
+  const [installed, setInstalled] = useState(isInstalled);
   useEffect(() => {
     let active = true;
     const check=()=>setFull(complete());

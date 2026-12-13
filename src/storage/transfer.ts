@@ -1,10 +1,8 @@
 import { enabledSongs, songKey } from '../course';
 import { db, getSettings, saveSettings, setMeta, type Settings } from './local';
 import { mergeEvents, validEvent } from './events';
-import { progress } from '../progress';
 import type { ReviewEvent } from '../types';
 
-export const peerKey = 'challenge-poe:peer:3';
 const readKey = 'challenge-poe:read';
 const limit = 32 * 1024 * 1024;
 export const textLimit = 12000;
@@ -12,7 +10,6 @@ export interface Archive {
   version: 1; time: number; events: ReviewEvent[]; settings: Settings;
   read: number[]; songs: string[];
 }
-export type Summary = {version:3; time:number; read:number[]; counts:Record<string,number[]>};
 const read = ():number[] => JSON.parse(localStorage.getItem(readKey) || '[]');
 const validRead = (x:number[]) => Array.isArray(x) && x.length<=67 && x.every(n=>Number.isInteger(n)&&n>=1&&n<=67);
 const timeOK = (n:number) => Number.isSafeInteger(n) && n>0 && n<=Date.now()+86400000;
@@ -70,22 +67,4 @@ export async function restore(a:Archive, includePreferences:boolean) {
   if (includePreferences || books.length !== before.read.length) localStorage.setItem('poe:changed',String(Date.now()));
   window.dispatchEvent(new Event('memoria-changed'));
   return (await db.events.count()) - before.events.length;
-}
-export async function summary(): Promise<Summary> {
-  const counts = await progress();
-  if (!counts) throw Error('Сначала открой вкладку «Сегодня».');
-  return {version:3,time:Date.now(),counts,read:read()};
-}
-export function shareLink(data:Summary) {
-  return location.origin+'/share/challenge-poe/#progress='+btoa(JSON.stringify(data))
-    .replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
-}
-export function parsePartner(url:string):Summary {
-  const hash = new URL(url.trim()).hash;
-  if (!hash.startsWith('#progress=') || hash.length>100000) throw invalid();
-  const s:Summary=JSON.parse(atob(hash.slice(10).replaceAll('-','+').replaceAll('_','/')));
-  if (s?.version!==3 || !timeOK(s.time) || !validRead(s.read) || !s.counts || typeof s.counts!=='object' || Array.isArray(s.counts) ||
-    !Object.entries(s.counts).every(([key,v])=>/^(all|base|eta|b[0-9]+|song:[a-z0-9-]+)$/.test(key) &&
-      Array.isArray(v)&&v.length===3&&v.every(n=>Number.isInteger(n)&&n>=0&&n<100000))) throw invalid();
-  return s;
 }

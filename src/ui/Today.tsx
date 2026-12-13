@@ -6,7 +6,9 @@ import { Songs } from './Decks';
 import { Finished } from './Finished';
 import { plural } from './text';
 
-export function TodayScreen({ onStart }: { onStart: () => void }) {
+import { TipCard } from './Tip';
+
+export function TodayScreen({ onStart,navigate }: { onStart: () => void; navigate:(page:'friends'|'settings')=>void }) {
   const [t, setT] = useState<Today | null>(null);
   const [msg, setMsg] = useState('');
   const load = async () => {
@@ -47,6 +49,7 @@ export function TodayScreen({ onStart }: { onStart: () => void }) {
       {fresh > 0 && <p>{t.counts?.map((n,i) => n ? ['База','Книга','Песни'][i] + ' ' + n : '').filter(Boolean).join(' · ')}</p>}
       <button class="primary big" onClick={onStart}>{t.newDoneToday ? 'Продолжить' : 'Начать'} · {plural(total,'карточка','карточки','карточек')}</button>
     </div> : <Finished crest={false} key={t.limit + ':' + JSON.stringify(enabledSongs())}/>}
+    <TipCard navigate={navigate}/>
     <Songs reload={load}/>
     <p><a href="/share/challenge-poe/">Маршрут, песни и прогресс →</a></p>
     <a class="muted" href={import.meta.env.BASE_URL + 'decks/sources.txt'}>Источники и лицензия словаря</a>

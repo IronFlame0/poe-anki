@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 import lessons from './lessons.json';
-import { encode, decode, parsePartner, shareLink, textLimit, type Archive } from './storage/transfer';
+import { encode, decode, textLimit, type Archive } from './storage/transfer';
 import { additions, basics } from './course';
 import { exampleFor } from './examples';
 import type { DeckFile } from './types';
@@ -28,14 +28,8 @@ it('большая история проходит через файловый �
   expect(code.length).toBeGreaterThan(textLimit);
   expect(await decode(code)).toEqual(data);
 });
-it('сводка и личная история несовместимы',async()=>{
-  vi.stubGlobal('location',{origin:'https://example.org'});
-  const data={version:3 as const,time:Date.now(),counts:{all:[2,3,0]},read:[3]};
-  const link=shareLink(data);
-  expect(parsePartner(link)).toEqual(data);
-  await expect(decode(link)).rejects.toThrow();
-  const code=await encode(archive);
-  expect(()=>parsePartner(code)).toThrow();
+it('перенос отклоняет старые ссылки сравнения',async()=>{
+  await expect(decode('https://example.org/#progress=e30')).rejects.toThrow();
 });
 it('новые примеры содержат выделенное слово, значение, перевод и часть речи',()=>{
   expect(Object.keys(lessons)).toHaveLength(400);
@@ -71,11 +65,27 @@ it('привязка прогресса не разрешает второй п�
   const {bindOwner,validPreferences}=await import('./storage/sync');
   const {db}=await import('./storage/local');
   await db.open();
+  const {connectAccount}=await import('./storage/sync');
+  vi.stubGlobal('localStorage',{getItem:()=>null});
+  if(!await db.events.count()) await db.events.add(archive.events[0]);
+  expect(await connectAccount('first')).toBe('pending');
   expect(await bindOwner('first',false)).toBe(false);
   expect(await bindOwner('first',true)).toBe(true);
   expect(await bindOwner('first',false)).toBe(true);
+  expect(await connectAccount('other')).toBe('conflict');
   await expect(bindOwner('other',true)).rejects.toThrow('другим аккаунтом');
   expect(validPreferences({settings:{newPerDay:15},songs:[],read:[1,67]})).toBe(true);
   expect(validPreferences({settings:{newPerDay:201},songs:[],read:[]})).toBe(false);
+  db.close();
+});
+
+it('новое устройство автоматически подключает профиль, но не присваивает чужую историю',async()=>{
+  vi.stubGlobal('location',{origin:'https://example.org'});
+  vi.stubGlobal('localStorage',{getItem:()=>null});
+  const {db}=await import('./storage/local');
+  const {connectAccount}=await import('./storage/sync');
+  await db.delete();await db.open();
+  expect(await connectAccount('user')).toBe('connected');
+  expect(await connectAccount('other')).toBe('conflict');
   db.close();
 });

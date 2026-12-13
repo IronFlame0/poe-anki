@@ -5,12 +5,22 @@ type Person={id:string;nickname:string};
 type Pair={sender:string;recipient:string;accepted:boolean};
 type Total={id:string;learning:number;learned:number;books:number;updated:string};
 
-export function Friends({uid,people,refresh}:{uid:string;people:Person[];refresh:()=>Promise<void>}) {
+export function Friends({uid}:{uid:string}) {
+  const [people,setPeople]=useState<Person[]>([]);
   const [pairs,setPairs]=useState<Pair[]>();
   const [selected,select]=useState('');
   const [scores,setScores]=useState<Total[]>([]);
   const [error,report]=useState('');
   const [busy,setBusy]=useState(true);
+  useEffect(()=>{
+    const update=()=>{if(selected&&!busy) compare(selected);};
+    window.addEventListener('focus',update);
+    window.addEventListener('library-ready',update);
+    return ()=>{
+      window.removeEventListener('focus',update);
+      window.removeEventListener('library-ready',update);
+    };
+  },[selected,busy]);
   async function run(action:()=>Promise<void>){
     setBusy(true);report('');select('');
     try { await action(); }
@@ -20,6 +30,9 @@ export function Friends({uid,people,refresh}:{uid:string;people:Person[];refresh
   async function load(){
     const {data,error}=await cloud.from('memoria_friends').select('sender,recipient,accepted');
     if(error) throw error;
+    const profiles=await cloud.from('profiles').select('id,nickname').neq('id',uid).order('nickname');
+    if(profiles.error) throw profiles.error;
+    setPeople(profiles.data);
     setPairs(data);
   }
   useEffect(()=>{run(load)},[]);
@@ -46,8 +59,8 @@ export function Friends({uid,people,refresh}:{uid:string;people:Person[];refresh
   const friends=others.filter(p=>p.pair?.accepted);
   const mine=scores.find(s=>s.id===uid);
   return <div class="friends">
-    <h3>Друзья {pairs&&'· '+friends.length}</h3>
-    <p class="muted">После принятия заявки вы оба увидите общие счётчики слов и книг. Нажми на имя друга для сравнения.</p>
+
+    <p class="muted">Выбери друга для сравнения. После подтверждения заявки вам обоим видны только итоги по словам и книгам.</p>
     {friends.map(({id,nickname,pair})=>{
       const other=scores.find(s=>s.id===id);
       return <div key={id}>
@@ -76,6 +89,6 @@ export function Friends({uid,people,refresh}:{uid:string;people:Person[];refresh
         <button disabled={busy} onClick={()=>change(id,pair)}>{!pair?'Добавить в друзья':pair.sender===uid?'Отменить заявку':'Отклонить'}</button>
       </div>)}</>}
     <p role="status">{busy?'Загрузка…':error}</p>
-    <button disabled={busy} onClick={()=>run(async()=>{await refresh();await load()})}>Обновить список</button>
+    <button disabled={busy} onClick={()=>run(load)}>Обновить список</button>
   </div>;
 }

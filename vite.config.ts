@@ -11,8 +11,8 @@ export default defineConfig({
     generateBundle() {
       this.emitFile({type:'asset',fileName:'decks/music.json',source:JSON.stringify(songs)});
       this.emitFile({type:'asset',fileName:'decks/music-source.json',source:JSON.stringify({url,key})});
-      const index = songs.map(({id, title, cards,thematic}) =>
-        ({id: 'song:' + id, title:title+(thematic?' · тематическая лексика':''), total: new Set(cards.map(c => songWord(c.word))).size}));
+      const index = songs.map(({id, title, cards}) =>
+        ({id: 'song:' + id, title, total: new Set(cards.map(c => songWord(c.word))).size}));
       this.emitFile({type:'asset', fileName:'decks/songs.json', source:JSON.stringify(index)});
     },
   }],

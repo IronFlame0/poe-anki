@@ -1,12 +1,12 @@
 import { Friends } from "./Friends";
 import { useEffect, useState } from 'preact/hooks';
 import type { User } from '@supabase/supabase-js';
-import { cloud, redirect, googleEnabled } from '../storage/cloud';
-import { sync } from '../storage/sync';
+import { cloud, redirect } from '../storage/cloud';
+import { sync,connectAccount } from '../storage/sync';
 import { getMeta } from '../storage/local';
 import { PushSettings } from './PushSettings';
 
-type Person = { id:string; nickname:string };
+
 export function useReader() {
   const [user,setUser] = useState<User|null>(null);
   useEffect(()=>{
@@ -16,6 +16,25 @@ export function useReader() {
   return user;
 }
 
+export function FriendsScreen({settings}:{settings:()=>void}) {
+  const user=useReader();
+  const [owner,setOwner]=useState('');
+  useEffect(()=>{
+    const update=()=>getMeta('cloudOwner','').then(setOwner);
+    update();
+    window.addEventListener('memoria-sync',update);
+    return ()=>window.removeEventListener('memoria-sync',update);
+  },[user?.id]);
+  return <section class="tool">
+    <h2>Друзья</h2>
+    {!user ? <><p>Войди в профиль, чтобы добавлять друзей и сравнивать прогресс.</p><button onClick={settings}>Перейти к входу</button></> :
+      <>
+        {owner!==user.id&&<p>Чтобы друзья увидели твой результат, <button class="link" onClick={settings}>включи синхронизацию в профиле</button>.</p>}
+        <Friends key={user.id} uid={user.id}/>
+      </>}
+  </section>;
+}
+
 export function Account({refresh}:{refresh:()=>void}) {
   const user=useReader();
   const [message,setMessage]=useState('');
@@ -23,17 +42,11 @@ export function Account({refresh}:{refresh:()=>void}) {
   useEffect(()=>{
     const update=(e:Event)=>{ setSyncInfo((e as CustomEvent).detail); refresh(); };
     window.addEventListener('memoria-sync',update);
-    getMeta('lastSync','').then(t=>{ if(t) setSyncInfo('Последняя синхронизация · '+t); });
     return ()=>window.removeEventListener('memoria-sync',update);
   },[]);
-  const [people,setPeople]=useState<Person[]>([]);
   const [nickname,setNickname]=useState('');
   const [busy,setBusy]=useState(false);
-  const [google,setGoogle]=useState(false);
-  useEffect(()=>{ googleEnabled().then(setGoogle).catch(()=>setGoogle(false)); },[]);
-  const [email,setEmail]=useState('');
-  const [password,setPassword]=useState('');
-  const [register,setRegister]=useState(false);
+  const [connection,setConnection]=useState<'connected'|'pending'|'conflict'>();
   async function run(action:()=>Promise<void>) {
     setMessage(''); setBusy(true);
     try { await action(); }
@@ -51,42 +64,35 @@ export function Account({refresh}:{refresh:()=>void}) {
     });
   },[]);
   async function load() {
-    const {data,error}=await cloud.from('profiles').select('id,nickname').order('nickname');
+    const {data,error}=await cloud.from('profiles').select('nickname').eq('id',user!.id).single();
     if(error) throw error;
-    setPeople(data);
-    setNickname(data.find(p=>p.id===user?.id)?.nickname??'');
+    setNickname(data.nickname);
   }
   useEffect(()=>{
-    setPeople([]); setNickname('');
-    if(user) run(load);
+    setNickname('');
+    setConnection(undefined);
+    setSyncInfo('');
+    let active=true;
+    if(user) run(async()=>{
+      const state=await connectAccount(user.id);
+      if(!active) return;
+      setConnection(state);
+      if(state==='connected') {
+        const last=await getMeta('lastSync','');
+        if(active && last) setSyncInfo(old=>old||'Последняя синхронизация · '+last);
+      }
+      await load();
+    });
+    return ()=>{active=false;};
   },[user?.id]);
   return <section class="tool">
     <h2>Профиль</h2>
     {!user ? <>
-      <p class="muted">После регистрации твой псевдоним увидят все участники. Ответы остаются на устройстве.</p>
-      {google && <button disabled={busy} onClick={()=>run(async()=>{
+      <p class="muted">Войди через Google, чтобы синхронизировать прогресс между устройствами. Участники видят твой псевдоним.</p>
+      <button disabled={busy} onClick={()=>run(async()=>{
         const {error}=await cloud.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirect}});
         if(error) setMessage('Google пока недоступен.');
-      })}>Войти через Google</button>}
-      <details><summary>Вход по почте</summary>
-      <form onSubmit={e=>{
-        e.preventDefault();
-        run(async()=>{
-          const {error,data}=register
-            ? await cloud.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:redirect}})
-            : await cloud.auth.signInWithPassword({email:email.trim(),password});
-          if(error) setMessage(register?'Регистрация не завершена. Проверь почту и пароль или попробуй позже.':'Проверь почту, пароль и подтверждение адреса.');
-          else {
-            setPassword('');
-            if(!data.session) { setMessage('Проверь письмо с подтверждением и войди по почте.'); setRegister(false); }
-          }
-        });
-      }}>
-        <label>Почта<input required type="email" autoComplete="email" value={email} onInput={e=>setEmail(e.currentTarget.value)} /></label>
-        <label>Пароль<input required type="password" minLength={register?8:1} autoComplete={register?'new-password':'current-password'} value={password} onInput={e=>setPassword(e.currentTarget.value)} /></label>
-        <button disabled={busy}>{register?'Создать аккаунт':'Войти'}</button>
-        <button type="button" class="link" onClick={()=>setRegister(!register)}>{register?'Уже есть аккаунт':'Регистрация'}</button>
-      </form></details>
+      })}>Войти через Google</button>
     </> : <>
       <p>{user.email}</p>
       <label>Псевдоним для всех участников<input maxLength={36} value={nickname} onInput={e=>setNickname(e.currentTarget.value)} /></label>
@@ -95,14 +101,20 @@ export function Account({refresh}:{refresh:()=>void}) {
         if(error) throw error;
         await load();setMessage('Сохранено');
       })}>Сохранить имя</button>
-      <Friends key={user.id} uid={user.id} people={people} refresh={load}/>
-      <h3>Прогресс в Supabase</h3>
-      <p class="muted">Первое объединение связывает локальные ответы с этим аккаунтом. Дальше изменения синхронизируются автоматически.</p>
-      <button disabled={busy} onClick={()=>run(async()=>{
-        if(!await getMeta('cloudOwner','') && !confirm('Объединить локальную историю с профилем '+user.email+' и включить автоматическую синхронизацию?')) return;
-        await sync(user.id,true).catch(()=>undefined);
-      })}>Синхронизировать прогресс</button>
-      <p role="status">{syncInfo}</p>
+      <h3>Синхронизация</h3>
+      {connection==='conflict' && <p>История связана с другим аккаунтом. Открой отдельный профиль браузера.</p>}
+      {connection==='pending' && <p>На устройстве есть данные. Объедини их с профилем, чтобы включить автоматическую синхронизацию.</p>}
+      {connection==='connected' && <p>Прогресс синхронизируется с аккаунтом. Без сети ответы сохраняются до подключения.</p>}
+      {connection && connection!=='conflict' && <>
+        <button disabled={busy} onClick={()=>run(async()=>{
+          if(connection==='pending'){
+            if(!confirm('Объединить данные этого устройства с профилем '+user.email+'?')) return;
+            await sync(user.id,true).catch(()=>undefined);
+            setConnection(await connectAccount(user.id));
+          } else await sync(user.id).catch(()=>undefined);
+        })}>{connection==='pending'?'Объединить прогресс':'Синхронизировать сейчас'}</button>
+        <p role="status">{syncInfo}</p>
+      </>}
       <PushSettings key={user.id} uid={user.id}/>
       <p class="muted">Выход не удаляет локальные ответы. Для другого человека используй отдельный профиль браузера.</p>
       <button disabled={busy} onClick={()=>run(async()=>{

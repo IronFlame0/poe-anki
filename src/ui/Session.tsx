@@ -1,3 +1,5 @@
+import { songContext } from '../catalog';
+import { enabledSongs } from '../course';
 import { lazy, Suspense } from 'preact/compat';
 const Report = lazy(async()=>({default:(await import('./Account')).Report}));
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -18,7 +20,9 @@ const GRADES: [Rating, string][] = [[1, 'Снова'], [2, 'Трудно'], [3, 
 export function SessionScreen({ onExit }: { onExit: () => void }) {
   const [card, setCard] = useState<StoredCard | null | undefined>(undefined);
   const example = card?.exampleTranslation && card.example ? [card.example,card.exampleTranslation] : undefined;
-  const definition = card;
+  const context=card && songContext(card.id,enabledSongs());
+  const definition=context?.translation ? context : card;
+  const forms=context?.forms && context.forms!==card?.word ? context.forms : card?.forms;
   const [report,setReport]=useState(false);
   const [hint, setHint] = useState(false);
   const [shown, setShown] = useState(false);
@@ -123,7 +127,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
               <p class="ornament small">✠</p>
               {definition?.translation && <p class="translation">{definition?.translation}</p>}
               {card.synonyms?.length ? <p class="synonyms">{card.synonyms.join(', ')}</p> : null}
-              {card.forms && <p class="muted">Формы · {card.forms}</p>}
+              {forms && <p class="muted">Формы · {forms}</p>}
               {report ? <Suspense fallback={<p>Загрузка…</p>}><Report cardId={card.id} word={card.word} /></Suspense>
                 : <button class="link report" onClick={()=>setReport(true)}>Сообщить об ошибке</button>}
               {card.poeNote && <p class="poe-note"><span>У По:</span> {card.poeNote}</p>}

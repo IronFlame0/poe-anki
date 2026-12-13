@@ -1,0 +1,174 @@
+[
+  {
+    "id": "sense-of-purpose",
+    "title": "Rosetta Stone — Sense of Purpose",
+    "position": 1,
+    "source": "https://lyricsweb.com/song/rosetta-stone/rosetta-stone-sense-of-purpose",
+    "status": "indexed",
+    "pending": [],
+    "excluded": 0,
+    "forms": 90,
+    "items": 89
+  },
+  {
+    "id": "synchronicity-ii",
+    "title": "Rosetta Stone — Synchronicity II",
+    "position": 2,
+    "source": "https://www.lyricdown.com/lyrics/rosetta-stone-synchronicity-ii-9671974",
+    "status": "indexed",
+    "pending": [],
+    "excluded": 0,
+    "forms": 140,
+    "items": 135
+  },
+  {
+    "id": "cherry-stars-collide",
+    "title": "Swallow — Cherry Stars Collide",
+    "position": 3,
+    "source": "https://spainlyrics.com/swallow/cherry-stars-collide/",
+    "status": "indexed",
+    "pending": [],
+    "excluded": 0,
+    "forms": 58,
+    "items": 58
+  },
+  {
+    "id": "blood-bitch",
+    "title": "Cocteau Twins — Blood Bitch",
+    "position": 4,
+    "source": "https://www.allthelyrics.com/lyrics/cocteau_twins/blood_bitch-lyrics-118957.html",
+    "status": "indexed",
+    "pending": [],
+    "excluded": 2,
+    "forms": 52,
+    "items": 52
+  },
+  {
+    "id": "may-girl",
+    "title": "Echosalute — May Girl",
+    "position": 5,
+    "source": "https://echosalute.bandcamp.com/track/may-girl",
+    "status": "indexed",
+    "pending": [],
+    "excluded": 0,
+    "forms": 107,
+    "items": 101
+  },
+  {
+    "id": "serpentskirt",
+    "title": "Cocteau Twins — Serpentskirt",
+    "position": 6,
+    "source": "https://www.musica.com/letras.asp?letra=91984",
+    "status": "review",
+    "pending": [
+      "mimicly"
+    ],
+    "excluded": 0,
+    "forms": 70,
+    "items": 64
+  },
+  {
+    "id": "whole-day-off",
+    "title": "OINGO BOINGO — Whole Day Off",
+    "position": 8,
+    "source": "https://www.lyricdown.com/lrc/oingo-boingo-whole-day-off-186169",
+    "status": "indexed",
+    "pending": [],
+    "excluded": 0,
+    "forms": 99,
+    "items": 95
+  },
+  {
+    "id": "dracula-is-cannibal",
+    "title": "The Cemetary Girlz — Dracula Is Cannibal",
+    "position": 9,
+    "source": "https://www.lyricdown.com/lrc/the-cemetary-girlz-dracula-is-cannibal-14452463",
+    "status": "indexed",
+    "pending": [],
+    "excluded": 0,
+    "forms": 55,
+    "items": 47
+  },
+  {
+    "id": "paris-skyes-2021",
+    "title": "Big Electric Cat — Paris Skyes 2021",
+    "position": 10,
+    "status": "indexed",
+    "source": "user",
+    "pending": [],
+    "excluded": 0,
+    "forms": 64,
+    "items": 62
+  },
+  {
+    "id": "bad-love",
+    "title": "45 Grave — Bad Love",
+    "position": 11,
+    "source": "https://songstranslation.com/45-grave/bad-love/",
+    "status": "indexed",
+    "pending": [],
+    "excluded": 1,
+    "forms": 107,
+    "items": 99
+  },
+  {
+    "id": "riboflavin",
+    "title": "45 Grave — Riboflavin",
+    "position": 12,
+    "source": "https://www.musica.com/letras.asp?letra=87476",
+    "status": "indexed",
+    "pending": [],
+    "excluded": 0,
+    "forms": 105,
+    "items": 96
+  },
+  {
+    "id": "dead-and-buried",
+    "title": "Alien Sex Fiend — Dead & Buried",
+    "position": 13,
+    "source": "https://onlyrics.co/en/alien-sex-fiend/dead-and-buried?lang=en",
+    "status": "review",
+    "pending": [
+      "sulph"
+    ],
+    "excluded": 1,
+    "forms": 83,
+    "items": 75
+  },
+  {
+    "id": "rip-blue-crumb-truck",
+    "title": "Alien Sex Fiend — R.I.P. (Blue Crumb Truck)",
+    "position": 14,
+    "source": "https://lyrhub.com/en/track/Alien-Sex-Fiend/R-I-P-Blue-Crumb-Truck",
+    "status": "review",
+    "pending": [
+      "erecticus",
+      "hindread"
+    ],
+    "excluded": 0,
+    "forms": 82,
+    "items": 78
+  },
+  {
+    "id": "forward",
+    "title": "Horror Vacui — Forward",
+    "position": 16,
+    "status": "indexed",
+    "source": "user",
+    "pending": [],
+    "excluded": 0,
+    "forms": 62,
+    "items": 59
+  },
+  {
+    "id": "no-feelings",
+    "title": "Brandenburg — No Feelings",
+    "position": 17,
+    "source": "https://brandenburg.bandcamp.com/track/no-feelings",
+    "status": "indexed",
+    "pending": [],
+    "excluded": 0,
+    "forms": 18,
+    "items": 18
+  }
+]

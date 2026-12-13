@@ -63,8 +63,12 @@ async function refresh() {
   });
 }
 async function refreshMusic(){
+  if(import.meta.env.MODE==='development') return installSongs((await import('../songs.json')).default);
+  if(import.meta.env.MODE!=='test' && ['localhost','127.0.0.1','[::1]'].includes(location.hostname))
+    return installSongs(await read<SongRow[]>('music.json',false));
   try {
-    await installSongs(await read<SongRow[]>('memoria_songs?select=id,title,cards,thematic&order=position,id'));
+    const rows=await read<SongRow[]>('memoria_songs?select=id,title,cards&thematic=eq.false&order=position,id');
+    await installSongs(rows);
   } catch(error) {
     console.warn('Song catalog refresh deferred',error);
     if(!songs.length) await installSongs(await read<SongRow[]>('music.json',false));

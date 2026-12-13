@@ -25,7 +25,7 @@ export function Songs({ reload }: { reload: () => void }) {
         setActive(ids);
         reload();
         progress().then(counts => { if (counts) localStorage.setItem('poe:progress:3', JSON.stringify(counts)); });
-      }} /> {song.title}
+      }} /> {song.title} · {song.cards.length}
     </label>)}
     <p class="muted">При отключении уже начатые слова остаются в повторениях.</p>
   </details>;

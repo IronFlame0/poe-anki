@@ -365,3 +365,40 @@ it('общий каталог сохраняет пересечения песе
   for(const id of ['sense-of-purpose','blood-bitch','riboflavin'])
     expect(totals['song:'+id][0]).toBe(tracks['song:'+id].includes(extras[0])?2:1);
 });
+
+it('проверяет формы песен и не подставляет тематические колоды',async()=>{
+  const {default:rows}=await import('./songs.json');
+  const {installSongs,songContext}=await import('./catalog');
+  const audit=JSON.parse(readFileSync(new URL('../docs/song-coverage.json',import.meta.url),'utf8'));
+  expect(rows.map(row=>row.id)).toEqual(audit.filter((r:{source?:string})=>r.source).map((r:{id:string})=>r.id));
+  expect(songDecks([{...rows[0],thematic:true}])).toEqual([]);
+  for(const row of rows){
+    expect(row.cards.every(c=>c.forms && c.translation)).toBe(true);
+    expect(row.cards.some(c=>/^(whore|piss|bitch|damn)$/i.test(c.word))).toBe(false);
+  }
+  await installSongs(rows);
+  const id=dictionary.get('lie')!;
+  expect(songContext(id,[])).toBeUndefined();
+  expect(songContext(id,['song:may-girl'])?.translation).toContain('лгать');
+  expect(songContext(id,['song:may-girl'])?.forms).toContain('lied');
+});
+
+it('Paris Skyes и Forward покрывают формы из присланных текстов без повторов и служебных пометок',async()=>{
+  const {default:rows}=await import('./songs.json');
+  const {installSongs}=await import('./catalog');
+  const {getMeta}=await import('./storage/local');
+  expect(rows).toHaveLength(15);
+  expect(rows.some(r=>['oil','train-to-tallinn'].includes(r.id))).toBe(false);
+  const forms=[
+  "across all an and beauty by captured dance deception door down dreaming empty end england eternally face feel feelings felt flaw fragile gist hand hang hard hole i immortal in is it's lost mind my now ocean of once paris pleasure rain realize reflection rush saw skies so that the thought time to under understand until upon waiting wall was white worthless you your",
+  "a after all alone and back beat but can can't care condemned cry defeat down easiest ever for forward get give go gone grab have in it it's just knees left let lifetime love more never no nothing of on once only perfect said she tears the thing think thought to trying us walk way what what's win works you you'll your"
+];
+  await installSongs(rows);
+  const tracks=await getMeta<Record<string,string[]>>('tracks',{});
+  for(const [i,id] of ['paris-skyes-2021','forward'].entries()){
+    const cards=rows.find(s=>s.id===id)!.cards;
+    expect([...new Set(cards.flatMap(c=>c.forms.split(', ')))].sort().join(' ')).toBe(forms[i]);
+    expect(tracks['song:'+id]).toContain(dictionary.get('think'));
+    expect(tracks['song:'+id]).toHaveLength(cards.length);
+  }
+});

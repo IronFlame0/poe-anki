@@ -1,15 +1,28 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { TodayScreen } from './Today';
 import { SessionScreen } from './Session';
 import { lazy, Suspense } from 'preact/compat';
+const FriendsScreen = lazy(async()=>({default:(await import('./Account')).FriendsScreen}));
 const SettingsScreen = lazy(async()=>({default:(await import('./Settings')).SettingsScreen}));
 
-export type Screen = 'today' | 'session' | 'settings';
+export type Screen = 'today' | 'session' | 'settings' | 'friends';
 
-const TABS: [Screen, string][] = [['today', 'Сегодня'], ['settings', 'Настройки']];
+const TABS: [Screen, string][] = [['today', 'Сегодня'], ['friends','Друзья'], ['settings', 'Настройки']];
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>(['code','error'].some(k=>new URLSearchParams(location.search).has(k)) ? 'settings' : 'today');
+  const [screen, setScreen] = useState<Screen>(['code','error'].some(k=>new URLSearchParams(location.search).has(k)) ? 'settings' : location.hash==='#friends'?'friends':'today');
+  const [update,setUpdate]=useState(false);
+  useEffect(()=>{
+    const worker=navigator.serviceWorker;
+    if(!worker?.controller) return;
+    const notify=()=>setUpdate(true);
+    worker.addEventListener('controllerchange',notify);
+    return ()=>worker.removeEventListener('controllerchange',notify);
+  },[]);
+  function navigate(id:Screen) {
+    if(location.hash==='#friends'||id==='friends') history.replaceState(null,'',location.pathname+location.search+(id==='friends'?'#friends':''));
+    setScreen(id);
+  }
   if (screen === 'session') return <SessionScreen onExit={() => setScreen('today')} />;
   return (
     <div class="wrap">
@@ -19,13 +32,15 @@ export function App() {
         <h1>Memoria</h1>
         <nav class="tabs">
           {TABS.map(([id, label]) => (
-            <button key={id} class={screen === id ? 'tab active' : 'tab'} onClick={() => setScreen(id)}>{label}</button>
+            <button key={id} class={screen === id ? 'tab active' : 'tab'} onClick={() => navigate(id)}>{label}</button>
           ))}
         </nav>
       </header>
-      {screen === 'today' && <TodayScreen onStart={() => setScreen('session')} />}
+      {update && <button onClick={()=>location.reload()}>Обновить Memoria</button>}
+      {screen === 'today' && <TodayScreen navigate={navigate} onStart={() => setScreen('session')} />}
+      {screen === 'friends' && <Suspense fallback={<p>Загрузка…</p>}><FriendsScreen settings={()=>navigate('settings')}/></Suspense>}
       {screen === 'settings' && <Suspense fallback={<p>Загрузка настроек…</p>}><SettingsScreen /></Suspense>}
-      <footer class="muted foot">Ваш прогресс хранится в этом браузере.</footer>
+
     </div>
   );
 }

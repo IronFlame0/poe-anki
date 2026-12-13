@@ -22,6 +22,19 @@ export async function bindOwner(id:string,allow:boolean) {
   });
 }
 
+export async function connectAccount(uid:string) {
+  return db.transaction('rw',db.meta,db.events,db.cardState,async()=>{
+    const owner=await getMeta('cloudOwner','');
+    if(owner) return owner===uid?'connected':'conflict';
+    if(!uid) throw Error('Нет аккаунта');
+    if(await db.events.count() || await db.cardState.count() || changed() ||
+       enabledSongs().length || JSON.parse(localStorage.getItem(readKey)||'[]').length ||
+       await getMeta('settings',null)) return 'pending';
+    await setMeta('cloudOwner',uid);
+    return 'connected';
+  });
+}
+
 export function validPreferences(p:Preferences) {
   const pace=(x:number)=>Number.isInteger(x)&&x>=0&&x<=200;
   return pace(p?.settings?.newPerDay) &&
@@ -69,7 +82,7 @@ async function synchronize(id:string,allow:boolean) {
   if(remote.error) throw remote.error;
   await check();
   const data=remote.data;
-  if(data.changed>changed() && validPreferences(data.payload)){
+  if((data.changed>changed() || (data.changed===0 && changed()===0)) && validPreferences(data.payload)){
     await saveSettings(data.payload.settings);
     localStorage.setItem(songKey,JSON.stringify(data.payload.songs));
     localStorage.setItem(readKey,JSON.stringify(data.payload.read));
@@ -102,7 +115,7 @@ function schedule(){
     if(running) return schedule();
     const {data}=await cloud.auth.getSession();
     const uid=data.session?.user.id;
-    if(uid && uid===await getMeta('cloudOwner','')) sync(uid).catch(()=>undefined);
+    if(uid && await connectAccount(uid)==='connected') sync(uid).catch(()=>undefined);
   },1500);
 }
 if(import.meta.env.MODE!=='test'){
