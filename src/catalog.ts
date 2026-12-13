@@ -3,10 +3,9 @@ import { importDeck, validateDeck } from './import';
 import type { DeckFile } from './types';
 
 import { additions, dictionary, type Tracks } from './course';
-import { songWord } from './normalize';
-import files from './songs.json';
+export type SongRow={id:string;title:string;cards:unknown[];thematic?:boolean};
 
-export function songDecks(files: { id: string; title: string; cards: unknown[] }[]): DeckFile[] {
+export function songDecks(files: SongRow[]): DeckFile[] {
   const seen = new Set<string>();
   return files.map((raw, i) => {
     const slug = raw.id;
@@ -16,16 +15,25 @@ export function songDecks(files: { id: string; title: string; cards: unknown[] }
     const deck = validateDeck({ ...(raw as object), id, order: 1000 + i });
     if (!deck.cards.length || !deck.cards.every(c => c.translation && !c.id.includes(':')) || deck.title === id)
       throw new Error('Проверьте название и переводы: ' + slug);
-    return { id, title: deck.title, order: deck.order, cards: deck.cards.map(c => ({ ...c, id: id + ':' + c.id })) };
+    return { id, title: deck.title+(raw.thematic?' · тематическая лексика':''), order: deck.order, cards: deck.cards.map(c => ({ ...c, id: id + ':' + c.id })) };
   });
 }
 
-export const songs = songDecks(files);
+export let songs:DeckFile[]=[];
+export async function installSongs(rows:SongRow[]){
+  await ensureSongs(songDecks(rows));
+}
 export const bookIds = Array.from({length: 67}, (_, i) => i ? 'poe-' + (i+1) : 'tell-tale-heart-sample');
 
-export async function ensureSongs(decks = songs) {
+export async function ensureSongs(decks?:DeckFile[]) {
+  const current=decks??await getMeta<DeckFile[]>('songCache',[]);
+  await indexSongs(current);
+  songs=current;
+}
+async function indexSongs(decks:DeckFile[]) {
   const revision = JSON.stringify([5, decks]);
   if (await getMeta('songs', '') === revision) return;
+  const normalize = decks.length ? (await import('./normalize')).songWord : undefined;
   await db.transaction('rw', db.cards, db.decks, db.meta, async () => {
     await importDeck({ id: 'core', order: 0, title: 'Базовый английский', cards: additions }, { replace: true });
     const vocabulary: DeckFile = { id: 'song-vocabulary', title: 'Слова песен', order: 1000, cards: [] };
@@ -34,7 +42,7 @@ export async function ensureSongs(decks = songs) {
     for (const deck of decks) {
       const ids = new Set<string>();
       for (const card of deck.cards) {
-        const word = songWord(card.word);
+        const word = normalize!(card.word);
         const id = index.get(word) ?? 'song-word:' + encodeURIComponent(word);
         ids.add(id);
         if (!index.has(word)) vocabulary.cards.push({ ...card, id });
@@ -45,6 +53,7 @@ export async function ensureSongs(decks = songs) {
     if (vocabulary.cards.length) await importDeck(vocabulary);
     await setMeta('tracks', tracks);
     await setMeta('songs', revision);
+    await setMeta('songCache',decks);
     await setMeta('catalog', ['core', ...bookIds, vocabulary.id]);
   });
 }

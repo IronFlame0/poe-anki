@@ -186,3 +186,10 @@ summary { margin-bottom: 12px; }
 .report summary { color:var(--muted); font-size:16px; }
 .tool select { font: inherit; color:var(--text); background:var(--surface); padding:6px; margin:8px 0; }
 .tool li,.tool p {overflow-wrap:anywhere}
+
+.friend-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.friend-row b { flex:1; min-width:7em; overflow-wrap:anywhere; }
+.friends table { width:100%; table-layout:fixed; margin:14px 0; border-collapse:collapse; }
+.friends caption { color:var(--accent-2); margin-bottom:8px; }
+.friends th,.friends td { overflow-wrap:anywhere; border-bottom:1px solid var(--border); padding:7px 2px; text-align:center; }
+.friends th:first-child { text-align:left; width:40%; }

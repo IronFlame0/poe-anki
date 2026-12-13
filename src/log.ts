@@ -6,6 +6,7 @@ async function append(e: Omit<ReviewEvent, 'id' | 'ts' | 'device'>): Promise<Rev
   const ev: ReviewEvent = { id: crypto.randomUUID(), ts: new Date().toISOString(), device: await deviceId(), ...e };
   await db.events.add(ev);
   await rebuildCard(ev.cardId);
+  if(typeof window!=='undefined') window.dispatchEvent(new Event('memoria-changed'));
   return ev;
 }
 

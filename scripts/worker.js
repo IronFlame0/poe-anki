@@ -5,7 +5,7 @@ const urls = new Set(files.map(file => new URL(file, scope).href));
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(nameOfCache).then(cache =>
-    cache.addAll([...urls].map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting()));
+    cache.addAll([...urls].map(url => new Request(url, { cache: url.includes('/assets/') ? 'default' : 'no-cache' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys

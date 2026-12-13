@@ -1,6 +1,6 @@
 import { enabledSongs, songKey } from '../course';
 import { db, getSettings, saveSettings, setMeta, type Settings } from './local';
-import { mergeEvents, validEvent } from './yandex';
+import { mergeEvents, validEvent } from './events';
 import { progress } from '../progress';
 import type { ReviewEvent } from '../types';
 
@@ -25,7 +25,7 @@ const checksum = async (data:Uint8Array<ArrayBuffer>) =>
   Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
 export async function encode(data:Archive) {
   const raw = new Blob([JSON.stringify(data)]);
-  if (raw.size>limit) throw Error('Слишком большая история. Используй Яндекс Диск.');
+  if (raw.size>limit) throw Error('Слишком большая история. Используй синхронизацию профиля.');
   const stream = raw.stream().pipeThrough(new CompressionStream('gzip'));
   const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
   let payload = '';
@@ -68,6 +68,7 @@ export async function restore(a:Archive, includePreferences:boolean) {
   localStorage.setItem(readKey,JSON.stringify(books));
   localStorage.setItem(songKey,JSON.stringify(songs));
   if (includePreferences || books.length !== before.read.length) localStorage.setItem('poe:changed',String(Date.now()));
+  window.dispatchEvent(new Event('memoria-changed'));
   return (await db.events.count()) - before.events.length;
 }
 export async function summary(): Promise<Summary> {

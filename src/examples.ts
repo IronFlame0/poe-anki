@@ -1,4 +1,4 @@
-import extra from './lessons.json';
+import extra from './lessons.json' with {type:'json'};
 const extraLessons = new Map(Object.entries(extra));
 import type { DeckCard } from './types';
 

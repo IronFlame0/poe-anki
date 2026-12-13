@@ -1,25 +1,35 @@
-import raw from './course.json?raw';
 import type { CardState, DeckCard } from './types';
 
 type Entry = [string, number];
 interface Source { id: string; title: string; words: Entry[] }
-const data: {
+export interface Course {
   redirects: Record<string,string>; ids: string[]; basics: number[]; addition: DeckCard[];
   books: { title: string; words: [number, number][]; length: number }[];
-} = JSON.parse(raw);
+}
+const redirects = new Map<string,string>();
+export const canonical = (id:string) => redirects.get(id) ?? id;
+export const aliases = new Map<string,string[]>();
+export const additions:DeckCard[] = [];
+export const dictionary = new Map<string,string>();
+export const basics:string[] = [];
+export const books:Source[] = [];
+export function installCourse(data:Course) {
+  const entries:Source[] = data.books.map((book,i)=>({
+    id:'b'+(i+1),title:book.title,
+    words:book.words.map(([index,count])=>[data.ids[index],count]),
+  }));
+  redirects.clear(); aliases.clear(); dictionary.clear();
+  for(const [old,id] of Object.entries(data.redirects)) {
+    redirects.set(old,id);
+    aliases.set(id,[...(aliases.get(id)??[]),old]);
+  }
+  additions.splice(0,additions.length,...data.addition);
+  for(const id of data.ids) dictionary.set(id.split(':')[1],id);
+  basics.splice(0,basics.length,...data.basics.map(i=>data.ids[i]));
+  books.splice(0,books.length,...entries);
+}
+if (import.meta.env.MODE==='test') installCourse(JSON.parse((await import('./course.json?raw')).default));
 
-const redirects = new Map(Object.entries(data.redirects));
-export const canonical = (id: string) => redirects.get(id) ?? id;
-export const aliases = new Map<string, string[]>();
-for (const [old, id] of redirects) aliases.set(id, [...(aliases.get(id) ?? []), old]);
-
-export const additions = data.addition;
-export const dictionary = new Map(data.ids.map(id => [id.split(':')[1], id]));
-export const basics = data.basics.map(i => data.ids[i]);
-export const books: Source[] = data.books.map((book, i) => ({
-  id: 'b' + (i + 1), title: book.title,
-  words: book.words.map(([index, count]) => [data.ids[index], count]),
-}));
 export type Tracks = Record<string, string[]>;
 export const songKey = 'poe:songs:1';
 export function enabledSongs(): string[] {

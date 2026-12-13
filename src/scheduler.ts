@@ -88,6 +88,7 @@ export async function pace(now = new Date()) {
 export async function changePace(value: number, now = new Date()) {
   const previous = await pace(now);
   if (typeof localStorage !== 'undefined') localStorage.setItem('poe:changed', String(Date.now()));
+  if(typeof window!=='undefined') window.dispatchEvent(new Event('memoria-changed'));
   await saveSettings({ newPerDay: Math.min(200, Math.max(0, Math.round(value))), previous, from: nextDay(now).toISOString() });
 }
 

@@ -1,0 +1,112 @@
+import { progress } from '../progress';
+import { db,getMeta,setMeta,getSettings,saveSettings,type Settings } from './local';
+import { enabledSongs,songKey } from '../course';
+import { mergeEvents } from './events';
+import { waitForLibrary } from './library';
+import { cloud } from './cloud';
+import type { ReviewEvent } from '../types';
+
+const changeKey='poe:changed', readKey='challenge-poe:read';
+type Preferences={settings:Settings;read:number[];songs:string[]};
+const changed=()=>Number(localStorage.getItem(changeKey)||0);
+const status=(message:string)=>window.dispatchEvent(new CustomEvent('memoria-sync',{detail:message}));
+let running:Promise<void>|undefined;
+let timer=0;
+export async function bindOwner(id:string,allow:boolean) {
+  if(!id) throw Error('Сначала войди в профиль.');
+  return db.transaction('rw',db.meta,async()=>{
+    const owner=await getMeta('cloudOwner','');
+    if(owner && owner!==id) throw Error('Локальная история связана с другим аккаунтом. Используй отдельный профиль браузера.');
+    if(!owner && allow) await setMeta('cloudOwner',id);
+    return !!owner || allow;
+  });
+}
+
+export function validPreferences(p:Preferences) {
+  const pace=(x:number)=>Number.isInteger(x)&&x>=0&&x<=200;
+  return pace(p?.settings?.newPerDay) &&
+    (p.settings.previous===undefined || pace(p.settings.previous)) &&
+    (p.settings.from===undefined || (typeof p.settings.from==='string' && Number.isFinite(Date.parse(p.settings.from)))) &&
+    Array.isArray(p.read) && p.read.every(n=>Number.isInteger(n)&&n>0&&n<=67) &&
+    Array.isArray(p.songs) && p.songs.every(s=>typeof s==='string' && /^song:[a-z0-9-]+$/.test(s));
+}
+
+async function synchronize(id:string,allow:boolean) {
+  const check=async()=>{
+    const {data}=await cloud.auth.getSession();
+    if(data.session?.user.id!==id) throw Error('Войди заново для синхронизации.');
+  };
+  await check();
+  if(!await bindOwner(id,allow)) return;
+  status('Синхронизация…');
+  await waitForLibrary();
+  await check();
+  const local=await db.events.toArray();
+  const incoming:ReviewEvent[]=[];
+  for(let from=0;;from+=500){
+    const {data,error}=await cloud.from('memoria_events').select('payload').eq('user_id',id)
+      .order('event_id').range(from,from+499);
+    if(error) throw error;
+    incoming.push(...data.map(r=>r.payload));
+    if(data.length<500) break;
+  }
+  await check();
+  await mergeEvents(incoming);
+  const ids=new Set(incoming.map(e=>e.id));
+  const pending=local.filter(e=>!ids.has(e.id));
+  for(let i=0;i<pending.length;i+=300){
+    const rows=pending.slice(i,i+300).map(e=>({user_id:id,event_id:e.id,payload:e}));
+    const {error}=await cloud.from('memoria_events').upsert(rows,{onConflict:'user_id,event_id',ignoreDuplicates:true});
+    if(error) throw error;
+  }
+  await check();
+  const stamp=changed();
+  const payload:Preferences={settings:await getSettings(),songs:enabledSongs(),read:JSON.parse(localStorage.getItem(readKey)||'[]')};
+  if(!validPreferences(payload)) throw Error('Некорректные параметры обучения');
+  const {error}=await cloud.rpc('memoria_save_preferences',{owner_id:id,changed_ms:stamp,preferences:payload});
+  if(error) throw error;
+  const remote=await cloud.from('memoria_preferences').select('changed,payload').eq('user_id',id).single();
+  if(remote.error) throw remote.error;
+  await check();
+  const data=remote.data;
+  if(data.changed>changed() && validPreferences(data.payload)){
+    await saveSettings(data.payload.settings);
+    localStorage.setItem(songKey,JSON.stringify(data.payload.songs));
+    localStorage.setItem(readKey,JSON.stringify(data.payload.read));
+    localStorage.setItem(changeKey,String(data.changed));
+  }
+  const counts=await progress();
+  if(counts){
+    const [learning,learned]=counts.all??[0,0];
+    const books=new Set(JSON.parse(localStorage.getItem(readKey)||'[]')).size;
+    const result=await cloud.from('memoria_totals').upsert({id,learning,learned,books,updated:new Date().toISOString()});
+    if(result.error) throw Error('Ответы сохранены. Не удалось обновить сводку для друзей.');
+  }
+  const now=new Date().toLocaleString('ru-RU');
+  await setMeta('lastSync',now);
+  status('Синхронизировано · '+now);
+  window.dispatchEvent(new Event('library-ready'));
+}
+export function sync(id:string,allow=false) {
+  if(!running) running=synchronize(id,allow).catch(e=>{
+    status(e instanceof Error && !e.message.includes('fetch') ? e.message : 'Синхронизация отложена. Локальные ответы сохранены.');
+    throw e;
+  }).finally(()=>{running=undefined;});
+  return running;
+}
+
+function schedule(){
+  clearTimeout(timer);
+  timer=window.setTimeout(async()=>{
+    if(!navigator.onLine) return;
+    if(running) return schedule();
+    const {data}=await cloud.auth.getSession();
+    const uid=data.session?.user.id;
+    if(uid && uid===await getMeta('cloudOwner','')) sync(uid).catch(()=>undefined);
+  },1500);
+}
+if(import.meta.env.MODE!=='test'){
+  cloud.auth.onAuthStateChange((_event,session)=>{if(session) schedule();});
+  for(const event of ['online','focus','memoria-changed']) window.addEventListener(event,schedule);
+  window.addEventListener('storage',e=>{if(e.key===changeKey) schedule();});
+}

@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { today, type Today } from '../scheduler';
-import { ensureSample } from './sample';
+import { openLibrary,complete } from '../storage/library';
 import { enabledSongs } from '../course';
-import { ensureSongs } from '../catalog';
 import { Songs } from './Decks';
 import { Finished } from './Finished';
 import { plural } from './text';
@@ -13,16 +12,19 @@ export function TodayScreen({ onStart }: { onStart: () => void }) {
   const load = async () => {
     try {
       setMsg('');
-      await ensureSample();
-      await ensureSongs();
+      await openLibrary();
       setT(await today());
     } catch (e) { setMsg('Не удалось загрузить маршрут. ' + String(e)); }
   };
   useEffect(() => {
     load();
+    window.addEventListener('online', load);
+    window.addEventListener('library-ready', load);
     window.addEventListener('focus', load);
     window.addEventListener('storage', load);
     return () => {
+      window.removeEventListener('online', load);
+      window.removeEventListener('library-ready', load);
       window.removeEventListener('focus', load);
       window.removeEventListener('storage', load);
     };
@@ -33,6 +35,7 @@ export function TodayScreen({ onStart }: { onStart: () => void }) {
   const repeat = t.due.length + t.learningAhead.length;
   const total = fresh + repeat;
   return <section class="center">
+    {!complete() && <p class="muted">Первый урок доступен. Полный словарь загружается при подключении к сети.</p>}
     {total ? <div class="folio">
       <div class="kicker">Текущая книга</div>
       <h2>{t.source ?? 'Маршрут пройден'}</h2>

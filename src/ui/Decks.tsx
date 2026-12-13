@@ -8,15 +8,20 @@ export function Songs({ reload }: { reload: () => void }) {
   useEffect(() => {
     const update = () => setActive(enabledSongs());
     window.addEventListener('storage', update);
-    return () => window.removeEventListener('storage', update);
+    window.addEventListener('library-ready',update);
+    return () => {
+      window.removeEventListener('storage', update);
+      window.removeEventListener('library-ready',update);
+    };
   }, []);
   if (!songs.length) return null;
-  return <details class="music"><summary>Песни · подключено {active.length}</summary>
+  return <details class="music"><summary>Песни · подключено {songs.filter(s=>active.includes(s.id)).length}</summary>
     {songs.map(song => <label key={song.id}>
       <input type="checkbox" checked={active.includes(song.id)} onChange={e => {
         const ids = e.currentTarget.checked ? [...active, song.id] : active.filter(id => id !== song.id);
         localStorage.setItem(songKey, JSON.stringify(ids));
         localStorage.setItem('poe:changed', String(Date.now()));
+        window.dispatchEvent(new Event('memoria-changed'));
         setActive(ids);
         reload();
         progress().then(counts => { if (counts) localStorage.setItem('poe:progress:3', JSON.stringify(counts)); });

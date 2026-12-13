@@ -1,6 +1,9 @@
+import { Friends } from "./Friends";
 import { useEffect, useState } from 'preact/hooks';
 import type { User } from '@supabase/supabase-js';
 import { cloud, redirect, googleEnabled } from '../storage/cloud';
+import { sync } from '../storage/sync';
+import { getMeta } from '../storage/local';
 import { PushSettings } from './PushSettings';
 
 type Person = { id:string; nickname:string };
@@ -13,9 +16,16 @@ export function useReader() {
   return user;
 }
 
-export function Account() {
+export function Account({refresh}:{refresh:()=>void}) {
   const user=useReader();
   const [message,setMessage]=useState('');
+  const [syncInfo,setSyncInfo]=useState('');
+  useEffect(()=>{
+    const update=(e:Event)=>{ setSyncInfo((e as CustomEvent).detail); refresh(); };
+    window.addEventListener('memoria-sync',update);
+    getMeta('lastSync','').then(t=>{ if(t) setSyncInfo('Последняя синхронизация · '+t); });
+    return ()=>window.removeEventListener('memoria-sync',update);
+  },[]);
   const [people,setPeople]=useState<Person[]>([]);
   const [nickname,setNickname]=useState('');
   const [busy,setBusy]=useState(false);
@@ -85,9 +95,14 @@ export function Account() {
         if(error) throw error;
         await load();setMessage('Сохранено');
       })}>Сохранить имя</button>
-      <h3>Участники · {people.length}</h3>
-      <ul>{people.map(p=><li key={p.id}>{p.nickname}{p.id===user.id?' (ты)':''}</li>)}</ul>
-      <button disabled={busy} onClick={()=>run(load)}>Обновить список</button>
+      <Friends key={user.id} uid={user.id} people={people} refresh={load}/>
+      <h3>Прогресс в Supabase</h3>
+      <p class="muted">Первое объединение связывает локальные ответы с этим аккаунтом. Дальше изменения синхронизируются автоматически.</p>
+      <button disabled={busy} onClick={()=>run(async()=>{
+        if(!await getMeta('cloudOwner','') && !confirm('Объединить локальную историю с профилем '+user.email+' и включить автоматическую синхронизацию?')) return;
+        await sync(user.id,true).catch(()=>undefined);
+      })}>Синхронизировать прогресс</button>
+      <p role="status">{syncInfo}</p>
       <PushSettings key={user.id} uid={user.id}/>
       <p class="muted">Выход не удаляет локальные ответы. Для другого человека используй отдельный профиль браузера.</p>
       <button disabled={busy} onClick={()=>run(async()=>{
@@ -104,7 +119,7 @@ export function Report({cardId,word}:{cardId:string;word:string}) {
   const [note,setNote]=useState('');
   const [reason,setReason]=useState('Перевод');
   const [status,setStatus]=useState('');
-  return <details class="tool report">
+  return <details open class="tool report">
     <summary>Сообщить об ошибке</summary>
     {user ? <>
       <select aria-label="Причина" value={reason} onChange={e=>setReason(e.currentTarget.value)}>

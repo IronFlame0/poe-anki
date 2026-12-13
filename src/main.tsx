@@ -1,3 +1,4 @@
+import { openLibrary,complete } from './storage/library';
 import { liveQuery } from 'dexie';
 import { progress } from './progress';
 import { render } from 'preact';
@@ -15,12 +16,14 @@ render(<App />, document.getElementById('app')!);
 
 
 window.addEventListener('storage', e => {
-  if (e.key === 'poe:songs:1') progress().then(counts => {
+  if (complete() && e.key === 'poe:songs:1') progress().then(counts => {
     if (counts) localStorage.setItem('poe:progress:3', JSON.stringify(counts));
   });
 });
 
-liveQuery(progress).subscribe({
+if(localStorage.getItem('memoria.auth')) import('./storage/sync').catch(()=>console.warn('Sync offline'));
+openLibrary().catch(()=>undefined);
+liveQuery(async()=>{ const counts=await progress(); return complete()?counts:null; }).subscribe({
   next: counts => {
     if (counts) {
       try { localStorage.setItem('poe:progress:3', JSON.stringify(counts)); }

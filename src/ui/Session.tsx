@@ -1,11 +1,11 @@
-import { Report } from './Account';
+import { lazy, Suspense } from 'preact/compat';
+const Report = lazy(async()=>({default:(await import('./Account')).Report}));
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { nextCard, previewIntervals, today } from '../scheduler';
 import { Finished } from './Finished';
 import * as log from '../log';
 import { db } from '../storage/local';
 import type { Rating, ReviewEvent, StoredCard } from '../types';
-import { exampleFor, meaning } from '../examples';
 import { Voice } from './Voice';
 import { Marked } from './text';
 import './seals.css';
@@ -17,8 +17,9 @@ const GRADES: [Rating, string][] = [[1, 'Снова'], [2, 'Трудно'], [3, 
 
 export function SessionScreen({ onExit }: { onExit: () => void }) {
   const [card, setCard] = useState<StoredCard | null | undefined>(undefined);
-  const example = card && exampleFor(card);
-  const definition = card && meaning(card);
+  const example = card?.exampleTranslation && card.example ? [card.example,card.exampleTranslation] : undefined;
+  const definition = card;
+  const [report,setReport]=useState(false);
   const [hint, setHint] = useState(false);
   const [shown, setShown] = useState(false);
   const [ivl, setIvl] = useState<Record<number, string>>({});
@@ -36,6 +37,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
     if (n.card) setIvl(await previewIntervals(n.card.id));
     if (c || opts) turn(page.current, !!c);
     setHint(false);
+    setReport(false);
     setShown(false);
     setCard(n.card ?? null);
   };
@@ -122,7 +124,8 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
               {definition?.translation && <p class="translation">{definition?.translation}</p>}
               {card.synonyms?.length ? <p class="synonyms">{card.synonyms.join(', ')}</p> : null}
               {card.forms && <p class="muted">Формы · {card.forms}</p>}
-              <Report cardId={card.id} word={card.word} />
+              {report ? <Suspense fallback={<p>Загрузка…</p>}><Report cardId={card.id} word={card.word} /></Suspense>
+                : <button class="link report" onClick={()=>setReport(true)}>Сообщить об ошибке</button>}
               {card.poeNote && <p class="poe-note"><span>У По:</span> {card.poeNote}</p>}
             </div>
           )}

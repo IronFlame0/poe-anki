@@ -1,6 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-const url='https://axvuvajxyvitsojcttpn.supabase.co';
-const key='sb_publishable_AzuijT89kpdI06OYz8w89Q_fnCjxCNb';
+import { url, key } from './endpoint';
 export const cloud = createClient(url,key,{
   auth:{flowType:'pkce',storageKey:'memoria.auth',detectSessionInUrl:false},
 });

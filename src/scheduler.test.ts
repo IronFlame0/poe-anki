@@ -261,7 +261,7 @@ it('темп меняется в 04:00, просмотр завтрашнего 
 });
 
 it('объединение журналов идемпотентно и не принимает битые данные', async () => {
-  const { mergeEvents } = await import('./storage/yandex');
+  const { mergeEvents } = await import('./storage/events');
   const ev = {id:'event', cardId:'a', device:'device', ts:T0.toISOString(), type:'review', rating:3} as const;
   await mergeEvents([ev,ev]);
   await mergeEvents([ev]);
@@ -285,34 +285,7 @@ it('на маленьком лимите чередует все источни�
   expect(seen.size).toBe(3);
 });
 
-it('синхронизация проверяет запись и не объединяет разные аккаунты', async () => {
-  const { syncDisk } = await import('./storage/yandex');
-  const store = new Map<string,string>();
-  const storage = { getItem:(k:string)=>store.get(k), setItem:(k:string,v:string)=>store.set(k,v), removeItem:(k:string)=>store.delete(k) };
-  vi.stubGlobal('localStorage', storage);
-  vi.stubGlobal('sessionStorage', storage);
-  vi.stubGlobal('confirm', () => true);
-  store.set('poe.disk.session','test');
-  let uid = '42';
-  let file = '';
-  await db.meta.put({key:'deviceId',value:'desktop-abcdef'});
-  vi.stubGlobal('fetch', async (url:string, init:RequestInit) => {
-    if (url.endsWith('/disk/')) return Response.json({user:{uid}});
-    if (url.includes('resources?')) return Response.json({_embedded:{items:[],total:0}});
-    if (url.includes('resources/')) return Response.json({href:'https://test.yandex.net/file'});
-    expect(init.headers).toBeUndefined();
-    if (init.method==='PUT') file = String(init.body);
-    return new Response(file);
-  });
-  try {
-    await log.review('one',3);
-    expect(await syncDisk()).toContain('Синхронизировано');
-    expect(JSON.parse(file).events).toHaveLength(1);
-    uid = '43';
-    await expect(syncDisk()).rejects.toThrow('другим аккаунтом');
-    expect(JSON.parse(file).uid).toBe('42');
-  } finally { vi.unstubAllGlobals(); }
-});
+
 
 it('проверяет содержание и уникальность всех карточек маршрута', async () => {
   const { additions, aliases } = await import('./course');
@@ -337,6 +310,11 @@ it('две песни делят слова, формы и фразы даже �
   expect([mix.ids[0],mix.ids[5],mix.ids[10]]).toEqual([speak,heart,phrase]);
   expect(new Set(mix.ids).size).toBe(15);
   await log.review(phrase,3);
+  const {progress}=await import('./progress');
+  const totals=(await progress())!;
+  expect(totals.all).toEqual([1,0,9522]);
+  expect(totals['song:t0'][0]).toBe(1);
+  expect(totals['song:t1'][0]).toBe(1);
   await ensureSongs(tracks.reverse());
   expect(await getMeta('tracks', {})).toEqual(index);
   expect(await db.cards.where('deckId').equals('song-vocabulary').count()).toBe(1);
@@ -345,7 +323,7 @@ it('две песни делят слова, формы и фразы даже �
 });
 
 it('объединяет прогресс v4 и новые ответы, сохраняя отмену и журнал', async () => {
-  const { mergeEvents } = await import('./storage/yandex');
+  const { mergeEvents } = await import('./storage/events');
   const old = 'poe-6:spoken', id = dictionary.get('speak')!;
   const prior = await log.review(old,3);
   await importDeck({...route[5],version:4,cards:[{id:old,word:'spoken'}]});
@@ -363,4 +341,27 @@ it('объединяет прогресс v4 и новые ответы, сох�
   expect((await db.cardState.get(id))?.reps).toBe(2);
   expect(await db.cardState.get(old)).toBeUndefined();
   expect((await db.events.get(prior.id))?.cardId).toBe(old);
+});
+
+it('общий каталог сохраняет пересечения песен с книгами и уникальные слова при повторном открытии',async()=>{
+  const {default:rows}=await import('./songs.json');
+  const {getMeta}=await import('./storage/local');
+  const {progress}=await import('./progress');
+  const {installSongs}=await import('./catalog');
+  await installSongs(rows);
+  await ensureSongs();
+  const tracks=await getMeta<Record<string,string[]>>('tracks',{});
+  expect(Object.keys(tracks)).toHaveLength(rows.length);
+  for(const row of rows) expect(tracks['song:'+row.id]).toHaveLength(row.cards.length);
+  const ids=new Set(Object.values(tracks).flat());
+  const extras=[...ids].filter(id=>id.startsWith('song-word:'));
+  expect(extras.length).toBeGreaterThan(0);
+  expect((await progress())!.all[2]).toBe(dictionary.size+extras.length);
+  const shared=dictionary.get('blood')!;
+  await log.review(shared,3);
+  await log.review(extras[0],3);
+  const totals=(await progress())!;
+  expect(totals.all[0]).toBe(2);
+  for(const id of ['sense-of-purpose','blood-bitch','riboflavin'])
+    expect(totals['song:'+id][0]).toBe(tracks['song:'+id].includes(extras[0])?2:1);
 });

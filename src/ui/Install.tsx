@@ -1,3 +1,4 @@
+import { complete } from '../storage/library';
 import { useEffect, useState } from 'preact/hooks';
 
 interface InstallEvent extends Event { prompt(): Promise<unknown> }
@@ -8,11 +9,14 @@ window.addEventListener('beforeinstallprompt', event => {
 });
 
 export function Install() {
+  const [full,setFull]=useState(complete);
   const [ready, setReady] = useState(false);
   const [prompt, setPrompt] = useState(invitation);
   const [installed, setInstalled] = useState(matchMedia('(display-mode: standalone)').matches);
   useEffect(() => {
     let active = true;
+    const check=()=>setFull(complete());
+    window.addEventListener('library-ready',check);
     navigator.serviceWorker?.ready.then(() => { if (active) setReady(true); });
     const update = () => setPrompt(invitation);
     const done = () => { invitation = undefined; setInstalled(true); };
@@ -20,6 +24,7 @@ export function Install() {
     window.addEventListener('appinstalled', done);
     return () => {
       active = false;
+      window.removeEventListener('library-ready',check);
       window.removeEventListener('beforeinstallprompt', update);
       window.removeEventListener('appinstalled', done);
     };
@@ -34,8 +39,8 @@ export function Install() {
       }}>Установить приложение</button>}
       <p>iPhone · В Safari нажми «Поделиться» → «На экран Домой» → «Добавить».</p>
       <p>Android · В меню Chrome выбери «Добавить на главный экран» → «Установить».</p>
-      <p class="muted">Если уже занимаешься, синхронизируй прогресс с Яндекс Диском до установки и после первого запуска. У приложения может быть отдельное хранилище.</p>
+      <p class="muted">Если уже занимаешься, синхронизируй прогресс с профилем Memoria до установки и после первого запуска. У приложения может быть отдельное хранилище.</p>
     </>}
-    <p class="muted">{ready ? 'Карточки доступны офлайн.' : 'Для первого запуска нужна сеть.'} Для синхронизации нужен интернет.</p>
+    <p class="muted">{ready && full ? 'Карточки доступны офлайн.' : 'Для первого запуска нужна сеть.'} Для синхронизации нужен интернет.</p>
   </>;
 }

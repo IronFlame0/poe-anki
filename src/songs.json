@@ -1,1 +1,945 @@
-[]
+[
+  {
+    "id": "sense-of-purpose",
+    "title": "Rosetta Stone — Sense of Purpose",
+    "position": 1,
+    "thematic": false,
+    "cards": [
+      {
+        "id": "1",
+        "word": "purpose",
+        "translation": "цель"
+      },
+      {
+        "id": "2",
+        "word": "shadow",
+        "translation": "тень"
+      },
+      {
+        "id": "3",
+        "word": "deceiver",
+        "translation": "обманщик",
+        "example": "Nobody trusted the deceiver.",
+        "exampleTranslation": "Обманщику никто не доверял."
+      },
+      {
+        "id": "4",
+        "word": "flesh",
+        "translation": "плоть"
+      },
+      {
+        "id": "5",
+        "word": "divide",
+        "translation": "разделять"
+      },
+      {
+        "id": "6",
+        "word": "believer",
+        "translation": "тот, кто верит, сторонник",
+        "example": "She is a firm believer in second chances.",
+        "exampleTranslation": "Она твёрдо верит, что людям стоит давать второй шанс."
+      },
+      {
+        "id": "7",
+        "word": "embrace",
+        "translation": "обнимать"
+      },
+      {
+        "id": "8",
+        "word": "wing",
+        "translation": "крыло"
+      },
+      {
+        "id": "9",
+        "word": "despise",
+        "translation": "презирать"
+      },
+      {
+        "id": "10",
+        "word": "blood",
+        "translation": "кровь"
+      }
+    ]
+  },
+  {
+    "id": "synchronicity-ii",
+    "title": "Rosetta Stone — Synchronicity II",
+    "position": 2,
+    "thematic": false,
+    "cards": [
+      {
+        "id": "1",
+        "word": "suburban",
+        "translation": "пригородный"
+      },
+      {
+        "id": "2",
+        "word": "din",
+        "translation": "грохот"
+      },
+      {
+        "id": "3",
+        "word": "boredom",
+        "translation": "скука"
+      },
+      {
+        "id": "4",
+        "word": "frustration",
+        "translation": "разочарование",
+        "example": "He sighed in frustration.",
+        "exampleTranslation": "Он разочарованно вздохнул."
+      },
+      {
+        "id": "5",
+        "word": "fake",
+        "translation": "поддельный, притворный",
+        "example": "The signature was fake.",
+        "exampleTranslation": "Подпись оказалась поддельной."
+      },
+      {
+        "id": "6",
+        "word": "stare",
+        "translation": "пристально смотреть"
+      },
+      {
+        "id": "7",
+        "word": "crawl",
+        "translation": "ползти"
+      },
+      {
+        "id": "8",
+        "word": "slime",
+        "translation": "слизь"
+      },
+      {
+        "id": "9",
+        "word": "distance",
+        "translation": "расстояние"
+      },
+      {
+        "id": "10",
+        "word": "lake",
+        "translation": "озеро"
+      }
+    ]
+  },
+  {
+    "id": "cherry-stars-collide",
+    "title": "Swallow — Cherry Stars Collide",
+    "position": 3,
+    "thematic": false,
+    "cards": [
+      {
+        "id": "1",
+        "word": "collide",
+        "translation": "сталкиваться",
+        "example": "The two boats nearly collided.",
+        "exampleTranslation": "Две лодки чуть не столкнулись."
+      },
+      {
+        "id": "2",
+        "word": "cherry",
+        "translation": "вишня",
+        "example": "I picked a ripe cherry.",
+        "exampleTranslation": "Я сорвал спелую вишню."
+      },
+      {
+        "id": "3",
+        "word": "star",
+        "translation": "звезда"
+      },
+      {
+        "id": "4",
+        "word": "above",
+        "translation": "выше"
+      },
+      {
+        "id": "5",
+        "word": "believe",
+        "translation": "верить"
+      },
+      {
+        "id": "6",
+        "word": "breathe",
+        "translation": "дышать"
+      },
+      {
+        "id": "7",
+        "word": "skin",
+        "translation": "кожа"
+      },
+      {
+        "id": "8",
+        "word": "ache",
+        "translation": "болеть"
+      },
+      {
+        "id": "9",
+        "word": "touch",
+        "translation": "касаться"
+      },
+      {
+        "id": "10",
+        "word": "flow",
+        "translation": "течь"
+      }
+    ]
+  },
+  {
+    "id": "blood-bitch",
+    "title": "Cocteau Twins — Blood Bitch",
+    "position": 4,
+    "thematic": false,
+    "cards": [
+      {
+        "id": "1",
+        "word": "altar",
+        "translation": "алтарь"
+      },
+      {
+        "id": "2",
+        "word": "blood",
+        "translation": "кровь"
+      },
+      {
+        "id": "3",
+        "word": "woman",
+        "translation": "женщина"
+      },
+      {
+        "id": "4",
+        "word": "well",
+        "translation": "колодец"
+      },
+      {
+        "id": "5",
+        "word": "female",
+        "translation": "женский"
+      }
+    ]
+  },
+  {
+    "id": "may-girl",
+    "title": "Echosalute — May Girl",
+    "position": 5,
+    "thematic": false,
+    "cards": [
+      {
+        "id": "1",
+        "word": "pain",
+        "translation": "боль"
+      },
+      {
+        "id": "2",
+        "word": "lie",
+        "translation": "лгать"
+      },
+      {
+        "id": "3",
+        "word": "again",
+        "translation": "снова"
+      },
+      {
+        "id": "4",
+        "word": "self-control",
+        "translation": "самоконтроль",
+        "example": "It took all my self-control to stay calm.",
+        "exampleTranslation": "Мне потребовалось всё моё самообладание, чтобы сохранить спокойствие."
+      },
+      {
+        "id": "5",
+        "word": "dream",
+        "translation": "мечта"
+      },
+      {
+        "id": "6",
+        "word": "important",
+        "translation": "важный"
+      },
+      {
+        "id": "7",
+        "word": "belief",
+        "translation": "убеждение"
+      },
+      {
+        "id": "8",
+        "word": "handle",
+        "translation": "справляться с"
+      },
+      {
+        "id": "9",
+        "word": "girl",
+        "translation": "девушка"
+      },
+      {
+        "id": "10",
+        "word": "work",
+        "translation": "работать"
+      }
+    ]
+  },
+  {
+    "id": "serpentskirt",
+    "title": "Cocteau Twins — Serpentskirt",
+    "position": 6,
+    "thematic": false,
+    "cards": [
+      {
+        "id": "1",
+        "word": "suppose",
+        "translation": "предполагать"
+      },
+      {
+        "id": "2",
+        "word": "hate",
+        "translation": "ненавидеть"
+      },
+      {
+        "id": "3",
+        "word": "smell",
+        "translation": "чувствовать запах"
+      },
+      {
+        "id": "4",
+        "word": "saliva",
+        "translation": "слюна",
+        "example": "Saliva helps us digest food.",
+        "exampleTranslation": "Слюна помогает нам переваривать пищу."
+      },
+      {
+        "id": "5",
+        "word": "afloat",
+        "translation": "на плаву"
+      },
+      {
+        "id": "6",
+        "word": "hide",
+        "translation": "прятать"
+      },
+      {
+        "id": "7",
+        "word": "baby",
+        "translation": "малыш"
+      },
+      {
+        "id": "8",
+        "word": "playmate",
+        "translation": "товарищ по играм"
+      },
+      {
+        "id": "9",
+        "word": "guess",
+        "translation": "догадываться"
+      },
+      {
+        "id": "10",
+        "word": "yet",
+        "translation": "всё же"
+      }
+    ]
+  },
+  {
+    "id": "oil",
+    "title": "Safety Dance — Oil",
+    "position": 7,
+    "thematic": true,
+    "cards": [
+      {
+        "id": "1",
+        "word": "oil",
+        "translation": "масло, нефть"
+      },
+      {
+        "id": "2",
+        "word": "spill",
+        "translation": "разлив",
+        "example": "The oil spill reached the coast.",
+        "exampleTranslation": "Разлив нефти достиг побережья."
+      },
+      {
+        "id": "3",
+        "word": "drop",
+        "translation": "капля"
+      },
+      {
+        "id": "4",
+        "word": "surface",
+        "translation": "поверхность"
+      },
+      {
+        "id": "5",
+        "word": "float",
+        "translation": "держаться на поверхности"
+      },
+      {
+        "id": "6",
+        "word": "stain",
+        "translation": "пятно"
+      },
+      {
+        "id": "7",
+        "word": "fuel",
+        "translation": "топливо"
+      },
+      {
+        "id": "8",
+        "word": "thick",
+        "translation": "густой"
+      }
+    ]
+  },
+  {
+    "id": "whole-day-off",
+    "title": "OINGO BOINGO — Whole Day Off",
+    "position": 8,
+    "thematic": true,
+    "cards": [
+      {
+        "id": "1",
+        "word": "day off",
+        "translation": "выходной",
+        "example": "I have a day off tomorrow.",
+        "exampleTranslation": "Завтра у меня выходной."
+      },
+      {
+        "id": "2",
+        "word": "whole",
+        "translation": "целый"
+      },
+      {
+        "id": "3",
+        "word": "day",
+        "translation": "день"
+      },
+      {
+        "id": "4",
+        "word": "rest",
+        "translation": "отдых"
+      },
+      {
+        "id": "5",
+        "word": "free time",
+        "translation": "свободное время",
+        "example": "I read in my free time.",
+        "exampleTranslation": "В свободное время я читаю."
+      },
+      {
+        "id": "6",
+        "word": "sleep in",
+        "translation": "поспать подольше",
+        "example": "We can sleep in on Sunday.",
+        "exampleTranslation": "В воскресенье мы можем поспать подольше."
+      },
+      {
+        "id": "7",
+        "word": "break",
+        "translation": "перерыв"
+      },
+      {
+        "id": "8",
+        "word": "relax",
+        "translation": "расслабляться"
+      }
+    ]
+  },
+  {
+    "id": "dracula-is-cannibal",
+    "title": "The Cemetary Girlz — Dracula Is Cannibal",
+    "position": 9,
+    "thematic": false,
+    "cards": [
+      {
+        "id": "1",
+        "word": "cannibal",
+        "translation": "каннибал"
+      },
+      {
+        "id": "2",
+        "word": "street",
+        "translation": "улица"
+      },
+      {
+        "id": "3",
+        "word": "corner",
+        "translation": "угол"
+      },
+      {
+        "id": "4",
+        "word": "scary",
+        "translation": "страшный",
+        "example": "That story was scary.",
+        "exampleTranslation": "Эта история была страшной."
+      },
+      {
+        "id": "5",
+        "word": "perceive",
+        "translation": "замечать"
+      },
+      {
+        "id": "6",
+        "word": "shade",
+        "translation": "тень"
+      },
+      {
+        "id": "7",
+        "word": "devil",
+        "translation": "дьявол"
+      },
+      {
+        "id": "8",
+        "word": "bat",
+        "translation": "летучая мышь"
+      },
+      {
+        "id": "9",
+        "word": "night",
+        "translation": "ночь"
+      },
+      {
+        "id": "10",
+        "word": "walk",
+        "translation": "идти пешком"
+      }
+    ]
+  },
+  {
+    "id": "paris-skyes-2021",
+    "title": "Big Electric Cat — Paris Skyes 2021",
+    "position": 10,
+    "thematic": false,
+    "cards": [
+      {
+        "id": "1",
+        "word": "sky",
+        "translation": "небо"
+      },
+      {
+        "id": "2",
+        "word": "wait",
+        "translation": "ждать"
+      },
+      {
+        "id": "3",
+        "word": "door",
+        "translation": "дверь"
+      },
+      {
+        "id": "4",
+        "word": "rain",
+        "translation": "дождь"
+      },
+      {
+        "id": "5",
+        "word": "empty",
+        "translation": "пустой"
+      },
+      {
+        "id": "6",
+        "word": "wall",
+        "translation": "стена"
+      },
+      {
+        "id": "7",
+        "word": "realize",
+        "translation": "осознавать"
+      },
+      {
+        "id": "8",
+        "word": "dream",
+        "translation": "мечтать"
+      },
+      {
+        "id": "9",
+        "word": "under",
+        "translation": "под"
+      },
+      {
+        "id": "10",
+        "word": "pleasure",
+        "translation": "удовольствие"
+      }
+    ]
+  },
+  {
+    "id": "bad-love",
+    "title": "45 Grave — Bad Love",
+    "position": 11,
+    "thematic": false,
+    "cards": [
+      {
+        "id": "1",
+        "word": "deception",
+        "translation": "обман"
+      },
+      {
+        "id": "2",
+        "word": "clear",
+        "translation": "ясный"
+      },
+      {
+        "id": "3",
+        "word": "realize",
+        "translation": "осознавать"
+      },
+      {
+        "id": "4",
+        "word": "fear",
+        "translation": "страх"
+      },
+      {
+        "id": "5",
+        "word": "surmise",
+        "translation": "предполагать"
+      },
+      {
+        "id": "6",
+        "word": "pain",
+        "translation": "боль"
+      },
+      {
+        "id": "7",
+        "word": "worth",
+        "translation": "стоящий"
+      },
+      {
+        "id": "8",
+        "word": "prize",
+        "translation": "приз"
+      },
+      {
+        "id": "9",
+        "word": "mistake",
+        "translation": "ошибка"
+      },
+      {
+        "id": "10",
+        "word": "love",
+        "translation": "любовь"
+      }
+    ]
+  },
+  {
+    "id": "riboflavin",
+    "title": "45 Grave — Riboflavin",
+    "position": 12,
+    "thematic": false,
+    "cards": [
+      {
+        "id": "1",
+        "word": "riboflavin",
+        "translation": "витамин B2",
+        "example": "Eggs contain riboflavin.",
+        "exampleTranslation": "В яйцах содержится витамин B2."
+      },
+      {
+        "id": "2",
+        "word": "moon",
+        "translation": "луна"
+      },
+      {
+        "id": "3",
+        "word": "arise",
+        "translation": "подниматься"
+      },
+      {
+        "id": "4",
+        "word": "western",
+        "translation": "западный"
+      },
+      {
+        "id": "5",
+        "word": "vampire",
+        "translation": "вампир",
+        "example": "The vampire hid from the sun.",
+        "exampleTranslation": "Вампир спрятался от солнца."
+      },
+      {
+        "id": "6",
+        "word": "neck",
+        "translation": "шея"
+      },
+      {
+        "id": "7",
+        "word": "bite",
+        "translation": "кусать"
+      },
+      {
+        "id": "8",
+        "word": "blood",
+        "translation": "кровь"
+      },
+      {
+        "id": "9",
+        "word": "shelf",
+        "translation": "полка"
+      },
+      {
+        "id": "10",
+        "word": "sky",
+        "translation": "небо"
+      }
+    ]
+  },
+  {
+    "id": "dead-and-buried",
+    "title": "Alien Sex Fiend — Dead & Buried",
+    "position": 13,
+    "thematic": true,
+    "cards": [
+      {
+        "id": "1",
+        "word": "dead",
+        "translation": "мёртвый"
+      },
+      {
+        "id": "2",
+        "word": "bury",
+        "translation": "хоронить"
+      },
+      {
+        "id": "3",
+        "word": "grave",
+        "translation": "могила"
+      },
+      {
+        "id": "4",
+        "word": "earth",
+        "translation": "земля"
+      },
+      {
+        "id": "5",
+        "word": "dust",
+        "translation": "пыль"
+      },
+      {
+        "id": "6",
+        "word": "silence",
+        "translation": "тишина"
+      },
+      {
+        "id": "7",
+        "word": "memory",
+        "translation": "воспоминание"
+      },
+      {
+        "id": "8",
+        "word": "fade",
+        "translation": "угасать"
+      }
+    ]
+  },
+  {
+    "id": "rip-blue-crumb-truck",
+    "title": "Alien Sex Fiend — R.I.P. (Blue Crumb Truck)",
+    "position": 14,
+    "thematic": false,
+    "cards": [
+      {
+        "id": "1",
+        "word": "crumb",
+        "translation": "крошка"
+      },
+      {
+        "id": "2",
+        "word": "truck",
+        "translation": "грузовик"
+      },
+      {
+        "id": "3",
+        "word": "butcher",
+        "translation": "мясник",
+        "example": "The butcher closed his shop at six.",
+        "exampleTranslation": "Мясник закрыл лавку в шесть."
+      },
+      {
+        "id": "4",
+        "word": "hand",
+        "translation": "рука"
+      },
+      {
+        "id": "5",
+        "word": "surrealistic",
+        "translation": "сюрреалистический",
+        "example": "The painting has a surrealistic quality.",
+        "exampleTranslation": "В этой картине есть что-то сюрреалистическое."
+      },
+      {
+        "id": "6",
+        "word": "shine",
+        "translation": "сиять"
+      },
+      {
+        "id": "7",
+        "word": "shoe",
+        "translation": "туфля"
+      },
+      {
+        "id": "8",
+        "word": "corpse",
+        "translation": "труп"
+      },
+      {
+        "id": "9",
+        "word": "gloom",
+        "translation": "мрак"
+      },
+      {
+        "id": "10",
+        "word": "forehead",
+        "translation": "лоб"
+      }
+    ]
+  },
+  {
+    "id": "train-to-tallinn",
+    "title": "Blind Seagull — Train to Tallinn",
+    "position": 15,
+    "thematic": true,
+    "cards": [
+      {
+        "id": "1",
+        "word": "train",
+        "translation": "поезд"
+      },
+      {
+        "id": "2",
+        "word": "station",
+        "translation": "станция"
+      },
+      {
+        "id": "3",
+        "word": "platform",
+        "translation": "платформа"
+      },
+      {
+        "id": "4",
+        "word": "railway",
+        "translation": "железная дорога",
+        "example": "The railway crosses the river here.",
+        "exampleTranslation": "Здесь железная дорога пересекает реку."
+      },
+      {
+        "id": "5",
+        "word": "ticket",
+        "translation": "билет",
+        "example": "I bought a ticket to Tallinn.",
+        "exampleTranslation": "Я купил билет до Таллина."
+      },
+      {
+        "id": "6",
+        "word": "journey",
+        "translation": "поездка"
+      },
+      {
+        "id": "7",
+        "word": "departure",
+        "translation": "отправление"
+      },
+      {
+        "id": "8",
+        "word": "arrival",
+        "translation": "прибытие"
+      }
+    ]
+  },
+  {
+    "id": "forward",
+    "title": "Horror Vacui — Forward",
+    "position": 16,
+    "thematic": true,
+    "cards": [
+      {
+        "id": "1",
+        "word": "forward",
+        "translation": "вперёд"
+      },
+      {
+        "id": "2",
+        "word": "step",
+        "translation": "шаг"
+      },
+      {
+        "id": "3",
+        "word": "move",
+        "translation": "двигаться"
+      },
+      {
+        "id": "4",
+        "word": "direction",
+        "translation": "направление"
+      },
+      {
+        "id": "5",
+        "word": "path",
+        "translation": "путь"
+      },
+      {
+        "id": "6",
+        "word": "ahead",
+        "translation": "впереди"
+      },
+      {
+        "id": "7",
+        "word": "turn back",
+        "translation": "повернуть назад",
+        "example": "We had to turn back before dark.",
+        "exampleTranslation": "Нам пришлось повернуть назад до темноты."
+      },
+      {
+        "id": "8",
+        "word": "keep going",
+        "translation": "продолжать путь",
+        "example": "The road is long, but we can keep going.",
+        "exampleTranslation": "Путь долгий, но мы можем идти дальше."
+      }
+    ]
+  },
+  {
+    "id": "no-feelings",
+    "title": "Brandenburg — No Feelings",
+    "position": 17,
+    "thematic": false,
+    "cards": [
+      {
+        "id": "1",
+        "word": "feeling",
+        "translation": "чувство"
+      },
+      {
+        "id": "2",
+        "word": "sleep",
+        "translation": "сон"
+      },
+      {
+        "id": "3",
+        "word": "drop",
+        "translation": "ронять"
+      },
+      {
+        "id": "4",
+        "word": "fall",
+        "translation": "падать"
+      },
+      {
+        "id": "5",
+        "word": "nowhere",
+        "translation": "нигде"
+      },
+      {
+        "id": "6",
+        "word": "deep",
+        "translation": "глубоко"
+      },
+      {
+        "id": "7",
+        "word": "when",
+        "translation": "когда"
+      },
+      {
+        "id": "8",
+        "word": "get",
+        "translation": "получать"
+      }
+    ]
+  }
+]

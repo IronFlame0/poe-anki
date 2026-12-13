@@ -57,11 +57,25 @@ it('первые 500 слов имеют полные пары, а старые 
 
 it('массовый импорт объединяет события и сохраняет состояния при повторе',async()=>{
   const { db }=await import('./storage/local');
-  const { mergeEvents }=await import('./storage/yandex');
+  const { mergeEvents }=await import('./storage/events');
   const events=basics.slice(0,110).map(cardId=>({...archive.events[0],cardId,id:crypto.randomUUID()}));
   await mergeEvents(events);
   await mergeEvents(events);
   expect(await db.events.count()).toBe(110);
   expect(await db.cardState.count()).toBe(110);
   await db.close();
+});
+
+it('привязка прогресса не разрешает второй профиль и требует согласия',async()=>{
+  vi.stubGlobal('location',{origin:'https://example.org'});
+  const {bindOwner,validPreferences}=await import('./storage/sync');
+  const {db}=await import('./storage/local');
+  await db.open();
+  expect(await bindOwner('first',false)).toBe(false);
+  expect(await bindOwner('first',true)).toBe(true);
+  expect(await bindOwner('first',false)).toBe(true);
+  await expect(bindOwner('other',true)).rejects.toThrow('другим аккаунтом');
+  expect(validPreferences({settings:{newPerDay:15},songs:[],read:[1,67]})).toBe(true);
+  expect(validPreferences({settings:{newPerDay:201},songs:[],read:[]})).toBe(false);
+  db.close();
 });

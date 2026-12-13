@@ -1,4 +1,3 @@
-import { meaning } from '../examples';
 import { useEffect, useState } from 'preact/hooks';
 import { changePace, daySummary, tomorrowPlan } from '../scheduler';
 import type { StoredCard } from '../types';
@@ -7,7 +6,7 @@ function Words({ title, cards }: { title: string; cards: StoredCard[] }) {
   if (!cards.length) return null;
   return <details open={title === 'Новые слова'} class="preview">
     <summary>{title} · {cards.length}</summary>
-    {cards.map(c => <div key={c.id}><b>{c.word}</b> — {meaning(c).translation}</div>)}
+    {cards.map(c => <div key={c.id}><b>{c.word}</b> — {c.translation}</div>)}
   </details>;
 }
 

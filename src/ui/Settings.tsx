@@ -5,7 +5,6 @@ import { db, deviceId, getSettings, type Settings } from '../storage/local';
 
 import { changePace } from '../scheduler';
 import { Install } from './Install';
-import { Disk } from './Disk';
 import { exportAll } from '../import';
 
 async function backup() {
@@ -39,15 +38,14 @@ export function SettingsScreen() {
       </label>
       <p class="muted">{saved ? 'Сохранено.' : 'Повторы идут без лимита.'}</p>
 
-      <Account />
+      <Account refresh={()=>getSettings().then(setS)}/>
       <Exchange refresh={() => getSettings().then(setS)} />
       <Install />
       <h2>Горячие клавиши</h2>
       <p class="muted">Пробел — показать ответ (и «Good», если ответ открыт) · 1–4 — оценка · Ctrl/⌘+Z или U — отменить · Esc — выйти.</p>
 
-      <Disk refresh={() => getSettings().then(setS)} />
       <h2>Устройство</h2>
-      <p class="muted">Идентификатор: <code>{dev}</code>. Всё хранится в IndexedDB этого браузера. Safari может стереть данные сайта, который долго не открывали, — время от времени скачивайте бэкап.</p>
+      <p class="muted">Идентификатор: <code>{dev}</code>. На устройстве хранится локальная копия в IndexedDB. Safari может стереть данные сайта, который долго не открывали, — время от времени скачивайте бэкап.</p>
       <div class="btns"><button onClick={backup}>Скачать бэкап</button><button onClick={wipe}>Стереть локальные данные…</button></div>
     </section>
   );
