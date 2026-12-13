@@ -1,3 +1,4 @@
+import { TipCard } from './Tip';
 import { songContext } from '../catalog';
 import { enabledSongs } from '../course';
 import { lazy, Suspense } from 'preact/compat';
@@ -17,7 +18,7 @@ const ipa:Record<string,string> = {close:'/kləʊz/',use:'/juːz/',lead:'/liːd/
 const ROMAN: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
 const GRADES: [Rating, string][] = [[1, 'Снова'], [2, 'Трудно'], [3, 'Хорошо'], [4, 'Легко']];
 
-export function SessionScreen({ onExit }: { onExit: () => void }) {
+export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigate:(page:'settings'|'friends')=>void }) {
   const [card, setCard] = useState<StoredCard | null | undefined>(undefined);
   const example = card?.exampleTranslation && card.example ? [card.example,card.exampleTranslation] : undefined;
   const context=card && songContext(card.id,enabledSongs());
@@ -104,6 +105,7 @@ export function SessionScreen({ onExit }: { onExit: () => void }) {
       {card === undefined && <p class="muted center">Загрузка…</p>}
       {card === null && (
         <section class="wrap center" ref={page}>
+          <TipCard navigate={navigate} finished/>
           <Finished />
           <div class="btns center-btns"><button class="primary" onClick={onExit}>К началу</button></div>
         </section>

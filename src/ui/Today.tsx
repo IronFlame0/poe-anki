@@ -38,6 +38,7 @@ export function TodayScreen({ onStart,navigate }: { onStart: () => void; navigat
   const total = fresh + repeat;
   return <section class="center">
     {!complete() && <p class="muted">Первый урок доступен. Полный словарь загружается при подключении к сети.</p>}
+    <TipCard navigate={navigate} finished={!total}/>
     {total ? <div class="folio">
       <div class="kicker">Текущая книга</div>
       <h2>{t.source ?? 'Маршрут пройден'}</h2>
@@ -49,7 +50,6 @@ export function TodayScreen({ onStart,navigate }: { onStart: () => void; navigat
       {fresh > 0 && <p>{t.counts?.map((n,i) => n ? ['База','Книга','Песни'][i] + ' ' + n : '').filter(Boolean).join(' · ')}</p>}
       <button class="primary big" onClick={onStart}>{t.newDoneToday ? 'Продолжить' : 'Начать'} · {plural(total,'карточка','карточки','карточек')}</button>
     </div> : <Finished crest={false} key={t.limit + ':' + JSON.stringify(enabledSongs())}/>}
-    <TipCard navigate={navigate}/>
     <Songs reload={load}/>
     <p><a href="/share/challenge-poe/">Маршрут, песни и прогресс →</a></p>
     <a class="muted" href={import.meta.env.BASE_URL + 'decks/sources.txt'}>Источники и лицензия словаря</a>

@@ -96,6 +96,12 @@ async function synchronize(id:string,allow:boolean) {
     if(result.error) throw Error('Ответы сохранены. Не удалось обновить сводку для друзей.');
   }
   const now=new Date().toLocaleString('ru-RU');
+  if(validPreferences(data.payload)){
+    await setMeta('confirmedProgress',{
+      owner:id,events:ids.size+pending.length,changed:data.changed,
+      read:data.payload.read,songs:data.payload.songs,
+    });
+  }
   await setMeta('lastSync',now);
   status('Синхронизировано · '+now);
   window.dispatchEvent(new Event('library-ready'));

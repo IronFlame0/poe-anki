@@ -23,7 +23,7 @@ export function App() {
     if(location.hash==='#friends'||id==='friends') history.replaceState(null,'',location.pathname+location.search+(id==='friends'?'#friends':''));
     setScreen(id);
   }
-  if (screen === 'session') return <SessionScreen onExit={() => setScreen('today')} />;
+  if (screen === 'session') return <SessionScreen navigate={navigate} onExit={() => setScreen('today')} />;
   return (
     <div class="wrap">
       <header class="masthead">
