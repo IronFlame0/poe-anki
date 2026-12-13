@@ -33,8 +33,18 @@ export const setMeta = (key: string, value: unknown) => db.meta.put({ key, value
 
 export interface Settings { newPerDay: number; previous?: number; from?: string }
 export const DEFAULT_SETTINGS: Settings = { newPerDay: 15 };
-export const getSettings = async (): Promise<Settings> => ({ ...DEFAULT_SETTINGS, ...(await getMeta('settings', {})) });
-export const saveSettings = (s: Settings) => setMeta('settings', s);
+export const MAX_NEW = 30;
+export const clampPace = (value: number) => Number.isFinite(value)
+  ? Math.min(MAX_NEW, Math.max(0, Math.round(value))) : DEFAULT_SETTINGS.newPerDay;
+
+function normalizeSettings(s: Settings): Settings {
+  const result = { ...s, newPerDay: clampPace(s.newPerDay) };
+  if (s.previous !== undefined) result.previous = clampPace(s.previous);
+  return result;
+}
+
+export const getSettings = async () => normalizeSettings(await getMeta('settings', DEFAULT_SETTINGS));
+export const saveSettings = (s: Settings) => setMeta('settings', normalizeSettings(s));
 
 /** deviceId уникален для пары «браузер + база». */
 export async function deviceId(): Promise<string> {

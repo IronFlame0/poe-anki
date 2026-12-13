@@ -1,8 +1,6 @@
 import { TipCard } from './Tip';
 import { songContext } from '../catalog';
 import { enabledSongs } from '../course';
-import { lazy, Suspense } from 'preact/compat';
-const Report = lazy(async()=>({default:(await import('./Account')).Report}));
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { nextCard, previewIntervals, today } from '../scheduler';
 import { Finished } from './Finished';
@@ -24,8 +22,6 @@ export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigat
   const context=card && songContext(card.id,enabledSongs());
   const definition=context?.translation ? context : card;
   const forms=context?.forms && context.forms!==card?.word ? context.forms : card?.forms;
-  const [report,setReport]=useState(false);
-  const [hint, setHint] = useState(false);
   const [shown, setShown] = useState(false);
   const [ivl, setIvl] = useState<Record<number, string>>({});
   const [left, setLeft] = useState({ fresh: 0, learning: 0, review: 0 });
@@ -41,8 +37,6 @@ export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigat
     setLeft({ fresh: t.newCards.length, learning: t.dueLearning + t.learningAhead.length, review: t.dueReview });
     if (n.card) setIvl(await previewIntervals(n.card.id));
     if (c || opts) turn(page.current, !!c);
-    setHint(false);
-    setReport(false);
     setShown(false);
     setCard(n.card ?? null);
   };
@@ -60,8 +54,10 @@ export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigat
     } finally { busy.current = false; }
   };
 
-  const grade = (r: Rating) => card && shown && act(card.id, () => log.review(card.id, r), r);
-  const suspend = () => card && act(card.id, () => log.suspend(card.id));
+  const readyAt = useRef(0);
+  const reveal = () => { readyAt.current = performance.now() + 300; setShown(true); };
+  const grade = (r: Rating) => card && shown && performance.now() >= readyAt.current && act(card.id, () => log.review(card.id, r), r);
+  const suspend = () => card && shown && performance.now() >= readyAt.current && act(card.id, () => log.suspend(card.id));
   const undo = async () => {
     const last = history[history.length - 1];
     if (!last || busy.current) return;
@@ -76,13 +72,12 @@ export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigat
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.key === ' ' || e.key === 'Enter') && e.target instanceof HTMLElement && e.target.closest('.example-hint, .known, .speak')) return;
-      if (e.target instanceof HTMLElement && e.target.closest('.report')) return;
+      if ((e.key === ' ' || e.key === 'Enter') && e.target instanceof HTMLElement && e.target.closest('.known, .speak')) return;
       if (busy.current || e.repeat || e.target instanceof HTMLInputElement) return;
       if (!card && (e.key === ' ' || e.key === 'Enter')) return;
       if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); undo(); return; }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!shown) setShown(true); else grade(3); }
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!shown) reveal(); else grade(3); }
       else if (['1', '2', '3', '4'].includes(e.key)) grade(Number(e.key) as Rating);
       else if (e.key === 'u' || e.key === 'г') undo();
       else if (e.key === 'Escape') onExit();
@@ -120,9 +115,7 @@ export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigat
               <Voice word={card.word} />
             </p>
             {example?.[0] && <p class="example"><Marked text={example?.[0]} /></p>}
-            {example?.[1] && (shown || hint
-              ? <p class="ex-tr" lang="ru">{example?.[1]}</p>
-              : <button type="button" class="link example-hint" onClick={() => setHint(true)}>Перевести пример</button>)}
+            {shown && example?.[1] && <p class="ex-tr" lang="ru">{example[1]}</p>}
           </div>
           {shown && (
             <div class="back">
@@ -130,8 +123,6 @@ export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigat
               {definition?.translation && <p class="translation">{definition?.translation}</p>}
               {card.synonyms?.length ? <p class="synonyms">{card.synonyms.join(', ')}</p> : null}
               {forms && <p class="muted">Формы · {forms}</p>}
-              {report ? <Suspense fallback={<p>Загрузка…</p>}><Report cardId={card.id} word={card.word} /></Suspense>
-                : <button class="link report" onClick={()=>setReport(true)}>Сообщить об ошибке</button>}
               {card.poeNote && <p class="poe-note"><span>У По:</span> {card.poeNote}</p>}
             </div>
           )}
@@ -141,12 +132,13 @@ export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigat
       {card && (
         <div class="answer-bar">
           {!shown ? (
-            <button class="reveal-line" onClick={() => setShown(true)}>
+            <button class="reveal-line" onClick={reveal}>
               <span class="rubric-label ink-line">Показать ответ</span>
               <kbd>пробел</kbd>
             </button>
           ) : (
-            <><div class="seals" ref={controls}>
+            <><div class="known-row"><button class="known" onClick={suspend}>Знаю — больше не повторять</button></div>
+            <div class="seals" ref={controls}>
               {GRADES.map(([r, label]) => (
                 <button key={r} class={'seal s' + r} onClick={() => grade(r)} aria-label={`${label}, ${ivl[r] ?? ''}`} title={`Клавиша ${r}`}>
                   <span class="wax"><b>{ROMAN[r]}</b></span>
@@ -155,7 +147,7 @@ export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigat
                 </button>
               ))}
             </div>
-            <button class="known" onClick={suspend}>Знаю — не показывать</button></>
+            </>
           )}
           <svg width="0" height="0" style="position:absolute" aria-hidden="true">
             <filter id="wax-rough"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves={2} seed={7} /><feDisplacementMap in="SourceGraphic" scale={4} /></filter>

@@ -15,11 +15,13 @@ export async function progress() {
       if (state?.suspended || (state?.reps && state.scheduledDays >= 21)) learned++;
       else if (state?.reps) learning++;
     }
-    if (key==='all' || learning || learned) counts[key] = [learning, learned, percent];
+    if (key==='all' || key==='songs' || learning || learned) counts[key] = [learning, learned, percent];
   }
   add('base', basics);
+  const music = new Set(Object.values(tracks).flat());
+  add('songs', [...music], music.size);
   const all=new Set(dictionary.values());
-  for(const ids of Object.values(tracks)) for(const id of ids) all.add(id);
+  for(const id of music) all.add(id);
   for(const state of states) if(state.cardId.startsWith('song-word:')) all.add(state.cardId);
   add('all', [...all], all.size);
   const book = currentBook(known);

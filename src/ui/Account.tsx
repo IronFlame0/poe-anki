@@ -1,5 +1,5 @@
 import { Friends } from "./Friends";
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { User } from '@supabase/supabase-js';
 import { cloud, redirect } from '../storage/cloud';
 import { sync,connectAccount } from '../storage/sync';
@@ -40,10 +40,10 @@ export function Account({refresh}:{refresh:()=>void}) {
   const [message,setMessage]=useState('');
   const [syncInfo,setSyncInfo]=useState('');
   useEffect(()=>{
-    const update=(e:Event)=>{ setSyncInfo((e as CustomEvent).detail); refresh(); };
+    const update=(e:Event)=>{ if(user) connectAccount(user.id).then(setConnection); setSyncInfo((e as CustomEvent).detail); refresh(); };
     window.addEventListener('memoria-sync',update);
     return ()=>window.removeEventListener('memoria-sync',update);
-  },[]);
+  },[user?.id]);
   const [nickname,setNickname]=useState('');
   const [busy,setBusy]=useState(false);
   const [connection,setConnection]=useState<'connected'|'pending'|'conflict'>();
@@ -97,7 +97,7 @@ export function Account({refresh}:{refresh:()=>void}) {
       <p>{user.email}</p>
       <label>Псевдоним для всех участников<input maxLength={36} value={nickname} onInput={e=>setNickname(e.currentTarget.value)} /></label>
       <button disabled={busy||!nickname.trim()} onClick={()=>run(async()=>{
-        const {error}=await cloud.from('profiles').update({nickname:nickname.trim()}).eq('id',user.id).select().single();
+        const {error}=await cloud.from('profiles').update({nickname:nickname.trim()}).eq('id',user.id).select('nickname').single();
         if(error) throw error;
         await load();setMessage('Сохранено');
       })}>Сохранить имя</button>
@@ -108,9 +108,7 @@ export function Account({refresh}:{refresh:()=>void}) {
       {connection && connection!=='conflict' && <>
         <button disabled={busy} onClick={()=>run(async()=>{
           if(connection==='pending'){
-            if(!confirm('Объединить данные этого устройства с профилем '+user.email+'?')) return;
-            await sync(user.id,true).catch(()=>undefined);
-            setConnection(await connectAccount(user.id));
+            window.dispatchEvent(new Event('memoria-merge'));
           } else await sync(user.id).catch(()=>undefined);
         })}>{connection==='pending'?'Объединить прогресс':'Синхронизировать сейчас'}</button>
         <p role="status">{syncInfo}</p>
@@ -126,28 +124,48 @@ export function Account({refresh}:{refresh:()=>void}) {
   </section>;
 }
 
-export function Report({cardId,word}:{cardId:string;word:string}) {
-  const user=useReader();
-  const [note,setNote]=useState('');
-  const [reason,setReason]=useState('Перевод');
-  const [status,setStatus]=useState('');
-  return <details open class="tool report">
-    <summary>Сообщить об ошибке</summary>
-    {user ? <>
-      <select aria-label="Причина" value={reason} onChange={e=>setReason(e.currentTarget.value)}>
-        {['Перевод','Пример','Произношение','Дубликат','Другое'].map(r=><option key={r}>{r}</option>)}
-      </select>
-      <textarea aria-label="Комментарий" maxLength={500} placeholder="Что поправить?" value={note} onInput={e=>setNote(e.currentTarget.value)}/>
-      <p class="muted">Разработчик получит слово, причину, комментарий и ID аккаунта.</p>
-      <button disabled={status==='Отправка…'||status==='Отправлено'} onClick={async()=>{
-        setStatus('Отправка…');
-        try {
-          const {error}=await cloud.from('card_reports').insert({card_id:cardId,word,reason,note:note.trim()});
-          if(error) throw error;
-          setStatus('Отправлено');
-        } catch { setStatus('Не удалось отправить. Повтори позже.'); }
-      }}>Отправить</button>
-      <p role="status">{status}</p>
-    </> : <p>Для отправки войди в профиль в настройках.</p>}
-  </details>;
+const prompted = new Set<string>();
+
+export function MergePrompt() {
+  const user = useReader();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [busy,setBusy] = useState(false);
+  const [error,setError] = useState('');
+  useEffect(()=>{
+    if (!user) return;
+    const node = dialog.current!;
+    let active = true;
+    const show = async () => {
+      const state = await connectAccount(user.id);
+      if (!active || state !== 'pending' || node.open) return;
+      prompted.add(user.id);
+      setError('');
+      node.showModal();
+    };
+    if (!prompted.has(user.id)) show();
+    window.addEventListener('memoria-merge',show);
+    return ()=>{
+      active = false;
+      window.removeEventListener('memoria-merge',show);
+      node.close();
+    };
+  },[user?.id]);
+  if (!user) return null;
+  async function merge() {
+    setBusy(true);
+    try {
+      await sync(user!.id,true);
+      dialog.current?.close();
+    } catch {
+      setError('Не удалось завершить синхронизацию. Данные остались на устройстве. Повтори попытку в настройках.');
+    } finally { setBusy(false); }
+  }
+  return <dialog ref={dialog} class="merge" aria-labelledby="merge-title">
+    <h2 id="merge-title">Сохранить прогресс в профиле?</h2>
+    <p>На этом устройстве есть данные, которые ещё не связаны с профилем <strong>{user.email}</strong>.</p>
+    <p>Объедини историю ответов, чтобы продолжить занятия на других устройствах. Дальше прогресс будет сохраняться автоматически.</p>
+    {error ? <p role="alert">{error}</p> :
+      <button class="primary" disabled={busy} onClick={merge}>{busy?'Синхронизация…':'Объединить прогресс'}</button>}
+    <button onClick={()=>dialog.current?.close()}>{error||busy?'Закрыть':'Позже'}</button>
+  </dialog>;
 }

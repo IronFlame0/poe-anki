@@ -5,7 +5,9 @@ import { lazy, Suspense } from 'preact/compat';
 const FriendsScreen = lazy(async()=>({default:(await import('./Account')).FriendsScreen}));
 const SettingsScreen = lazy(async()=>({default:(await import('./Settings')).SettingsScreen}));
 
-export type Screen = 'today' | 'session' | 'settings' | 'friends';
+const MergePrompt = lazy(async()=>({default:(await import('./Account')).MergePrompt}));
+
+export type Screen = 'route' | 'today' | 'session' | 'settings' | 'friends';
 
 const TABS: [Screen, string][] = [['today', 'Сегодня'], ['friends','Друзья'], ['settings', 'Настройки']];
 
@@ -24,8 +26,14 @@ export function App() {
     setScreen(id);
   }
   if (screen === 'session') return <SessionScreen navigate={navigate} onExit={() => setScreen('today')} />;
+  if (screen === 'route') return <div class="route-view">
+    <nav><button class="link" onClick={()=>navigate('today')}>← Сегодня</button>
+      <button class="link" onClick={()=>navigate('friends')}>Друзья</button></nav>
+    <iframe title="Маршрут чтения" src="/share/challenge-poe/" />
+  </div>;
   return (
     <div class="wrap">
+      {(screen==='settings'||localStorage.getItem('memoria.auth')) && <Suspense fallback={null}><MergePrompt /></Suspense>}
       <header class="masthead">
         <img class="crest" alt="" src={import.meta.env.BASE_URL + 'raven.svg'}/>
         <div class="kicker">Эдгар По в оригинале</div>

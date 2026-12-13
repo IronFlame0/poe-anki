@@ -2,13 +2,12 @@ import { useEffect, useState } from 'preact/hooks';
 import { today, type Today } from '../scheduler';
 import { openLibrary,complete } from '../storage/library';
 import { enabledSongs } from '../course';
-import { Songs } from './Decks';
 import { Finished } from './Finished';
 import { plural } from './text';
 
 import { TipCard } from './Tip';
 
-export function TodayScreen({ onStart,navigate }: { onStart: () => void; navigate:(page:'friends'|'settings')=>void }) {
+export function TodayScreen({ onStart,navigate }: { onStart: () => void; navigate:(page:'friends'|'settings'|'route')=>void }) {
   const [t, setT] = useState<Today | null>(null);
   const [msg, setMsg] = useState('');
   const load = async () => {
@@ -50,8 +49,7 @@ export function TodayScreen({ onStart,navigate }: { onStart: () => void; navigat
       {fresh > 0 && <p>{t.counts?.map((n,i) => n ? ['База','Книга','Песни'][i] + ' ' + n : '').filter(Boolean).join(' · ')}</p>}
       <button class="primary big" onClick={onStart}>{t.newDoneToday ? 'Продолжить' : 'Начать'} · {plural(total,'карточка','карточки','карточек')}</button>
     </div> : <Finished crest={false} key={t.limit + ':' + JSON.stringify(enabledSongs())}/>}
-    <Songs reload={load}/>
-    <p><a href="/share/challenge-poe/">Маршрут, песни и прогресс →</a></p>
+    <p><button class="link" onClick={()=>navigate('route')}>Маршрут чтения →</button></p>
     <a class="muted" href={import.meta.env.BASE_URL + 'decks/sources.txt'}>Источники и лицензия словаря</a>
   </section>;
 }

@@ -362,6 +362,7 @@ it('общий каталог сохраняет пересечения песе
   await log.review(extras[0],3);
   const totals=(await progress())!;
   expect(totals.all[0]).toBe(2);
+  expect(totals.songs).toEqual([2,0,ids.size]);
   for(const id of ['sense-of-purpose','blood-bitch','riboflavin'])
     expect(totals['song:'+id][0]).toBe(tracks['song:'+id].includes(extras[0])?2:1);
 });
@@ -400,5 +401,15 @@ it('Paris Skyes и Forward покрывают формы из присланны
     expect([...new Set(cards.flatMap(c=>c.forms.split(', ')))].sort().join(' ')).toBe(forms[i]);
     expect(tracks['song:'+id]).toContain(dictionary.get('think'));
     expect(tracks['song:'+id]).toHaveLength(cards.length);
+  }
+});
+
+it('ограничивает старые и новые настройки темпа, сохраняя режим повторений', async () => {
+  const { setMeta, getSettings } = await import('./storage/local');
+  await setMeta('settings', {newPerDay:200, previous:80});
+  expect(await getSettings()).toEqual({newPerDay:30, previous:30});
+  for (const [input, limit] of [[31,30],[29,29],[1,1],[-1,0]]) {
+    await changePace(input);
+    expect((await getSettings()).newPerDay).toBe(limit);
   }
 });

@@ -1,3 +1,5 @@
+import { MAX_NEW } from '../storage/local';
+import { plural } from './text';
 import { useEffect, useState } from 'preact/hooks';
 import { changePace, daySummary, tomorrowPlan } from '../scheduler';
 import type { StoredCard } from '../types';
@@ -28,9 +30,9 @@ export function Finished({ crest = true }: { crest?: boolean }) {
     <h2>На сегодня всё</h2>
     <p>Новых слов · {summary.newCards}　Повторных оценок · {Math.max(0, summary.reviews - summary.newCards)}</p>
     <div class="tempo">
-      <button disabled={busy || !plan.limit} aria-label="Уменьшить темп" onClick={() => adjust(-2)}>−</button>
-      <span>С завтрашнего дня<br/><b>{plan.limit} новых в день</b></span>
-      <button disabled={busy || plan.limit >= 200} aria-label="Увеличить темп" onClick={() => adjust(2)}>+</button>
+      <button disabled={busy || !plan.limit} aria-label="Уменьшить темп" onClick={() => adjust(-1)}>−</button>
+      <span>С завтрашнего дня<br/><b>{plan.limit ? plural(plan.limit, 'новое слово', 'новых слова', 'новых слов') : 'Только повторения'}</b></span>
+      <button disabled={busy || plan.limit >= MAX_NEW} aria-label="Увеличить темп" onClick={() => adjust(1)}>+</button>
     </div>
     <h2>Завтра</h2>
     <Words title="Новые слова" cards={plan.fresh}/>
