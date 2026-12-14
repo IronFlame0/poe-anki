@@ -1,6 +1,6 @@
 import { createEmptyCard, fsrs, type Card as FsrsCard, type Grade } from 'ts-fsrs';
 import { canonical, aliases, enabledSongs, plan, type Tracks } from './course';
-import { db, getMeta, getSettings, saveSettings } from './storage/local';
+import { MAX_NEW, db, getMeta, getSettings, saveSettings } from './storage/local';
 import type { CardState, ReviewEvent, StoredCard } from './types';
 
 const f = fsrs();
@@ -87,9 +87,14 @@ export async function pace(now = new Date()) {
 
 export async function changePace(value: number, now = new Date()) {
   const previous = await pace(now);
+  await saveSettings({ newPerDay: value, previous, from: nextDay(now).toISOString(), extra:(await getSettings()).extra });
+  preferencesChanged();
+}
+
+function preferencesChanged() {
   if (typeof localStorage !== 'undefined') localStorage.setItem('poe:changed', String(Date.now()));
   if(typeof window!=='undefined') window.dispatchEvent(new Event('memoria-changed'));
-  await saveSettings({ newPerDay: value, previous, from: nextDay(now).toISOString() });
+
 }
 
 async function activeStates(catalog: string[] | null) {
@@ -136,7 +141,7 @@ export async function today(now = new Date()): Promise<Today> {
   const isLearning = (s: CardState) => s.state === 1 || s.state === 3;
   const due = active.filter(s => s.due <= nowIso).sort((a, b) => a.due.localeCompare(b.due));
   const newDoneToday = active.filter(s => s.firstReview && s.firstReview >= dayStart).length;
-  const newLeft = Math.max(0, newPerDay - newDoneToday);
+  let newLeft = Math.max(0, newPerDay - newDoneToday);
 
   // «не новые»: уже оценённые или приостановленные
   const known = new Set(states.filter(s => s.reps > 0 || s.suspended).map(s => s.cardId));
@@ -159,10 +164,48 @@ export async function today(now = new Date()): Promise<Today> {
       }
     }
   }
+  const extra = (await getSettings()).extra;
+  const hasExtra = extra?.day === dayStart;
+  if (hasExtra) {
+    const remaining = [...new Set(extra.ids.map(canonical))].filter(id=>!known.has(id));
+    const slots = Math.max(0, Math.min(MAX_NEW-newDoneToday, newPerDay+extra.ids.length-newDoneToday));
+    const cards = await db.cards.bulkGet(remaining.slice(0,slots));
+    newCards.splice(0,newCards.length,...cards.filter((c):c is StoredCard=>!!c));
+    newLeft = newCards.length;
+  }
   const dayEnd = nextDay(now).toISOString();
   const learningAhead = active.filter(s => isLearning(s) && s.due > nowIso && s.due < dayEnd).sort((a, b) => a.due.localeCompare(b.due));
   const dueLearning = due.filter(isLearning).length;
-  return { source: mix?.current?.title, counts: mix?.counts, percent: mix?.percent, limit: newPerDay, due, newCards, newLeft, newDoneToday, learningAhead, dueLearning, dueReview: due.length - dueLearning };
+  return { source: mix?.current?.title, counts: hasExtra ? undefined : mix?.counts, percent: mix?.percent, limit: newPerDay, due, newCards, newLeft, newDoneToday, learningAhead, dueLearning, dueReview: due.length - dueLearning };
+}
+
+export function extraSize(limit:number, repeats:number) {
+  return Math.max(0,Math.min(Math.floor(limit/3), MAX_NEW-limit, repeats<=20 ? 5 : repeats<=35 ? 3 : 0));
+}
+
+export async function secondRound(now=new Date()) {
+  const [t,settings,plan] = await Promise.all([today(now),getSettings(),tomorrowPlan(now)]);
+  const day = startOfDay(now).toISOString();
+  const complete = !t.due.length && !t.learningAhead.length && t.newDoneToday===t.limit;
+  const size = complete && settings.extra?.day!==day ? extraSize(t.limit,plan.repeat.length) : 0;
+  const practice = (await activeStates(await getMeta<string[]|null>('catalog',null)))
+    .filter(s=>!s.suspended && s.lastReview && s.lastReview>=day && s.lastReview<=now.toISOString())
+    .sort((a,b)=>a.lastReview!.localeCompare(b.lastReview!));
+  const cards = await db.cards.bulkGet(practice.map(s=>s.cardId));
+  return {day,plan,extra:plan.fresh.slice(0,size),practice:cards.filter((c):c is StoredCard=>!!c)};
+}
+
+export async function startExtra(now=new Date()) {
+  const {day,extra} = await secondRound(now);
+  if (!extra.length) return false;
+  const started = await db.transaction('rw',db.meta,async()=>{
+    const settings = await getSettings();
+    if (settings.extra?.day===day) return false;
+    await saveSettings({...settings,extra:{day,ids:extra.map(c=>c.id)}});
+    return true;
+  });
+  if (started) preferencesChanged();
+  return started;
 }
 
 export interface Next { card?: StoredCard }

@@ -16,7 +16,7 @@ const ipa:Record<string,string> = {close:'/kləʊz/',use:'/juːz/',lead:'/liːd/
 const ROMAN: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
 const GRADES: [Rating, string][] = [[1, 'Снова'], [2, 'Трудно'], [3, 'Хорошо'], [4, 'Легко']];
 
-export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigate:(page:'settings'|'friends')=>void }) {
+export function SessionScreen({ onExit,navigate,practice,onStart }: { practice?:StoredCard[]; onStart:(practice?:StoredCard[])=>void; onExit: () => void; navigate:(page:'settings'|'friends')=>void }) {
   const [card, setCard] = useState<StoredCard | null | undefined>(undefined);
   const example = card?.exampleTranslation && card.example ? [card.example,card.exampleTranslation] : undefined;
   const context=card && songContext(card.id,enabledSongs());
@@ -31,6 +31,7 @@ export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigat
   const page = useRef<HTMLElement>(null);
   const controls = useRef<HTMLDivElement>(null);
 
+  const position = useRef(0);
   const show = async (c?: StoredCard, opts?: { justAnswered?: string }) => {
     const n = c ? { card: c } : await nextCard(opts);
     const t = await today();
@@ -40,7 +41,7 @@ export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigat
     setShown(false);
     setCard(n.card ?? null);
   };
-  useEffect(() => { show(); }, []);
+  useEffect(() => { if(practice) setCard(practice[0]); else show(); }, []);
 
   const act = async (cardId: string, fn: () => Promise<ReviewEvent>, rating?: Rating) => {
     if (busy.current) return;
@@ -56,7 +57,14 @@ export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigat
 
   const readyAt = useRef(0);
   const reveal = () => { readyAt.current = performance.now() + 300; setShown(true); };
-  const grade = (r: Rating) => card && shown && performance.now() >= readyAt.current && act(card.id, () => log.review(card.id, r), r);
+  const advance = () => {
+    if (!practice || !shown || performance.now()<readyAt.current) return;
+    turn(page.current,false);
+    readyAt.current=performance.now()+300;
+    setShown(false);
+    setCard(practice[++position.current] ?? null);
+  };
+  const grade = (r: Rating) => !practice && card && shown && performance.now() >= readyAt.current && act(card.id, () => log.review(card.id, r), r);
   const suspend = () => card && shown && performance.now() >= readyAt.current && act(card.id, () => log.suspend(card.id));
   const undo = async () => {
     const last = history[history.length - 1];
@@ -77,7 +85,7 @@ export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigat
       if (!card && (e.key === ' ' || e.key === 'Enter')) return;
       if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); undo(); return; }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!shown) reveal(); else grade(3); }
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!shown) reveal(); else if(practice) advance(); else grade(3); }
       else if (['1', '2', '3', '4'].includes(e.key)) grade(Number(e.key) as Rating);
       else if (e.key === 'u' || e.key === 'г') undo();
       else if (e.key === 'Escape') onExit();
@@ -91,17 +99,17 @@ export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigat
       <div class="session-bar">
         {card ? <button class="link" onClick={onExit}>Прерваться</button>
           : <button class="link" onClick={onExit}>← Назад</button>}
-        <span class="counts" title="новые · в обучении · повторы">
+        {practice ? <span>Закрепление · {Math.min(position.current+1,practice.length)} / {practice.length}</span> : <><span class="counts" title="новые · в обучении · повторы">
           <b class="c-new">{left.fresh}</b> · <b class="c-learn">{left.learning}</b> · <b class="c-review">{left.review}</b>
         </span>
-        <button class="link" disabled={!history.length} onClick={undo} title="Отменить (Ctrl/⌘+Z)">↶ Отменить</button>
+        <button class="link" disabled={!history.length} onClick={undo} title="Отменить (Ctrl/⌘+Z)">↶ Отменить</button></>}
       </div>
 
       {card === undefined && <p class="muted center">Загрузка…</p>}
       {card === null && (
         <section class="wrap center" ref={page}>
-          <TipCard navigate={navigate} finished/>
-          <Finished />
+          {practice ? <h2>Закрепление завершено</h2> : <><TipCard navigate={navigate} finished/>
+          <Finished onStart={onStart}/></>}
           <div class="btns center-btns"><button class="primary" onClick={onExit}>К началу</button></div>
         </section>
       )}
@@ -136,6 +144,8 @@ export function SessionScreen({ onExit,navigate }: { onExit: () => void; navigat
               <span class="rubric-label ink-line">Показать ответ</span>
               <kbd>пробел</kbd>
             </button>
+          ) : practice ? (
+            <button class="reveal-line" onClick={advance}>{position.current+1===practice.length?'Завершить':'Следующее слово'}</button>
           ) : (
             <><div class="known-row"><button class="known" onClick={suspend}>Знаю — больше не повторять</button></div>
             <div class="seals" ref={controls}>

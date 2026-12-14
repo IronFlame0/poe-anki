@@ -1,7 +1,7 @@
 import { MAX_NEW } from '../storage/local';
 import { plural } from './text';
 import { useEffect, useState } from 'preact/hooks';
-import { changePace, daySummary, tomorrowPlan } from '../scheduler';
+import { changePace, daySummary, secondRound, startExtra } from '../scheduler';
 import type { StoredCard } from '../types';
 
 function Words({ title, cards }: { title: string; cards: StoredCard[] }) {
@@ -12,23 +12,50 @@ function Words({ title, cards }: { title: string; cards: StoredCard[] }) {
   </details>;
 }
 
-export function Finished({ crest = true }: { crest?: boolean }) {
-  const [plan, setPlan] = useState<Awaited<ReturnType<typeof tomorrowPlan>>>();
+export function Finished({ crest = true,onStart }: { crest?: boolean; onStart:(practice?:StoredCard[])=>void }) {
+  const [round, setRound] = useState<Awaited<ReturnType<typeof secondRound>>>();
   const [summary, setSummary] = useState<Awaited<ReturnType<typeof daySummary>>>();
   const [busy, setBusy] = useState(false);
-  useEffect(() => { tomorrowPlan().then(setPlan); daySummary().then(setSummary); }, []);
-  if (!plan || !summary) return <p>Подготовка сводки…</p>;
+  const [error,setError]=useState('');
+  useEffect(() => {
+    let active=true;
+    const load=()=>Promise.all([secondRound(),daySummary()]).then(([r,s])=>{
+      if(active){setRound(r);setSummary(s);}
+    }).catch(()=>{if(active)setError('Не удалось загрузить сводку.');});
+    load();
+    window.addEventListener('library-ready',load);
+    return ()=>{active=false;window.removeEventListener('library-ready',load);};
+  }, []);
+  const plan=round?.plan;
+  if (!plan || !round || !summary) return <p>{error || "Подготовка сводки…"}</p>;
   const adjust = async (delta: number) => {
     setBusy(true);
     try {
       await changePace(plan.limit + delta);
-      setPlan(await tomorrowPlan());
+      setRound(await secondRound());
+    } catch { setError('Не удалось обновить темп.');
     } finally { setBusy(false); }
   };
   return <div class="finished">
     {crest && <img class="crest" alt="" src={import.meta.env.BASE_URL + 'raven.svg'}/>}
     <h2>На сегодня всё</h2>
     <p>Новых слов · {summary.newCards}　Повторных оценок · {Math.max(0, summary.reviews - summary.newCards)}</p>
+    {round.practice.length>0 && <div class="second-round">
+      <button class="primary" disabled={busy} onClick={()=>onStart(round.practice)}>Повторить изученное сегодня</button>
+      <p class="muted">Без оценок и изменения интервалов</p>
+    </div>}
+    {round.extra.length>0 && <div class="second-round">
+      <button disabled={busy} onClick={async()=>{
+        setBusy(true);
+        try {
+          if (await startExtra()) onStart();
+          else setRound(await secondRound());
+        } catch { setError('Не удалось начать занятие. Попробуй снова.'); }
+        finally { setBusy(false); }
+      }}>Ещё {plural(round.extra.length,'слово','слова','слов')}</button>
+      <p class="muted">Один раз сегодня · дневной темп сохранится</p>
+    </div>}
+    {error && <p role="alert">{error}</p>}
     <div class="tempo">
       <button disabled={busy || !plan.limit} aria-label="Уменьшить темп" onClick={() => adjust(-1)}>−</button>
       <span>С завтрашнего дня<br/><b>{plan.limit ? plural(plan.limit, 'новое слово', 'новых слова', 'новых слов') : 'Только повторения'}</b></span>

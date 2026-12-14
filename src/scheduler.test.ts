@@ -413,3 +413,53 @@ it('ограничивает старые и новые настройки те�
     expect((await getSettings()).newPerDay).toBe(limit);
   }
 });
+
+describe('второй заход', () => {
+  it('ограничивает новые слова с учётом повторений и дневного лимита',async()=>{
+    const {extraSize}=await import('./scheduler');
+    expect([0,20,21,35,36,50,51].map(n=>extraSize(15,n))).toEqual([5,5,3,3,0,0,0]);
+    expect([0,2,3,8,15,29,30].map(n=>extraSize(n,0))).toEqual([0,0,1,2,5,1,0]);
+  });
+
+  it('фиксирует одну порцию из очереди на завтра и не меняет темп',async()=>{
+    const {secondRound,startExtra}=await import('./scheduler');
+    await importDeck(sample);
+    await saveSettings({newPerDay:6});
+    expect(await startExtra()).toBe(false);
+    for(let i=0;i<6;i++) await rateNext(4);
+    const plan=await tomorrowPlan();
+    const ids=plan.fresh.slice(0,2).map(c=>c.id);
+    expect(ids).toHaveLength(2);
+    expect((await secondRound()).extra.map(c=>c.id)).toEqual(ids);
+    expect((await Promise.all([startExtra(),startExtra()])).filter(Boolean)).toHaveLength(1);
+    expect((await today()).newCards.map(c=>c.id)).toEqual(ids);
+    await log.suspend(ids[0]);
+    await changePace(7);
+    db.close(); await db.open();
+    expect((await today()).newCards.map(c=>c.id)).toEqual(ids.slice(1));
+    await rateNext(4);
+    expect(await startExtra()).toBe(false);
+    expect((await today()).limit).toBe(6);
+    expect((await today()).newCards).toHaveLength(0);
+    expect((await tomorrowPlan()).limit).toBe(7);
+    advance(86400000);
+    expect((await today()).newCards).toHaveLength(7);
+  });
+
+  it('закрепление не меняет историю и не включает отменённые ответы и «Знаю»',async()=>{
+    const {secondRound}=await import('./scheduler');
+    await importDeck(sample);
+    const [a,b,c]=sample.cards;
+    await log.review(a.id,3);
+    await log.review(a.id,4);
+    await log.suspend(b.id);
+    await log.undo(await log.review(c.id,3));
+    const states=await db.cardState.toArray();
+    const events=await db.events.toArray();
+    expect((await secondRound()).practice.map(c=>c.id)).toEqual([a.id]);
+    expect(await db.events.toArray()).toEqual(events);
+    expect(await db.cardState.toArray()).toEqual(states);
+    advance(86400000);
+    expect((await secondRound()).practice).toHaveLength(0);
+  });
+});

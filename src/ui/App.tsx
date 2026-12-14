@@ -1,3 +1,4 @@
+import type { StoredCard } from '../types';
 import { useEffect, useState } from 'preact/hooks';
 import { TodayScreen } from './Today';
 import { SessionScreen } from './Session';
@@ -13,6 +14,11 @@ const TABS: [Screen, string][] = [['today', 'Сегодня'], ['friends','Др�
 
 export function App() {
   const [screen, setScreen] = useState<Screen>(['code','error'].some(k=>new URLSearchParams(location.search).has(k)) ? 'settings' : location.hash==='#friends'?'friends':'today');
+  const [session,start] = useState<{practice?:StoredCard[];id:number}>({id:0});
+  function onStart(practice?:StoredCard[]) {
+    start(old=>({practice,id:old.id+1}));
+    setScreen('session');
+  }
   const [update,setUpdate]=useState(false);
   useEffect(()=>{
     const worker=navigator.serviceWorker;
@@ -25,7 +31,7 @@ export function App() {
     if(location.hash==='#friends'||id==='friends') history.replaceState(null,'',location.pathname+location.search+(id==='friends'?'#friends':''));
     setScreen(id);
   }
-  if (screen === 'session') return <SessionScreen navigate={navigate} onExit={() => setScreen('today')} />;
+  if (screen === 'session') return <SessionScreen key={session.id} practice={session.practice} onStart={onStart} navigate={navigate} onExit={() => setScreen('today')} />;
   if (screen === 'route') return <div class="route-view">
     <nav><button class="link" onClick={()=>navigate('today')}>← Сегодня</button>
       <button class="link" onClick={()=>navigate('friends')}>Друзья</button></nav>
@@ -45,7 +51,7 @@ export function App() {
         </nav>
       </header>
       {update && <button onClick={()=>location.reload()}>Обновить Memoria</button>}
-      {screen === 'today' && <TodayScreen navigate={navigate} onStart={() => setScreen('session')} />}
+      {screen === 'today' && <TodayScreen navigate={navigate} onStart={onStart} />}
       {screen === 'friends' && <Suspense fallback={<p>Загрузка…</p>}><FriendsScreen settings={()=>navigate('settings')}/></Suspense>}
       {screen === 'settings' && <Suspense fallback={<p>Загрузка настроек…</p>}><SettingsScreen /></Suspense>}
 

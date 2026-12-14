@@ -236,3 +236,6 @@ summary { margin-bottom: 12px; }
 .friend-summary small:last-child { grid-area:3/3; text-align:right; }
 .friend-detail { overflow-wrap:anywhere; margin:8px 0; font-size:17px; }
 .friend-detail small { color:var(--muted); }
+.second-round { margin:20px auto; }
+.second-round button { min-height:46px; }
+.second-round p { margin:5px 0; }
