@@ -3,7 +3,10 @@ export function watchUpdates(sw:ServiceWorkerContainer, version:string, notify:(
   let stopped=false, checking=false;
   const compare=()=>{
     const worker=registration?.active;
-    if(worker?.state==='activated') worker.postMessage('memoria:version');
+    if(worker?.state==='activated'){
+      worker.postMessage('memoria:version');
+      if(navigator.onLine) worker.postMessage('memoria:warm');
+    }
     else if(worker?.state==='activating') worker.addEventListener('statechange',compare,{once:true});
   };
   const message=(e:MessageEvent)=>{

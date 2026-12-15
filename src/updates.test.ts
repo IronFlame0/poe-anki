@@ -7,7 +7,8 @@ async function setup(version='A'){
   vi.stubGlobal('document',doc);
   vi.stubGlobal('window',new EventTarget());
   vi.stubGlobal('navigator',{onLine:true});
-  const worker=(v:string)=>({state:'activated',postMessage:()=>{
+  const worker=(v:string)=>({state:'activated',postMessage:(message:string)=>{
+    if(message!=='memoria:version') return;
     sw.dispatchEvent(Object.assign(new Event('message'),{source:reg.active,data:{type:'memoria:version',version:v}}));
   }});
   const reg=Object.assign(new EventTarget(),{active:worker(version),update:vi.fn()});

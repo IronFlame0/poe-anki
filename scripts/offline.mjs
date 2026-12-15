@@ -45,5 +45,15 @@ const hash = createHash('sha256').update(worker);
 for (const file of files) hash.update(file).update(readFileSync('dist/' + file));
 const version=hash.digest('hex');
 const html=readFileSync('dist/index.html','utf8');
-writeFileSync('dist/index.html',html.replace('</head>',`<meta name="memoria-version" content="${version}"></head>`));
-writeFileSync('dist/sw.js', 'const version = "' + version + '";\nconst files = ' + JSON.stringify(files) + ';\n' + worker);
+const page=html.replace('</head>',`<meta name="memoria-version" content="${version}"></head>`);
+writeFileSync('dist/index.html',page);
+// A distinct navigation path bypasses the old worker's cached index.
+writeFileSync('dist/refresh.html',page);
+const core=files.filter(file=>file==='index.html'||file==='decks/start.json'||
+  (file.startsWith('assets/') && html.includes('/'+file)));
+const checksums=Object.fromEntries(core.map(file=>[file,
+  createHash('sha256').update(readFileSync('dist/'+file)).digest('hex')]));
+writeFileSync('dist/sw.js', `const version = "${version}";
+const files = ${JSON.stringify(files)};
+const checksums = ${JSON.stringify(checksums)};
+` + worker);
