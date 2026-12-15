@@ -1,3 +1,6 @@
+import {validSpeed} from '../load';
+import { MAX_NEW } from '../review';
+export { MAX_NEW };
 import Dexie, { type Table } from 'dexie';
 import type { CardState, Deck, ReviewEvent, StoredCard } from '../types';
 
@@ -31,18 +34,19 @@ export async function getMeta<T>(key: string, fallback: T): Promise<T> {
 }
 export const setMeta = (key: string, value: unknown) => db.meta.put({ key, value });
 
-export interface Settings { newPerDay: number; previous?: number; from?: string; extra?: { day:string; ids:string[] } }
+export interface Settings { speed?:number; newPerDay: number; previous?: number; from?: string; extra?: { day:string; dynamic?:boolean; ids:string[] } }
 export const DEFAULT_SETTINGS: Settings = { newPerDay: 15 };
-export const MAX_NEW = 30;
+
 export const clampPace = (value: number) => Number.isFinite(value)
   ? Math.min(MAX_NEW, Math.max(0, Math.round(value))) : DEFAULT_SETTINGS.newPerDay;
 
 function normalizeSettings(s: Settings): Settings {
   const result = { ...s, newPerDay: clampPace(s.newPerDay) };
   if (s.previous !== undefined) result.previous = clampPace(s.previous);
+  if (!validSpeed(result.speed)) delete result.speed;
   const extra = s.extra;
   if (extra && (typeof extra.day !== 'string' || !Array.isArray(extra.ids) ||
-    extra.ids.length > 5 || !extra.ids.every(id=>typeof id==='string'))) delete result.extra;
+    extra.ids.length > 60 || !extra.ids.every(id=>typeof id==='string'))) delete result.extra;
   return result;
 }
 

@@ -1,3 +1,4 @@
+import { target } from './load';
 import { db, getMeta, getSettings } from './storage/local';
 import { books, basics, coverage, currentBook, enabledSongs, familiar, dictionary, type Tracks } from './course';
 
@@ -33,7 +34,8 @@ export async function progress() {
       if (missing <= 0) break;
       if (!known.has(id)) { missing -= w; remaining++; }
     }
-    const { newPerDay } = await getSettings();
+    const settings=await getSettings();
+    const newPerDay=settings.speed===undefined?settings.newPerDay:target(settings.speed);
     const fresh = (id: string) => !known.has(id) && !seen.get(id)?.reps;
     const hasSongs = enabledSongs().some(id => tracks[id]?.some(fresh));
     const rate = newPerDay * (15 - (basics.some(fresh) ? 5 : 0) - (hasSongs ? 3 : 0)) / 15;

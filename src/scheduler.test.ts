@@ -463,3 +463,66 @@ describe('второй заход', () => {
     expect((await secondRound()).practice).toHaveLength(0);
   });
 });
+
+describe('граница учебного дня для повторений',()=>{
+  it('дневное повторение из прогноза доступно в 04:00, не появляется впервые в 11:37',async()=>{
+    await importDeck(sample);
+    const id=sample.cards[0].id;
+    vi.setSystemTime(new Date(2026,11,10,11,37));
+    await log.review(id,4);
+    const state=(await db.cardState.get(id))!;
+    const morning=new Date(state.due);
+    morning.setHours(4,0,0,0);
+    const before=new Date(+morning-1);
+    const planned=(await tomorrowPlan(before)).repeat.map(c=>c.id);
+    expect(planned).toEqual([id]);
+    expect((await today(before)).dueReview).toBe(0);
+    expect((await today(morning)).due.map(s=>s.cardId)).toEqual(planned);
+    expect((await today(new Date(+morning+5*3600000))).dueReview).toBe(1);
+    vi.setSystemTime(morning);
+    await log.review(id,3);
+    expect((await today(new Date(state.due))).dueReview).toBe(0);
+  });
+
+  it('шаг в минутах через 04:00 остаётся в обучении до точного срока',async()=>{
+    await importDeck(sample);
+    vi.setSystemTime(new Date(2026,11,10,3,55));
+    await log.review(sample.cards[0].id,3);
+    expect((await today()).learningAhead).toHaveLength(0);
+    advance(5*60000);
+    expect((await today()).learningAhead).toHaveLength(1);
+    expect((await today()).dueLearning).toBe(0);
+    advance(5*60000);
+    expect((await today()).dueLearning).toBe(1);
+    expect((await today()).learningAhead).toHaveLength(0);
+  });
+});
+
+it('время учитывает только действующие оценки, старые записи остаются совместимыми',async()=>{
+  await importDeck(sample);
+  const id=sample.cards[0].id;
+  await log.review(id,3);
+  await log.review(id,2,2500);
+  const ev=await log.review(id,4,7300);
+  expect((await daySummary()).activeMs).toBe(9800);
+  await log.undo(ev);
+  expect((await daySummary()).activeMs).toBe(2500);
+});
+
+it('experimental speed supports one larger round, pause and restoration',async()=>{
+  const {setSpeed,startExtra,secondRound}=await import('./scheduler');
+  await importDeck(sample);
+  const original=(await today()).limit;
+  await setSpeed(25);
+  expect((await today()).limit).toBe(5);
+  for(let i=0;i<5;i++) await rateNext(4);
+  expect((await secondRound()).extra.length).toBeGreaterThan(5);
+  expect(await startExtra()).toBe(true);
+  expect((await today()).newCards.length).toBeGreaterThan(5);
+  expect(await startExtra()).toBe(false);
+  await setSpeed(0);
+  expect((await today()).newCards).toHaveLength(0);
+  await setSpeed();
+  expect((await today()).limit).toBe(original);
+  expect((await today()).load).toBeUndefined();
+});

@@ -50,6 +50,7 @@ export interface ReviewEvent {
   ts: string;
   type: 'review' | 'suspend' | 'unsuspend' | 'undo';
   rating?: Rating;
+  activeMs?: number;
   /** для undo — id отменяемого события */
   ref?: string;
   device: string;

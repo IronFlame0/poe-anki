@@ -1,3 +1,4 @@
+import { ActiveTime } from '../activeTime';
 import { TipCard } from './Tip';
 import { songContext } from '../catalog';
 import { enabledSongs } from '../course';
@@ -27,6 +28,19 @@ export function SessionScreen({ onExit,navigate,practice,onStart }: { practice?:
   const [left, setLeft] = useState({ fresh: 0, learning: 0, review: 0 });
 
   const [history, setHistory] = useState<ReviewEvent[]>([]);
+  const timer=useRef(new ActiveTime());
+  const measure=()=>timer.current.tick(performance.now(),!document.hidden);
+  useEffect(()=>{
+    const pause=()=>timer.current.tick(performance.now(),false);
+    document.addEventListener('visibilitychange',measure);
+    window.addEventListener('blur',pause);
+    window.addEventListener('focus',measure);
+    return ()=>{
+      document.removeEventListener('visibilitychange',measure);
+      window.removeEventListener('blur',pause);
+      window.removeEventListener('focus',measure);
+    };
+  },[]);
   const busy = useRef(false);
   const page = useRef<HTMLElement>(null);
   const controls = useRef<HTMLDivElement>(null);
@@ -38,7 +52,9 @@ export function SessionScreen({ onExit,navigate,practice,onStart }: { practice?:
     setLeft({ fresh: t.newCards.length, learning: t.dueLearning + t.learningAhead.length, review: t.dueReview });
     if (n.card) setIvl(await previewIntervals(n.card.id));
     if (c || opts) turn(page.current, !!c);
+    readyAt.current=performance.now()+300;
     setShown(false);
+    timer.current.reset(performance.now(),!document.hidden);
     setCard(n.card ?? null);
   };
   useEffect(() => { if(practice) setCard(practice[0]); else show(); }, []);
@@ -56,7 +72,9 @@ export function SessionScreen({ onExit,navigate,practice,onStart }: { practice?:
   };
 
   const readyAt = useRef(0);
-  const reveal = () => { readyAt.current = performance.now() + 300; setShown(true); };
+  const reveal = () => {
+    if (shown || busy.current || performance.now()<readyAt.current) return;
+    measure(); readyAt.current = performance.now() + 300; setShown(true); };
   const advance = () => {
     if (!practice || !shown || performance.now()<readyAt.current) return;
     turn(page.current,false);
@@ -64,7 +82,7 @@ export function SessionScreen({ onExit,navigate,practice,onStart }: { practice?:
     setShown(false);
     setCard(practice[++position.current] ?? null);
   };
-  const grade = (r: Rating) => !practice && card && shown && performance.now() >= readyAt.current && act(card.id, () => log.review(card.id, r), r);
+  const grade = (r: Rating) => !practice && card && shown && performance.now() >= readyAt.current && act(card.id, () => log.review(card.id, r, measure()), r);
   const suspend = () => card && shown && performance.now() >= readyAt.current && act(card.id, () => log.suspend(card.id));
   const undo = async () => {
     const last = history[history.length - 1];

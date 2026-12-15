@@ -1,0 +1,12 @@
+button, a, summary, label, input, select, [role=button] {touch-action:manipulation}
+.mem-gauge {max-width:320px;margin:1em auto;text-align:center;color:#dfc79d}
+.mem-gauge svg {display:block;width:100%;margin:auto}
+.mem-gauge>div {display:flex;align-items:center;justify-content:center;gap:1em;margin:.35em 0}
+.mem-gauge button {width:46px;height:44px;font-size:24px;padding:0}
+.mem-gauge output {font-size:1.55em;min-width:4em;color:#f4e3cf}
+.folio .mem-gauge {max-width:195px;font-size:.85em}
+.pace-switch {display:flex;align-items:center;justify-content:center;gap:.6em;cursor:pointer}
+.pace-switch input {width:20px;height:20px;accent-color:#ae3526}
+.pace-hint {position:fixed;z-index:5;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92vw,430px);padding:1em;box-sizing:border-box;background:#211715;border:1px solid #a07c4f;box-shadow:0 6px 28px #000b;text-align:left}
+.pace-hint p {margin:.4em 0 .6em}
+.pace-hint button:first-child {float:right;padding:0;width:44px;height:44px}

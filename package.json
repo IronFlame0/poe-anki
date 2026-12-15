@@ -4,6 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "benchmark": "node simulator/benchmark.mjs",
+    "simulator": "vite build --config simulator/vite.config.ts && vite preview --config simulator/vite.config.ts",
     "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

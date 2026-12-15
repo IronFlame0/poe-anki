@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' ws://127.0.0.1:18949">
+<title>Memoria · Симулятор</title></head>
+<body><main>Загрузка словаря…</main><script type="module">
+import('./app.tsx').catch(error=>{
+  console.error(error);
+  document.querySelector('main').textContent='Не удалось запустить симулятор. '+error.message;
+});
+</script></body></html>
