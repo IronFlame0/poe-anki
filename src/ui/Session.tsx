@@ -17,7 +17,7 @@ const ipa:Record<string,string> = {close:'/kləʊz/',use:'/juːz/',lead:'/liːd/
 const ROMAN: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
 const GRADES: [Rating, string][] = [[1, 'Снова'], [2, 'Трудно'], [3, 'Хорошо'], [4, 'Легко']];
 
-export function SessionScreen({ onExit,navigate,practice,onStart }: { practice?:StoredCard[]; onStart:(practice?:StoredCard[])=>void; onExit: () => void; navigate:(page:'settings'|'friends')=>void }) {
+export function SessionScreen({ onExit,navigate,practice,onStart,notice }: { notice?:import('preact').ComponentChildren; practice?:StoredCard[]; onStart:(practice?:StoredCard[])=>void; onExit: () => void; navigate:(page:'settings'|'friends')=>void }) {
   const [card, setCard] = useState<StoredCard | null | undefined>(undefined);
   const example = card?.exampleTranslation && card.example ? [card.example,card.exampleTranslation] : undefined;
   const context=card && songContext(card.id,enabledSongs());
@@ -126,6 +126,7 @@ export function SessionScreen({ onExit,navigate,practice,onStart }: { practice?:
       {card === undefined && <p class="muted center">Загрузка…</p>}
       {card === null && (
         <section class="wrap center" ref={page}>
+          {notice}
           {practice ? <h2>Закрепление завершено</h2> : <><TipCard navigate={navigate} finished/>
           <Finished onStart={onStart}/></>}
           <div class="btns center-btns"><button class="primary" onClick={onExit}>К началу</button></div>

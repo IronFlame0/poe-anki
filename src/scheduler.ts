@@ -1,4 +1,4 @@
-import { workload,validSpeed } from './load';
+import { workload,validSpeed,target } from './load';
 import { intervals, nextDay, pickNext, replayCard, reviewQueue, startOfDay, extraSize } from './review';
 export { extraSize, fmtInterval } from './review';
 import { canonical, aliases, enabledSongs, plan, type Tracks } from './course';
@@ -54,6 +54,10 @@ export async function setSpeed(speed?:number){
   if(speed!==undefined && !validSpeed(speed)) throw Error('Недопустимая скорость');
   await db.transaction('rw',db.meta,async()=>{
     const s=await getSettings();
+    if(speed===undefined && s.speed===undefined) return;
+    s.newPerDay=Math.min(MAX_NEW,target(speed??s.speed!));
+    delete s.previous;
+    delete s.from;
     if(speed===undefined) delete s.speed;
     else s.speed=speed;
     await saveSettings(s);

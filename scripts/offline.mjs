@@ -43,4 +43,7 @@ const files = ['index.html', 'manifest.webmanifest', 'raven.svg', 'phone.svg', '
 const worker = readFileSync('scripts/worker.js', 'utf8');
 const hash = createHash('sha256').update(worker);
 for (const file of files) hash.update(file).update(readFileSync('dist/' + file));
-writeFileSync('dist/sw.js', 'const version = "' + hash.digest('hex') + '";\nconst files = ' + JSON.stringify(files) + ';\n' + worker);
+const version=hash.digest('hex');
+const html=readFileSync('dist/index.html','utf8');
+writeFileSync('dist/index.html',html.replace('</head>',`<meta name="memoria-version" content="${version}"></head>`));
+writeFileSync('dist/sw.js', 'const version = "' + version + '";\nconst files = ' + JSON.stringify(files) + ';\n' + worker);

@@ -21,7 +21,7 @@ export class Simulation {
   last?:string;
   readyDay?:number;
   seed=42;
-  constructor(public limit=5,public speed?:number,public reserve?:number){}
+  constructor(public limit=5,public speed?:number,public reserve?:number,public cap?:number){}
   static boundaryExample(){
     const s=new Simulation(5);
     s.now=dateFor(s.now,11,37);
@@ -44,7 +44,7 @@ export class Simulation {
   }
   queue(time=this.now){
     const states=[...this.states.values()];
-    const load=this.speed===undefined?undefined:workload(states,time,this.speed,this.reserve);
+    const load=this.speed===undefined?undefined:workload(states,time,this.speed,this.reserve,this.cap);
     const q=load?.queue??reviewQueue(states,time);
     const d=startOfDay(time);
     const serial=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
@@ -94,9 +94,14 @@ export class Simulation {
     const dates=boundaries.map(d=>d.toISOString());
     for(let i=0;i<5000 && this.day===day;i++){
       const {due,learningAhead}=reviewQueue([...active].map(id=>this.states.get(id)!),this.now);
-      if(q.load && week && this.stats.fresh>=allowance(q.load.old,Math.max(...week),this.reserve)) fresh=[];
+      if(q.load && week && this.stats.fresh>=allowance(q.load.old,Math.max(...week),q.load.reserve,q.load.cap)) fresh=[];
       const id=pickNext(due,learningAhead,fresh[0],this.last);
       if(!id){
+        // A completed book may unlock new cards during the same session.
+        if(!this.extra && this.stats.fresh<(q.load?.limit??this.limit)){
+          const unlocked=this.queue().ids;
+          if(unlocked.length){fresh=unlocked;continue;}
+        }
         if(profile===4 && !this.extra){
           const more=this.bonus();
           if(more.length){this.extra=more;fresh=[...more];continue;}

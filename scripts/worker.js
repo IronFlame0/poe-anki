@@ -4,8 +4,14 @@ const scope = self.registration.scope;
 const urls = new Set(files.map(file => new URL(file, scope).href));
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(nameOfCache).then(cache =>
-    cache.addAll([...urls].map(url => new Request(url, { cache: url.includes('/assets/') ? 'default' : 'no-cache' })))).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(nameOfCache).then(async cache => {
+    await cache.addAll([...urls].map(url => new Request(url, { cache: url.includes('/assets/') ? 'default' : 'no-cache' })));
+    const html = await cache.match(new URL('index.html',scope).href);
+    if (!html || !(await html.text()).includes('name="memoria-version" content="' + version + '"')) {
+      throw new Error('Inconsistent app version');
+    }
+    await self.skipWaiting();
+  }));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys
@@ -35,4 +41,8 @@ self.addEventListener('notificationclick', event => {
     const open = list.find(client => client.url.startsWith(scope));
     return open ? open.focus() : self.clients.openWindow(scope);
   }));
+});
+
+self.addEventListener('message', event => {
+  if (event.data === 'memoria:version') event.source?.postMessage({type:'memoria:version',version});
 });

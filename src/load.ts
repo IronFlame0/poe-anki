@@ -1,21 +1,24 @@
 import type { CardState } from './types';
 import { nextDay, reviewQueue, startOfDay } from './review';
 
-export const DAILY_CAP=200;
+// Memoria's workload guard is independent of Anki's new-card default.
+export const dailyCap=(speed:number)=>Math.max(50,Math.min(speed*2,100+speed,400));
+export const BASE_NEW=20;
 export const MAX_SPEED=300;
 export const SPEED_STEP=25;
-export const target=(speed:number)=>speed/5;
+export const target=(speed:number)=>speed*BASE_NEW/100;
+export const speedForWords=(words:number)=>words*100/BASE_NEW;
 export const validSpeed=(value:unknown):value is number=>typeof value==='number' &&
-  Number.isInteger(value) && value>=0 && value<=MAX_SPEED && value%SPEED_STEP===0;
+  Number.isInteger(value) && value>=0 && value<=MAX_SPEED && Number.isInteger(target(value));
 
 // Keep spare capacity for items that will be scheduled by intervening reviews.
-export const RESERVE=40;
-export function allowance(old:number,peak:number,reserve=RESERVE) {
-  return Math.max(0,Math.min(target(MAX_SPEED),DAILY_CAP-old,
-    Math.floor((DAILY_CAP-reserve-Math.max(old,peak))/2)));
+export function allowance(old:number,peak:number,reserve:number,cap:number) {
+  return Math.max(0,Math.min(target(MAX_SPEED),cap-old,
+    Math.floor((cap-reserve-Math.max(old,peak))/2)));
 }
 
-export function workload(states:CardState[],now:Date,speed:number,reserve=RESERVE) {
+export function workload(states:CardState[],now:Date,speed:number,reserveOverride?:number,cap=dailyCap(speed)) {
+  const reserve=reserveOverride??cap/5;
   const q=reviewQueue(states,now);
   const day=startOfDay(now).toISOString();
   const end=now.toISOString();
@@ -36,7 +39,7 @@ export function workload(states:CardState[],now:Date,speed:number,reserve=RESERV
   let deferred=0;
   const include=(s:CardState)=>{
     if(seen.has(s.cardId)) return true;
-    if(seen.size>=DAILY_CAP){ deferred++;return false; }
+    if(seen.size>=cap){ deferred++;return false; }
     seen.add(s.cardId);
     return true;
   };
@@ -46,8 +49,8 @@ export function workload(states:CardState[],now:Date,speed:number,reserve=RESERV
   week[0]+=deferred;
   const old=seen.size-q.newDoneToday;
   const peak=Math.max(...week);
-  const ceiling=allowance(old,peak,reserve);
+  const ceiling=speed===0?0:allowance(old,peak,reserve,cap);
   const limit=Math.min(target(speed),ceiling);
-  return {speed,old,peak,week,deferred,touched,ceiling,limit,
+  return {speed,cap,reserve,old,peak,week,deferred,touched,ceiling,limit,
     queue:{due,learningAhead,dueLearning,dueReview:due.length-dueLearning,newDoneToday:q.newDoneToday}};
 }

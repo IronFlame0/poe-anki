@@ -10,7 +10,7 @@ for(const reserve of [0,40]){
   console.log('reserve',reserve);
   console.log('scenario,speed,started,peakAnswers,peakDeferred,daysDeferred,peakUnique,meanAnswers,readyDay');
   for(const profile of [0,1,2,3,4]) for(const speed of [100,150,200,300]){
-    const sim=new Simulation(15,speed,reserve);
+    const sim=new Simulation(15,speed,reserve,200);
     sim.now=new Date(2026,0,1,9);
     let peak=0,days=0,unique=0;
     for(let i=0;i<365;i++){

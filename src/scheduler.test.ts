@@ -509,10 +509,9 @@ it('время учитывает только действующие оценк
   expect((await daySummary()).activeMs).toBe(2500);
 });
 
-it('experimental speed supports one larger round, pause and restoration',async()=>{
+it('experimental speed supports one larger round and keeps pause when disabled',async()=>{
   const {setSpeed,startExtra,secondRound}=await import('./scheduler');
   await importDeck(sample);
-  const original=(await today()).limit;
   await setSpeed(25);
   expect((await today()).limit).toBe(5);
   for(let i=0;i<5;i++) await rateNext(4);
@@ -523,6 +522,25 @@ it('experimental speed supports one larger round, pause and restoration',async()
   await setSpeed(0);
   expect((await today()).newCards).toHaveLength(0);
   await setSpeed();
-  expect((await today()).limit).toBe(original);
+  expect((await today()).limit).toBe(0);
   expect((await today()).load).toBeUndefined();
+});
+
+it('preserves each selected daily word count across modes, capped at 30 in standard mode',async()=>{
+  const {setSpeed,pace}=await import('./scheduler');
+  const {speedForWords}=await import('./load');
+  const {getSettings}=await import('./storage/local');
+  for(let words=0;words<=60;words++){
+    if(words<=30) await changePace(words);
+    await setSpeed(speedForWords(words));
+    expect((await today()).limit).toBe(words);
+    await setSpeed();
+    const expected=Math.min(30,words);
+    expect(await pace()).toBe(expected);
+    expect(await pace(new Date(+T0+86400000))).toBe(expected);
+    expect((await getSettings()).speed).toBeUndefined();
+    await setSpeed(speedForWords((await getSettings()).newPerDay));
+    expect((await today()).limit).toBe(expected);
+    await setSpeed();
+  }
 });

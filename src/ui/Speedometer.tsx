@@ -19,9 +19,9 @@ export function Speedometer({speed,busy,change}:Props){
       <circle cx="180" cy="174" r="9" fill="#271916" stroke="#cea466" strokeWidth="3"/>
     </svg>
     <div>
-      {change&&<button type="button" aria-label="Снизить скорость" disabled={busy||!speed} onClick={()=>change(speed-SPEED_STEP)}>−</button>}
+      {change&&<button type="button" aria-label="Снизить скорость" disabled={busy||!speed} onClick={()=>change(Math.max(0,speed-SPEED_STEP))}>−</button>}
       <output>{speed}%</output>
-      {change&&<button type="button" aria-label="Повысить скорость" disabled={busy||speed>=MAX_SPEED} onClick={()=>change(speed+SPEED_STEP)}>+</button>}
+      {change&&<button type="button" aria-label="Повысить скорость" disabled={busy||speed>=MAX_SPEED} onClick={()=>change(Math.min(MAX_SPEED,speed+SPEED_STEP))}>+</button>}
     </div>
     {speed?'До '+target(speed)+' новых слов в день':'Только повторения'}
   </div>;

@@ -1,3 +1,4 @@
+import { watchUpdates } from '../updates';
 import type { StoredCard } from '../types';
 import { useEffect, useState } from 'preact/hooks';
 import { TodayScreen } from './Today';
@@ -21,19 +22,21 @@ export function App() {
   }
   const [update,setUpdate]=useState(false);
   useEffect(()=>{
-    const worker=navigator.serviceWorker;
-    if(!worker?.controller) return;
-    const notify=()=>setUpdate(true);
-    worker.addEventListener('controllerchange',notify);
-    return ()=>worker.removeEventListener('controllerchange',notify);
+    const version=document.querySelector<HTMLMetaElement>('meta[name="memoria-version"]')?.content;
+    if(import.meta.env.PROD && navigator.serviceWorker && version)
+      return watchUpdates(navigator.serviceWorker,version,()=>setUpdate(true));
   },[]);
+  const notice=update ? <aside class="update-notice" aria-live="polite">
+    Ваша версия устарела
+    <button class="primary" onClick={()=>location.reload()}>Обновить</button>
+  </aside> : null;
   function navigate(id:Screen) {
     if(location.hash==='#friends'||id==='friends') history.replaceState(null,'',location.pathname+location.search+(id==='friends'?'#friends':''));
     setScreen(id);
   }
-  if (screen === 'session') return <SessionScreen key={session.id} practice={session.practice} onStart={onStart} navigate={navigate} onExit={() => setScreen('today')} />;
+  if (screen === 'session') return <SessionScreen notice={notice} key={session.id} practice={session.practice} onStart={onStart} navigate={navigate} onExit={() => setScreen('today')} />;
   if (screen === 'route') return <div class="route-view">
-    <nav><button class="link" onClick={()=>navigate('today')}>← Сегодня</button>
+    {notice}<nav><button class="link" onClick={()=>navigate('today')}>← Сегодня</button>
       <button class="link" onClick={()=>navigate('friends')}>Друзья</button></nav>
     <iframe title="Маршрут чтения" src="/share/challenge-poe/" />
   </div>;
@@ -50,7 +53,7 @@ export function App() {
           ))}
         </nav>
       </header>
-      {update && <button onClick={()=>location.reload()}>Обновить Memoria</button>}
+      {notice}
       {screen === 'today' && <TodayScreen navigate={navigate} onStart={onStart} />}
       {screen === 'friends' && <Suspense fallback={<p>Загрузка…</p>}><FriendsScreen settings={()=>navigate('settings')}/></Suspense>}
       {screen === 'settings' && <Suspense fallback={<p>Загрузка настроек…</p>}><SettingsScreen /></Suspense>}

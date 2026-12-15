@@ -41,3 +41,13 @@ it('keeps the forecast aligned across the 04:00 boundary at higher speeds',()=>{
     expect(sim.queue().ids).toEqual(forecast.ids);
   }
 });
+
+it('rechecks the queue as books unlock at 300% in the scaled benchmark',()=>{
+  const sim=new Simulation(15,300,120,600);
+  sim.now=new Date(2026,0,1,9);
+  for(let day=1;day<=87;day++){
+    if(day>1) sim.move(dateFor(nextDay(sim.now),9));
+    sim.auto(0);
+    expect(sim.queue().next).toBeUndefined();
+  }
+},20000);

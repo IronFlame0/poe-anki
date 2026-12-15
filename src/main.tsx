@@ -32,8 +32,3 @@ liveQuery(async()=>{ const counts=await progress(); return complete()?counts:nul
   },
   error: error => console.error('Cannot update the challenge summary', error),
 });
-
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js', { updateViaCache: 'none' })
-    .catch(error => console.error('Offline setup failed', error));
-}

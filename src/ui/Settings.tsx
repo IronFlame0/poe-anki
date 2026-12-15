@@ -1,3 +1,4 @@
+import { BASE_NEW, dailyCap, speedForWords } from '../load';
 import { Account } from './Account';
 import { Exchange } from './Exchange';
 import { useEffect, useState } from 'preact/hooks';
@@ -39,10 +40,11 @@ export function SettingsScreen() {
       <section class="pace-panel" aria-labelledby="pace-title">
         <h3 id="pace-title">Новых слов в день</h3>
         <label class="pace-switch"><input type="checkbox" checked={s.speed!==undefined} disabled={busy}
-          onChange={e=>speed(e.currentTarget.checked?100:undefined)}/>Спидометр · эксперимент</label>
+          onChange={e=>speed(e.currentTarget.checked?speedForWords(s.newPerDay):undefined)}/>Спидометр · эксперимент</label>
         {s.speed!==undefined ? <>
           <Speedometer speed={s.speed} busy={busy} change={speed}/>
-          <p class="muted">100% — 20 новых слов. Изменения действуют сразу. Сначала повторения, затем новые слова с учётом нагрузки на неделю. До 200 разных карточек за день.</p>
+          <p class="muted">100% — стандартный темп Anki, {BASE_NEW} новых карточек в день. При большой нагрузке Memoria уменьшит число новых слов.</p>
+          <p class="muted">При выбранной скорости — до {dailyCap(s.speed)} {s.speed===0?'карточек на повторение в день.':'разных карточек в день, включая повторения.'}</p>
         </> : <><div class="tempo">
           <button aria-label="Уменьшить темп" disabled={busy || !s.newPerDay} onClick={()=>adjust(-1)}>−</button>
           <output aria-label="Новых слов в день">{s.newPerDay}</output>

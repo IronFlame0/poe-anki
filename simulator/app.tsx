@@ -1,3 +1,5 @@
+import {speedForWords,target} from '../src/load';
+import {MAX_NEW} from '../src/review';
 import { Speedometer } from '../src/ui/Speedometer';
 import { render } from 'preact';
 import { useState } from 'preact/hooks';
@@ -55,13 +57,14 @@ function App(){
     <section>
       <div class="line"><h2>День {s.day} · {date(s.now)} · {clock(s.now)}</h2>
       <label class="pace-switch"><input type="checkbox" checked={s.speed!==undefined} onChange={e=>{
-        s.speed=e.currentTarget.checked?100:undefined;s.extra=undefined;refresh();
+        if(s.speed!==undefined) s.limit=Math.min(MAX_NEW,target(s.speed));
+        s.speed=e.currentTarget.checked?speedForWords(s.limit):undefined;s.extra=undefined;refresh();
       }}/>Спидометр · эксперимент</label>
       {s.speed===undefined&&<label>Новых в день <select value={s.limit} onChange={e=>{s.limit=+e.currentTarget.value;refresh();}}>
         {Array.from({length:31},(_,i)=><option value={i}>{i}</option>)}</select></label>}</div>
       {q.load&&<>
         <Speedometer speed={q.load.speed} change={v=>{s.speed=v;refresh();}}/>
-        <p>Старых сегодня · {q.load.old}　Предел новых с запасом · {q.load.ceiling}　Отложено · {q.load.deferred}</p>
+        <p>Лимит · {q.load.cap}　Старых сегодня · {q.load.old}　Предел новых с запасом · {q.load.ceiling}　Отложено · {q.load.deferred}</p>
         <p>Повторы на 7 дней с завтра · {q.load.week.join(' / ')}</p>
       </>}
       <div class="line">
