@@ -12,9 +12,10 @@ import '@fontsource/eb-garamond/500.css';
 import '@fontsource/eb-garamond/600.css';
 import './ui/styles.css';
 
-const travel = new URLSearchParams(location.search).get('course') === 'travel';
+import { travel } from './mode';
 render(<App travel={travel} />, document.getElementById('app')!);
 
+if(localStorage.getItem('memoria.auth')) import('./storage/sync').catch(()=>console.warn('Sync offline'));
 if (!travel) {
   window.addEventListener('storage', e => {
     if (complete() && e.key === 'poe:songs:1') progress().then(counts => {
@@ -22,7 +23,7 @@ if (!travel) {
     });
   });
 
-  if(localStorage.getItem('memoria.auth')) import('./storage/sync').catch(()=>console.warn('Sync offline'));
+
   openLibrary().catch(()=>undefined);
   liveQuery(async()=>{ const counts=await progress(); return complete()?counts:null; }).subscribe({
     next: counts => {

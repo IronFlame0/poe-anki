@@ -23,6 +23,6 @@ export function Speedometer({speed,busy,change}:Props){
       <output>{speed}%</output>
       {change&&<button type="button" aria-label="Повысить скорость" disabled={busy||speed>=MAX_SPEED} onClick={()=>change(Math.min(MAX_SPEED,speed+SPEED_STEP))}>+</button>}
     </div>
-    {speed?'До '+target(speed)+' новых слов в день':'Только повторения'}
+    {speed?'До '+target(speed)+' новых карточек в день':'Только повторения'}
   </div>;
 }

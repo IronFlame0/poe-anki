@@ -2,10 +2,13 @@ import 'fake-indexeddb/auto';
 import { expect, it, vi, afterEach } from 'vitest';
 import { byId, kinds, levels, original, phrases } from './phrases';
 import { travelPlan } from './plan';
-import { rate, readStates } from './store';
+import Dexie from 'dexie';
+import { LocalDb } from '../storage/local';
+import { eventStates, totals } from '../storage/courseTotals';
+import { rate, readStates, known, undo } from './store';
 import { nextDay, replayCard } from '../review';
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 it('has 1000 distinct bilingual exercises with complete prompts', () => {
   expect(phrases).toHaveLength(1000);
@@ -42,21 +45,44 @@ it('keeps all legacy IDs and never reissues started phrases as new', () => {
   });
   const plan = travelPlan(states, now);
   expect(plan.repeats).toBe(100);
-  expect(new Set(plan.queue).size).toBe(108);
+  expect(new Set(plan.queue).size).toBe(115);
   expect(plan.queue.slice(0,100).sort()).toEqual(original.map(p=>p.id).sort());
 });
 
-it('persists reviews and adjusts the remaining daily budget without hiding retries', async () => {
+it('migrates overlapping legacy IDs and retains explicit pace and dates',async()=>{
+  vi.stubGlobal('localStorage',{getItem:()=> '10'});
+  const legacy=new Dexie('memoria-travel');
+  legacy.version(1).stores({histories:'id'});
+  for(const {id} of original.slice(0,2)) {
+    await legacy.table('histories').put({id,events:[{id:'0',cardId:id,type:'review',rating:3,
+      ts:'2026-12-18T10:00:00.000Z',device:'local'}]});
+  }
+  legacy.close();
+  const migrated = new LocalDb(true);
+  expect(await migrated.events.count()).toBe(2);
+  expect((await migrated.cardState.toArray()).map(s=>s.firstReview)).toEqual(Array(2).fill('2026-12-18T10:00:00.000Z'));
+  expect((await migrated.meta.get('settings'))?.value).toEqual({newPerDay:10});
+  migrated.close();
+});
+
+it('persists ratings, suspension and undo with the same pace rules as Poe', async () => {
   vi.useFakeTimers({toFake:['Date']});
   const now = new Date(2026,11,19,12);
   vi.setSystemTime(now);
   const {queue} = travelPlan(await readStates());
-  expect(queue).toHaveLength(8);
-  for (const id of queue) await rate(id, 1);
+  expect(queue).toHaveLength(15);
+  const event = await known(queue[0]);
+  expect(travelPlan(await readStates()).queue).not.toContain(queue[0]);
+  const cancel = await undo(event);
+  expect(totals(eventStates([event]))).toEqual({learning:0,learned:1});
+  expect(totals(eventStates([cancel,event]))).toEqual({learning:0,learned:0});
+  expect(travelPlan(await readStates()).next).toBe(queue[0]);
+  for (const id of queue.slice(0,8)) await rate(id, 1);
   const states = await readStates();
-  expect(travelPlan(states)).toMatchObject({done:8, fresh:0, repeats:0});
-  expect(travelPlan(states,now,10).fresh).toBe(2);
-  expect(travelPlan(states,now,15).fresh).toBe(7);
-  expect(travelPlan(states,new Date(Date.now()+120000),5)).toMatchObject({fresh:0,repeats:8});
-  expect(travelPlan(states,nextDay(now)).fresh).toBe(8);
+  expect(travelPlan(states)).toMatchObject({done:8, fresh:7, repeats:8});
+  expect(travelPlan(states,now,{newPerDay:10}).fresh).toBe(2);
+  expect(travelPlan(states,now,{newPerDay:30,previous:15,from:nextDay(now).toISOString()}).fresh).toBe(7);
+  expect(travelPlan(states,now,{newPerDay:30,speed:0})).toMatchObject({fresh:0,repeats:8});
+  expect(travelPlan(states,now,{newPerDay:30,speed:300}).fresh).toBe(52);
+  expect(travelPlan(states,nextDay(now)).fresh).toBe(15);
 });

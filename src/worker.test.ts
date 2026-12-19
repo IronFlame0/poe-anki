@@ -43,3 +43,15 @@ it('preserves the previous worker if required files never match',async()=>{
   await expect(run.done).rejects.toThrow('Inconsistent app version');
   expect(run.active()).toBe(false);
 });
+
+it('opens Travel from a Travel reminder even if Poe is already open',async()=>{
+  const handlers:Record<string,Function>={};
+  const scope='https://example.org/poe-anki/';
+  const clients={matchAll:async()=>[{url:scope,focus:()=>scope}],openWindow:(url:string)=>url};
+  const caches={open:async()=>({match:async()=>new Response('?course=travel')})};
+  runInNewContext(script,{self:{registration:{scope},clients,
+    addEventListener:(name:string,fn:Function)=>handlers[name]=fn},version:'test',files:[],checksums:{},URL,caches});
+  let result:Promise<string>;
+  handlers.notificationclick({notification:{close(){}},waitUntil:(p:Promise<string>)=>{result=p;}});
+  expect(await result!).toBe(scope+'?course=travel');
+});

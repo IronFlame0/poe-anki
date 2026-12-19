@@ -32,32 +32,33 @@ export function App({travel = false}: {travel?: boolean}) {
     Ваша версия устарела
     <button class="primary" onClick={()=>location.reload()}>Обновить</button>
   </aside> : null;
-  if (travel) return <>{notice}<Travel /></>;
+
   function navigate(id:Screen) {
     if(location.hash==='#friends'||id==='friends') history.replaceState(null,'',location.pathname+location.search+(id==='friends'?'#friends':''));
     setScreen(id);
   }
-  if (screen === 'session') return <SessionScreen notice={notice} key={session.id} practice={session.practice} onStart={onStart} navigate={navigate} onExit={() => setScreen('today')} />;
+  if (!travel && screen === 'session') return <SessionScreen notice={notice} key={session.id} practice={session.practice} onStart={onStart} navigate={navigate} onExit={() => setScreen('today')} />;
   if (screen === 'route') return <div class="route-view">
     {notice}<nav><button class="link" onClick={()=>navigate('today')}>← Сегодня</button>
       <button class="link" onClick={()=>navigate('friends')}>Друзья</button></nav>
     <iframe title="Маршрут чтения" src="/share/challenge-poe/" />
   </div>;
   return (
-    <div class="wrap">
+    <div class={screen==='session'?'session':'wrap'}>
       {(screen==='settings'||localStorage.getItem('memoria.auth')) && <Suspense fallback={null}><MergePrompt /></Suspense>}
-      <header class="masthead">
+      {(!travel || screen!=='session') && <header class="masthead">
         <img class="crest" alt="" src={import.meta.env.BASE_URL + 'raven.svg'}/>
-        <div class="kicker">Эдгар По в оригинале</div>
-        <h1>Memoria</h1>
+        <div class="kicker">{travel?'Английский для отпуска':'Эдгар По в оригинале'}</div>
+        <h1>{travel?'Memoria Travel':'Memoria'}</h1>
         <nav class="tabs">
           {TABS.map(([id, label]) => (
             <button key={id} class={screen === id ? 'tab active' : 'tab'} onClick={() => navigate(id)}>{label}</button>
           ))}
         </nav>
-      </header>
+      </header>}
       {notice}
-      {screen === 'today' && <TodayScreen navigate={navigate} onStart={onStart} />}
+      {travel && (screen==='today' || screen==='session') && <Travel session={screen==='session'} navigate={navigate} />}
+      {!travel && screen === 'today' && <TodayScreen navigate={navigate} onStart={onStart} />}
       {screen === 'friends' && <Suspense fallback={<p>Загрузка…</p>}><FriendsScreen settings={()=>navigate('settings')}/></Suspense>}
       {screen === 'settings' && <Suspense fallback={<p>Загрузка настроек…</p>}><SettingsScreen /></Suspense>}
 

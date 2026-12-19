@@ -1,3 +1,4 @@
+import { courseQuery, travel } from '../mode';
 import { Friends } from "./Friends";
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { User } from '@supabase/supabase-js';
@@ -30,6 +31,7 @@ export function FriendsScreen({settings}:{settings:()=>void}) {
     {!user ? <><p>Войди в профиль, чтобы добавлять друзей и сравнивать прогресс.</p><button onClick={settings}>Перейти к входу</button></> :
       <>
         {owner!==user.id&&<p>Чтобы друзья увидели твой результат, <button class="link" onClick={settings}>включи синхронизацию в профиле</button>.</p>}
+        <p class="muted">Общий результат по обоим курсам.</p>
         <Friends key={user.id} uid={user.id}/>
       </>}
   </section>;
@@ -57,7 +59,8 @@ export function Account({refresh}:{refresh:()=>void}) {
     const url=new URL(location.href);
     const code=url.searchParams.get('code');
     if(!code && !url.searchParams.has('error')) return;
-    history.replaceState(null,'',url.pathname);
+    history.replaceState(null,'',url.pathname+courseQuery);
+    sessionStorage.removeItem('memoria.login.course');
     run(async()=>{
       if(!code || (await cloud.auth.exchangeCodeForSession(code)).error)
         setMessage('Не удалось завершить вход. Открой Memoria в том же браузере и попробуй снова.');
@@ -90,6 +93,7 @@ export function Account({refresh}:{refresh:()=>void}) {
     {!user ? <>
       <p class="muted">Войди через Google, чтобы синхронизировать прогресс между устройствами. Участники видят твой псевдоним.</p>
       <button disabled={busy} onClick={()=>run(async()=>{
+        sessionStorage.setItem('memoria.login.course',travel?'travel':'poe');
         const {error}=await cloud.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirect}});
         if(error) setMessage('Google пока недоступен.');
       })}>Войти через Google</button>

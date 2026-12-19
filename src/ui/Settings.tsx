@@ -1,3 +1,4 @@
+import { travel } from '../mode';
 import { BASE_NEW, dailyCap, speedForWords } from '../load';
 import { Account } from './Account';
 import { Exchange } from './Exchange';
@@ -38,16 +39,16 @@ export function SettingsScreen() {
     <section>
       <h2>Настройки</h2>
       <section class="pace-panel" aria-labelledby="pace-title">
-        <h3 id="pace-title">Новых слов в день</h3>
+        <h3 id="pace-title">Новых карточек в день</h3>
         <label class="pace-switch"><input type="checkbox" checked={s.speed!==undefined} disabled={busy}
           onChange={e=>speed(e.currentTarget.checked?speedForWords(s.newPerDay):undefined)}/>Спидометр · эксперимент</label>
         {s.speed!==undefined ? <>
           <Speedometer speed={s.speed} busy={busy} change={speed}/>
-          <p class="muted">100% — стандартный темп Anki, {BASE_NEW} новых карточек в день. При большой нагрузке Memoria уменьшит число новых слов.</p>
+          <p class="muted">100% — стандартный темп Anki, {BASE_NEW} новых карточек в день. При большой нагрузке Memoria уменьшит число новых карточек.</p>
           <p class="muted">При выбранной скорости — до {dailyCap(s.speed)} {s.speed===0?'карточек на повторение в день.':'разных карточек в день, включая повторения.'}</p>
         </> : <><div class="tempo">
           <button aria-label="Уменьшить темп" disabled={busy || !s.newPerDay} onClick={()=>adjust(-1)}>−</button>
-          <output aria-label="Новых слов в день">{s.newPerDay}</output>
+          <output aria-label="Новых карточек в день">{s.newPerDay}</output>
           <button aria-label="Увеличить темп" disabled={busy || s.newPerDay >= MAX_NEW} onClick={()=>adjust(1)}>+</button>
         </div>
         <p class="muted">{s.newPerDay ? 'Со следующего дня · максимум '+MAX_NEW : 'С завтрашнего дня только повторения'}</p>
@@ -56,7 +57,7 @@ export function SettingsScreen() {
       </section>
 
       <Account refresh={()=>getSettings().then(setS)}/>
-      <Exchange refresh={() => getSettings().then(setS)} />
+      {!travel && <Exchange refresh={() => getSettings().then(setS)} />}
       <Install />
       <h2>Горячие клавиши</h2>
       <p class="muted">Пробел — показать ответ (и «Good», если ответ открыт) · 1–4 — оценка · Ctrl/⌘+Z или U — отменить · Esc — выйти.</p>

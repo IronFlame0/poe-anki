@@ -1,3 +1,4 @@
+import { changeKey } from './mode';
 import { workload,validSpeed,target } from './load';
 import { intervals, nextDay, pickNext, replayCard, reviewQueue, startOfDay, extraSize } from './review';
 export { extraSize, fmtInterval } from './review';
@@ -6,7 +7,7 @@ import { MAX_NEW, db, getMeta, getSettings, saveSettings } from './storage/local
 import type { CardState, ReviewEvent, StoredCard } from './types';
 
 /** События без отменённых (undo и то, на что он ссылается), по времени. */
-function effective(events: ReviewEvent[]): ReviewEvent[] {
+export function effective(events: ReviewEvent[]): ReviewEvent[] {
   const undone = new Set(events.filter(e => e.type === 'undo' && e.ref).map(e => e.ref!));
   return events
     .filter(e => e.type !== 'undo' && !undone.has(e.id))
@@ -66,7 +67,7 @@ export async function setSpeed(speed?:number){
 }
 
 function preferencesChanged() {
-  if (typeof localStorage !== 'undefined') localStorage.setItem('poe:changed', String(Date.now()));
+  if (typeof localStorage !== 'undefined') localStorage.setItem(changeKey, String(Date.now()));
   if(typeof window!=='undefined') window.dispatchEvent(new Event('memoria-changed'));
 
 }

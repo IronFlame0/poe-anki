@@ -1,19 +1,16 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { intervals } from '../review';
-import type { CardState, Rating } from '../types';
+import type { ReviewEvent, Rating } from '../types';
 import { byId, categories, kinds, levels, phrases } from './phrases';
 import { Question } from './Exercise';
-import { paces, travelPlan } from './plan';
-import { rate, readStates } from './store';
+import { travelPlan } from './plan';
+import { Speedometer } from '../ui/Speedometer';
+import { AnswerBar } from '../ui/AnswerBar';
+import { plural } from '../ui/text';
+import { stamp } from '../ui/turn';
+import { rate, known, undo, snapshot } from './store';
 import './travel.css';
 
-const paceKey = 'memoria:travel:pace';
-function savedPace() {
-  const value = Number(localStorage.getItem(paceKey));
-  return paces.includes(value) ? value : 8;
-}
-
-const grades = ['Ещё раз', 'Трудно', 'Помню', 'Легко'];
 function speak(en: string, fail: () => void) {
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return fail();
   speechSynthesis.cancel();
@@ -26,13 +23,14 @@ function speak(en: string, fail: () => void) {
   speechSynthesis.speak(line);
 }
 
-export function Travel() {
-  const [pace, setPace] = useState(savedPace);
+export function Travel({session,navigate}:{session:boolean; navigate:(screen:'today'|'session'|'settings')=>void}) {
+  const [data,setData] = useState<Awaited<ReturnType<typeof snapshot>>>();
   const [level, setLevel] = useState('');
   const [kind, setKind] = useState('');
-  const [states, setStates] = useState<CardState[]>();
-  const [queue, setQueue] = useState<string[]>([]);
-  const [total, setTotal] = useState(0);
+  const [id, select] = useState<string>();
+  const [history, remember] = useState<ReviewEvent[]>([]);
+  const controls = useRef<HTMLDivElement>(null);
+  const states = data?.states;
   const [shown, reveal] = useState(false);
   const [limit, setLimit] = useState(40);
   const [book, openBook] = useState(false);
@@ -45,38 +43,75 @@ export function Travel() {
   useEffect(() => {
     const refresh = () => {
       clock(new Date());
-      setPace(savedPace());
-      readStates().then(setStates).catch(() => report('Не удалось открыть прогресс. Перезагрузите страницу.'));
+      snapshot().then(setData).catch(() => report('Не удалось открыть прогресс. Перезагрузите страницу.'));
     };
     refresh();
     const timer = setInterval(() => clock(new Date()), 15000);
     window.addEventListener('focus', refresh);
-    return () => { clearInterval(timer); window.removeEventListener('focus', refresh); };
+    window.addEventListener('library-ready', refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('library-ready', refresh);
+    };
   }, []);
-  const plan = travelPlan(states ?? [], now, pace);
-  const card = byId.get(queue[0]);
-  const state = states?.find(s => s.cardId === queue[0]);
+  const plan = travelPlan(states ?? [], now, data?.settings);
+  const card = id ? byId.get(id) : undefined;
+  const state = states?.find(s => s.cardId === id);
   const reverse = (state?.reps ?? 0) % 2 === 1;
   const times = intervals(state, now);
   function listen(en: string) {
     audio(false);
     speak(en, () => audio(true));
   }
-  async function answer(rating: Rating) {
-    if (busy || !card) return;
+  function exit() {
+    if (busy) return;
+    window.speechSynthesis?.cancel();
+    reveal(false);
+    select(undefined);
+    navigate('today');
+  }
+  async function answer(action:Rating|'known'|'undo') {
+    const previous = history.at(-1);
+    if (busy || (action==='undo' ? !previous : !card || !shown)) return;
     saving(true);
     report('');
     try {
-      const updated = await rate(card.id, rating);
-      setStates(prev => [...(prev ?? []).filter(s=>s.cardId !== updated.cardId), updated]);
+      const [event] = await Promise.all([
+        action==='undo' ? undo(previous!) : action==='known' ? known(card!.id) : rate(card!.id,action),
+        typeof action==='number' ? stamp(controls.current?.querySelector('.s'+action+' .wax')) : undefined,
+      ]);
+      const updated = await snapshot();
+      const time = new Date();
       window.speechSynthesis?.cancel();
+      setData(updated);
+      clock(time);
       reveal(false);
-      setQueue(queue.slice(1));
-      clock(new Date());
+      remember(action==='undo' ? history.slice(0,-1) : [...history,event]);
+      select(action==='undo' ? previous!.cardId : travelPlan(updated.states,time,updated.settings,id).next);
+      window.scrollTo(0,0);
     } catch {
       report('Ошибка доступа к прогрессу. Перезагрузите страницу.');
     } finally { saving(false); }
   }
+  useEffect(()=>{
+    if (!session) return;
+    const onKey = (e:KeyboardEvent)=>{
+      if (busy || e.repeat || e.altKey) return;
+      if (e.key==='Escape') return exit();
+      if ((e.ctrlKey || e.metaKey) && e.key==='z') { e.preventDefault(); answer('undo'); return; }
+      if (e.ctrlKey || e.metaKey) return;
+      if (e.key==='u' || e.key==='г') answer('undo');
+      if (!card) return;
+      if (['1','2','3','4'].includes(e.key)) answer(Number(e.key) as Rating);
+      if ((e.key===' ' || e.key==='Enter') && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        if (shown) answer(3); else reveal(true);
+      }
+    };
+    window.addEventListener('keydown',onKey);
+    return ()=>window.removeEventListener('keydown',onKey);
+  });
   useEffect(() => setLimit(40), [topic, level, kind, query, book]);
   const needle = query.trim().toLowerCase().replaceAll('ё','е');
   const started = new Set(states?.map(s=>s.cardId));
@@ -85,11 +120,30 @@ export function Travel() {
     (!level || String(p.level) === level) && (!kind || kind === p.kind) &&
     [p.en,p.ru,p.prompt].join(' ').toLowerCase().replaceAll('ё','е').includes(needle)
   ).sort((a,b)=>categories.indexOf(a.topic)-categories.indexOf(b.topic)) : [];
-  return <main class="travel">
-    <header>Memoria · Travel</header>
+  const messages = <>
     {error && <p role="alert">{error}</p>}
     {audioError && <p role="alert">Озвучка недоступна. Проверьте английский голос на устройстве.</p>}
-    {book ? <>
+  </>;
+  if (session) return <>
+    <div class="session-bar">
+      <button class="link" disabled={busy} onClick={exit}>{card?'Прерваться':'← Назад'}</button>
+      <span class="counts">Новых {plan.fresh} · Повторить {plan.repeats}</span>
+      <button class="link" disabled={busy || !history.length} onClick={()=>answer('undo')}>↶ Отменить</button>
+    </div>
+    {messages}
+    {card ? <>
+      <main class="travel travel-session">
+        <section aria-live="polite">
+          {card.topic}
+          <Question card={card} shown={shown} reverse={reverse && (card.kind==='word' || card.kind==='phrase')} listen={listen}/>
+        </section>
+      </main>
+      <AnswerBar shown={shown} reveal={()=>reveal(true)} grade={answer} suspend={()=>answer('known')}
+        ivl={times} controls={controls} busy={busy}/>
+    </> : <section class="center"><h2>Занятие завершено</h2><button class="primary" onClick={exit}>К началу</button></section>}
+  </>;
+  if (book) return <main class="travel">
+      {messages}
       <button onClick={()=>openBook(false)}>← На главную</button>
       <h1>Разговорник</h1>
       <input type="search" aria-label="Поиск фразы" placeholder="Поиск по-русски или по-английски"
@@ -118,37 +172,27 @@ export function Travel() {
         </button>
       </div>)}
       {results.length > limit && <button onClick={()=>setLimit(limit+40)}>Показать ещё</button>}
-    </> : card ? <>
-      <button disabled={busy} onClick={()=>{window.speechSynthesis?.cancel();setQueue([]);setTotal(0);reveal(false);}}>← На главную</button>
-      <section aria-live="polite">
-        {total-queue.length+1} из {total} · {card.topic}
-        <Question card={card} shown={shown} reverse={reverse && (card.kind==='word' || card.kind==='phrase')} listen={listen}/>
-      </section>
-      {shown ? <div class="grades">{grades.map((g,i)=>
-        <button key={g} disabled={busy} onClick={()=>answer((i+1) as Rating)}>{g}<br/><small>{times[i+1]}</small></button>)}</div>
-        : <button class="primary" onClick={()=>reveal(true)}>Показать ответ</button>}
-    </> : <>
-      <h1>Английский для отпуска</h1>
-      <section>
-        {total ? 'Занятие завершено' : 'Сегодня'}
-        <h2>{plan.fresh} новых · {plan.repeats} на повторение</h2>
-        {states && <p>Сегодня пройдено карточек — {plan.done}</p>}
-        {plan.queue.length ? <button class="primary" disabled={!states || busy} onClick={()=>{
-          setQueue(plan.queue); setTotal(plan.queue.length);
-        }}>{states ? 'Начать занятие' : 'Загрузка…'}</button> :
-          <p>{plan.next ? 'Ближайшее повторение в '+new Date(plan.next).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}) : 'На сегодня всё. Возвращайтесь завтра!'}</p>}
-      </section>
-      <button onClick={()=>openBook(true)}>Разговорник · {phrases.length} карточек</button>
-      {states && <>
-        <label class="pace">Новых карточек в день
-          <select value={pace} onChange={e=>{
-            const value = Number(e.currentTarget.value);
-            localStorage.setItem(paceKey,String(value));
-            setPace(value);
-          }}>
-            {paces.map(n=><option key={n} value={n}>{n}</option>)}
-          </select>
-        </label>
+  </main>;
+  if (!data) return error ? messages : <p class="muted">Загрузка…</p>;
+  const total=plan.queue.length;
+  return <section class="center">
+    {messages}
+    <div class="folio">
+      <div class="kicker">Текущий уровень</div>
+      <h2>{current===undefined?'Курс пройден':levels[current].name}</h2>
+      {plan.load && <Speedometer speed={plan.load.speed}/>}
+      <div class="stats">
+        <div><span class="num">{plan.repeats}</span><span class="label">повторить</span></div>
+        <div><span class="num">{plan.fresh}</span><span class="label">новых</span></div>
+      </div>
+      {total ? <button class="primary big" onClick={()=>{
+        remember([]); select(plan.next); navigate('session'); window.scrollTo(0,0);
+      }}>{plan.done?'Продолжить':'Начать'} · {plural(total,'карточка','карточки','карточек')}</button> :
+        <p>На сегодня всё. Возвращайтесь завтра!</p>}
+    </div>
+    <p><button class="link" onClick={()=>openBook(true)}>Разговорник · {phrases.length} карточек →</button></p>
+    <button class="link" onClick={()=>navigate('settings')}>Темп и спидометр →</button>
+    <div class="travel">
         <h2>Начато {started.size} из {phrases.length}</h2>
         {levels.map((l,i)=>{
           const cards = phrases.filter(p=>p.level===i);
@@ -158,8 +202,6 @@ export function Travel() {
             <progress aria-label={l.name} value={count} max={cards.length}/>
           </div>;
         })}
-      </>}
-      <small>Прогресс хранится только в этом браузере.</small>
-    </>}
-  </main>;
+    </div>
+  </section>;
 }

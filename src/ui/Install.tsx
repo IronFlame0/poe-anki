@@ -1,3 +1,4 @@
+import { travel } from '../mode';
 import { complete } from '../storage/library';
 import { useEffect, useState } from 'preact/hooks';
 
@@ -48,6 +49,6 @@ export function Install() {
       <p>Android · В меню Chrome выбери «Добавить на главный экран» → «Установить».</p>
       <p class="muted">Если уже занимаешься, синхронизируй прогресс с профилем Memoria до установки и после первого запуска. У приложения может быть отдельное хранилище.</p>
     </>}
-    <p class="muted">{ready && full ? 'Карточки доступны офлайн.' : 'Для первого запуска нужна сеть.'} Для синхронизации нужен интернет.</p>
+    <p class="muted">{ready && (travel || full) ? 'Карточки доступны офлайн.' : 'Для первого запуска нужна сеть.'} Для синхронизации нужен интернет.</p>
   </>;
 }

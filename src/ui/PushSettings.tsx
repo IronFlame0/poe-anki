@@ -1,3 +1,4 @@
+import { courseQuery } from '../mode';
 import { useEffect, useState } from 'preact/hooks';
 import { cloud } from '../storage/cloud';
 
@@ -45,6 +46,8 @@ export function PushSettings({uid}:{uid:string}) {
       const result=await (id?cloud.from('reminders').update(row).eq('id',id):cloud.from('reminders').insert(row)).select('id').single();
       if(result.error) throw result.error;
       localStorage.setItem(key,result.data.id);
+      const cache = await caches.open('memoria-reminders');
+      await cache.put(new URL('destination', registration.scope).href, new Response(courseQuery));
       setSaved(time+' · '+zone);
     } catch { setMessage('Не удалось сохранить изменение. Проверь сеть и доступ к уведомлениям.'); }
     finally { setBusy(false); }
@@ -55,7 +58,7 @@ export function PushSettings({uid}:{uid:string}) {
     {supported ? <>
       <label>Время · {zone}<input type="time" value={time} onInput={e=>setTime(e.currentTarget.value)} /></label>
       <button disabled={busy||!time} onClick={()=>change()}>{saved?'Изменить время':'Включить уведомления'}</button>
-      <p class="muted">Подписка действует до отключения, в том числе после выхода из профиля.</p>
+      <p class="muted">Одно напоминание на оба курса. Откроется курс, в котором ты сохранила время. Подписка действует до отключения, в том числе после выхода из профиля.</p>
     </> : <p>На iPhone открой Memoria с экрана «Домой». В браузере нужна поддержка Web Push.</p>}
     {saved && <button disabled={busy} onClick={()=>change(true)}>Отключить</button>}
     <p role="status">{busy?'Сохранение…':message}</p>

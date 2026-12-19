@@ -88,10 +88,15 @@ self.addEventListener('push', event => {
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list => {
-    const open = list.find(client => client.url.startsWith(scope));
-    return open ? open.focus() : self.clients.openWindow(scope);
-  }));
+  event.waitUntil((async () => {
+    const cache = await caches.open('memoria-reminders');
+    const entry = await cache.match(new URL('destination', scope).href);
+    const travel = entry && await entry.text() === '?course=travel';
+    const list = await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const open = list.find(client => client.url.startsWith(scope) &&
+      (new URL(client.url).searchParams.get('course') === 'travel') === !!travel);
+    return open ? open.focus() : self.clients.openWindow(scope + (travel ? '?course=travel' : ''));
+  })());
 });
 
 self.addEventListener('message', event => {

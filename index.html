@@ -8,12 +8,15 @@
 <link rel="icon" type="image/png" sizes="192x192" href="%BASE_URL%icon-192.png">
 <title>Memoria</title>
 <script>
-if (new URLSearchParams(location.search).get('course') === 'travel') {
+const params = new URLSearchParams(location.search);
+const isTravel = params.get('course') === 'travel' ||
+  ((params.has('code') || params.has('error')) && sessionStorage.getItem('memoria.login.course') === 'travel');
+if (isTravel) {
   document.title = 'Английский для отпуска';
 }
 const manifest = document.createElement('link');
 manifest.rel = 'manifest';
-manifest.href = '%BASE_URL%' + (new URLSearchParams(location.search).get('course') === 'travel' ? 'travel.webmanifest' : 'manifest.webmanifest');
+manifest.href = '%BASE_URL%' + (isTravel ? 'travel.webmanifest' : 'manifest.webmanifest');
 document.head.append(manifest);
 </script>
 <link rel="apple-touch-icon" href="%BASE_URL%icon-180.png">

@@ -1,27 +1,44 @@
 import {validSpeed} from '../load';
-import { MAX_NEW } from '../review';
+import { travel } from '../mode';
+import { MAX_NEW, replayCard } from '../review';
 export { MAX_NEW };
 import Dexie, { type Table } from 'dexie';
 import type { CardState, Deck, ReviewEvent, StoredCard } from '../types';
 
 export interface Meta { key: string; value: unknown }
 
-class LocalDb extends Dexie {
+export class LocalDb extends Dexie {
   decks!: Table<Deck, string>;
   cards!: Table<StoredCard, string>;
   events!: Table<ReviewEvent, string>;
   cardState!: Table<CardState, string>;
   meta!: Table<Meta, string>;
 
-  constructor() {
-    // Пока без входа: одна локальная база. С синком станет anki-<uid>.
-    super('anki-local');
-    this.version(1).stores({
+  constructor(isTravel = travel) {
+    super(isTravel ? 'memoria-travel' : 'anki-local');
+    const schema = {
       decks: 'id, order',
       cards: 'id, deckId, [deckId+ord], word',
       events: 'id, cardId, ts',
       cardState: 'cardId, state, due',
       meta: 'key',
+    };
+    if (!isTravel) {
+      this.version(1).stores(schema);
+      return;
+    }
+    this.version(1).stores({ histories: 'id' });
+    this.version(2).stores(schema).upgrade(async tx => {
+      // Legacy event IDs were only unique within a single card.
+      const rows: {id:string, events:ReviewEvent[]}[] = await tx.table('histories').toArray();
+      for (const row of rows) {
+        const events = row.events.map(e=>({...e,id:crypto.randomUUID()}));
+        await tx.table('events').bulkAdd(events);
+        await tx.table('cardState').put(replayCard(row.id,events));
+      }
+      const pace = Number(localStorage.getItem('memoria:travel:pace'));
+      if ([5,8,10,15].includes(pace))
+        await tx.table('meta').put({key:'settings', value:{newPerDay:pace}});
     });
   }
 }

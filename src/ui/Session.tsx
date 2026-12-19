@@ -11,13 +11,10 @@ import { db } from '../storage/local';
 import type { Rating, ReviewEvent, StoredCard } from '../types';
 import { Voice } from './Voice';
 import { Marked } from './text';
-import './seals.css';
+import { AnswerBar } from './AnswerBar';
 import { stamp, turn } from './turn';
 
 const ipa:Record<string,string> = {close:'/kləʊz/',use:'/juːz/',lead:'/liːd/',tear:'/tɪə/'};
-const ROMAN: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
-const GRADES: [Rating, string][] = [[1, 'Снова'], [2, 'Трудно'], [3, 'Хорошо'], [4, 'Легко']];
-
 export function SessionScreen({ onExit,navigate,practice,onStart,notice }: { notice?:import('preact').ComponentChildren; practice?:StoredCard[]; onStart:(practice?:StoredCard[])=>void; onExit: () => void; navigate:(page:'settings'|'friends')=>void }) {
   const [card, setCard] = useState<StoredCard | null | undefined>(undefined);
   const [hinted,setHinted]=useState(false);
@@ -178,31 +175,8 @@ export function SessionScreen({ onExit,navigate,practice,onStart,notice }: { not
       )}
 
       {card && (
-        <div class="answer-bar">
-          {!shown ? (
-            <button class="reveal-line" onClick={reveal}>
-              <span class="rubric-label ink-line">Показать ответ</span>
-              <kbd>пробел</kbd>
-            </button>
-          ) : practice ? (
-            <button class="reveal-line" onClick={advance}>{position.current+1===practice.length?'Завершить':'Следующее слово'}</button>
-          ) : (
-            <><div class="known-row"><button class="known" disabled={!allowedAfterHint(hinted,'known')} onClick={suspend}>Знаю — больше не повторять</button></div>
-            <div class="seals" ref={controls}>
-              {GRADES.map(([r, label]) => (
-                <button key={r} disabled={!allowedAfterHint(hinted,r)} class={'seal s' + r} onClick={() => grade(r)} aria-label={`${label}, ${ivl[r] ?? ''}`} title={`Клавиша ${r}`}>
-                  <span class="wax"><b>{ROMAN[r]}</b></span>
-                  <span class="rubric-label ink-line">{label}</span>
-                  <span class="s-ivl">{ivl[r]}</span>
-                </button>
-              ))}
-            </div>
-            </>
-          )}
-          <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-            <filter id="wax-rough"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves={2} seed={7} /><feDisplacementMap in="SourceGraphic" scale={4} /></filter>
-          </svg>
-        </div>
+        <AnswerBar shown={shown} reveal={reveal} grade={grade} suspend={suspend} ivl={ivl}
+          controls={controls} hinted={hinted} practiceLength={practice?.length} position={position.current} advance={advance}/>
       )}
     </div>
   );
