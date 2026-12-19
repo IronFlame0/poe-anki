@@ -1,4 +1,4 @@
-import {hintFor,correctedMeaning,allowedAfterHint,type ContextIndex} from '../hints';
+import {lessonFor,allowedAfterHint,type ContextIndex,type PoeExtras} from '../hints';
 import { ActiveTime } from '../activeTime';
 import { TipCard } from './Tip';
 import { songContext } from '../catalog';
@@ -15,15 +15,19 @@ import { AnswerBar } from './AnswerBar';
 import { stamp, turn } from './turn';
 
 const ipa:Record<string,string> = {close:'/kləʊz/',use:'/juːz/',lead:'/liːd/',tear:'/tɪə/'};
-export function SessionScreen({ onExit,navigate,practice,onStart,notice }: { notice?:import('preact').ComponentChildren; practice?:StoredCard[]; onStart:(practice?:StoredCard[])=>void; onExit: () => void; navigate:(page:'settings'|'friends')=>void }) {
+export function SessionScreen({ onExit,navigate,practice,listening,onStart,notice }: { listening?:boolean; notice?:import('preact').ComponentChildren; practice?:StoredCard[]; onStart:(practice?:StoredCard[],listening?:boolean)=>void; onExit: () => void; navigate:(page:'settings'|'friends')=>void }) {
   const [card, setCard] = useState<StoredCard | null | undefined>(undefined);
   const [hinted,setHinted]=useState(false);
+  const [extras,setExtras]=useState<PoeExtras>();
   const [examples,setExamples]=useState<ContextIndex>();
   useEffect(()=>{
     const load=async()=>{
       const merge=(data:{default:ContextIndex})=>setExamples(current=>({...current,...data.default}));
       await import('../early-context.json').then(merge).catch(error=>console.warn('Starter examples unavailable',error));
-      await import('../context.json').then(merge).catch(error=>console.warn('Examples unavailable',error));
+      await Promise.all([
+        import('../context.json').then(merge).catch(error=>console.warn('Examples unavailable',error)),
+        import('../poe-extra.json').then(data=>setExtras(data.default)).catch(error=>console.warn('Poe dictionary unavailable',error)),
+      ]);
     };
     load();
     window.addEventListener('online',load);
@@ -31,10 +35,10 @@ export function SessionScreen({ onExit,navigate,practice,onStart,notice }: { not
   },[]);
   const context=card && songContext(card.id,enabledSongs());
   const definition=context?.translation ? context : card;
-  const example=definition && (hintFor(definition,examples) ??
-    (card?.translation===definition.translation && card ? hintFor(card,examples) : undefined));
+  const {pairs,definitions}=definition ? lessonFor(definition,examples,card??undefined,extras) : {pairs:[],definitions:[]};
   const forms=context?.forms && context.forms!==card?.word ? context.forms : card?.forms;
   const [shown, setShown] = useState(false);
+  const hidden=listening && !shown;
   const [ivl, setIvl] = useState<Record<number, string>>({});
   const [left, setLeft] = useState({ fresh: 0, learning: 0, review: 0 });
 
@@ -130,7 +134,7 @@ export function SessionScreen({ onExit,navigate,practice,onStart,notice }: { not
       <div class="session-bar">
         {card ? <button class="link" onClick={onExit}>Прерваться</button>
           : <button class="link" onClick={onExit}>← Назад</button>}
-        {practice ? <span>Закрепление · {Math.min(position.current+1,practice.length)} / {practice.length}</span> : <><span class="counts" title="новые · в обучении · повторы">
+        {practice ? <span>{listening?'На слух':'Закрепление'} · {Math.min(position.current+1,practice.length)} / {practice.length}</span> : <><span class="counts" title="новые · в обучении · повторы">
           <b class="c-new">{left.fresh}</b> · <b class="c-learn">{left.learning}</b> · <b class="c-review">{left.review}</b>
         </span>
         <button class="link" disabled={!history.length} onClick={undo} title="Отменить (Ctrl/⌘+Z)">↶ Отменить</button></>}
@@ -140,7 +144,7 @@ export function SessionScreen({ onExit,navigate,practice,onStart,notice }: { not
       {card === null && (
         <section class="wrap center" ref={page}>
           {notice}
-          {practice ? <h2>Закрепление завершено</h2> : <><TipCard navigate={navigate} finished/>
+          {practice ? <h2>{listening?'Аудирование завершено':'Закрепление завершено'}</h2> : <><TipCard navigate={navigate} finished/>
           <Finished onStart={onStart}/></>}
           <div class="btns center-btns"><button class="primary" onClick={onExit}>К началу</button></div>
         </section>
@@ -148,24 +152,32 @@ export function SessionScreen({ onExit,navigate,practice,onStart,notice }: { not
       {card && (
         <article class="card" ref={page} key={card.id}>
           <div class="front">
-            <h2 class="word">{card.word}</h2>
+            <h2 class="word">{hidden?'На слух':card.word}</h2>
             <p class="meta">
-              {definition?.pos && <span class="pos">{definition?.pos}</span>}
-              {card.ipa && <span class="ipa">{ipa[card.word] ?? card.ipa}</span>}
-              <Voice word={card.word} />
+              {!hidden && definition?.pos && <span class="pos">{definition?.pos}</span>}
+              {!hidden && card.ipa && <span class="ipa">{ipa[card.word] ?? card.ipa}</span>}
+              <Voice word={card.word} auto={listening} />
             </p>
-            {example && !shown && !hinted && <button class="hint" onClick={()=>{
+            {hidden && pairs.map(({en},i)=><p key={en}>Пример {i+1} <Voice word={en.replaceAll('**','')} label={`Произнести пример ${i+1}`} /></p>)}
+            {!listening && pairs.length>0 && !shown && !hinted && <button class="hint" onClick={()=>{
               if(busy.current || performance.now()<readyAt.current) return;
               readyAt.current=performance.now()+300;
               setHinted(true);
             }}>Подсказка</button>}
-            {example && (hinted || shown) && <p class="example" lang={definition?.translation?.includes('(фр.)')?'fr':'en'}><Marked text={example[0]} /></p>}
-            {shown && example?.[1] && <p class="ex-tr" lang="ru">{example[1]}</p>}
+            {(hinted || shown) && pairs.map(({en,ru,pos},i)=><div key={en}>
+              <p class="example" lang="en">
+                {pos && <span class="pos" lang="ru">{pos} </span>}
+                <Marked text={en} /> <Voice word={en.replaceAll('**','')} label={`Произнести пример ${i+1}`} />
+              </p>
+              {shown && <p class="ex-tr" lang="ru">{ru}</p>}
+            </div>)}
           </div>
           {shown && (
             <div class="back">
               <p class="ornament small">✠</p>
-              {definition?.translation && <p class="translation">{correctedMeaning(definition)}</p>}
+              {definitions.map(([pos,text])=>text && <p class="translation" key={pos}>
+                {definitions.length>1 && <span class="pos">{pos} </span>}{text}
+              </p>)}
               {card.synonyms?.length ? <p class="synonyms">{card.synonyms.join(', ')}</p> : null}
               {forms && <p class="muted">Формы · {forms}</p>}
               {card.poeNote && <p class="poe-note"><span>У По:</span> {card.poeNote}</p>}

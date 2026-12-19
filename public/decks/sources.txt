@@ -32,3 +32,18 @@ https://www.manythings.org/anki/
 Лицензия CC BY 2.0 France, добавлено выделение изучаемых слов.
 https://creativecommons.org/licenses/by/2.0/fr/
 Авторы и номера предложений — https://ironflame0.github.io/poe-anki/decks/example-credits.txt
+
+Дополнение PoE, декабрь 2026. Исходные английские слова выделены, примеры отобраны и сгруппированы по частям речи.
+Атрибуции примеров по ID карточки — poe-credits.tsv в этом каталоге.
+FreeDict rus-eng 2026.12.07, WikDict / DBnary, авторы Wiktionary, CC BY-SA 4.0.
+https://download.freedict.org/dictionaries/rus-eng/2026.12.07/
+Русский Викисловарь, авторы статей и история правок https://ru.wiktionary.org/wiki/СЛОВО
+Данные Wiktextract / Kaikki https://kaikki.org/ruwiktionary/rawdata.html
+Адаптированные словарные данные и примеры Викисловаря — CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+Tatoeba, прямые переводы eng–rus, ID и имена участников в poe-credits.tsv.
+https://tatoeba.org/en/downloads · https://creativecommons.org/licenses/by/2.0/fr/
+OPUS Books v1, выравнивание András Farkas, https://opus.nlpl.eu/datasets/Books
+J. Tiedemann, 2012, Parallel Data, Tools and Interfaces in OPUS. LREC 2012.
+eBible, World English Bible (engwebp), King James Version (eng-kjv), Синодальный перевод (russyn).
+https://ebible.org/engwebp/ · https://ebible.org/eng-kjv/ · https://ebible.org/russyn/

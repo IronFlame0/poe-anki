@@ -12,7 +12,7 @@ function Words({ title, cards }: { title: string; cards: StoredCard[] }) {
   </details>;
 }
 
-export function Finished({ crest = true,onStart }: { crest?: boolean; onStart:(practice?:StoredCard[])=>void }) {
+export function Finished({ crest = true,onStart }: { crest?: boolean; onStart:(practice?:StoredCard[],listening?:boolean)=>void }) {
   const [round, setRound] = useState<Awaited<ReturnType<typeof secondRound>>>();
   const [summary, setSummary] = useState<Awaited<ReturnType<typeof daySummary>>>();
   const [busy, setBusy] = useState(false);
@@ -43,6 +43,7 @@ export function Finished({ crest = true,onStart }: { crest?: boolean; onStart:(p
     {summary.activeMs>0 && <p class="muted">На ответы · {Math.floor(summary.activeMs/60000)} мин {Math.floor(summary.activeMs/1000)%60} с</p>}
     {round.practice.length>0 && <div class="second-round">
       <button class="primary" disabled={busy} onClick={()=>onStart(round.practice)}>Повторить изученное сегодня</button>
+      <button disabled={busy} onClick={()=>onStart(round.practice,true)}>На слух</button>
       <p class="muted">Без оценок и изменения интервалов</p>
     </div>}
     {round.extra.length>0 && <div class="second-round">

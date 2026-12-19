@@ -13,16 +13,16 @@ read = lambda path: json.loads(Path(path).read_text())
 cards = [c for d in read('dist/decks/route.json') for c in d['cards']]
 cards += read('src/course.json')['addition']
 cards += [c for song in read('src/songs.json') for c in song['cards']]
+senses = read("src/poe-meanings.json")
 targets = {}
 for card in cards:
-    if card.get('exampleTranslation') and card.get('example'):
-        continue
     word = card['word'].lower()
     translation = card.get('translation', '')
-    terms = {s.strip().lower() for s in re.split('[,;]', translation)}
-    stems = {stem(t) for t in terms if re.fullmatch('[а-яё]{3,}', t)}
-    if stems:
-        targets.setdefault(word, {})[translation] = stems
+    for label in [translation, *senses.get(word, {}).values()]:
+        terms = {s.strip().lower() for s in re.split('[,;]', label)}
+        stems = {stem(t) for t in terms if re.fullmatch('[а-яё]{3,}', t)}
+        if stems:
+            targets.setdefault(word, {})[label] = stems
 
 choices = {}
 blocked = re.compile(r"\b(fuck\w*|shit\w*|bitch\w*|asshole\w*|cunt\w*|dick|sex|rape|slut|porn\w*|suicide|бля\w*|ху[йяе]\w*|пизд\w*|еба\w*|сука|дерьм\w*)\b", re.I)
@@ -48,14 +48,22 @@ with zipfile.ZipFile(sys.argv[1]).open('rus.txt') as rows:
                     continue
                 key = word, meaning
                 score = abs(6-len(words))*5 + len(en)/10 + 12*('Tom' in en or 'Mary' in en)
-                if key not in choices or score < choices[key][0]:
-                    marked = re.sub(r"(?i)(?<![a-z'-])"+re.escape(word)+r"(?![a-z'-])", r'**\g<0>**', en)
-                    choices[key] = score, marked, ru, credit
+                pool = choices.setdefault(key, [])
+                tokens = set(words) - {word}
+                if any(ru == item[2] or tokens == item[4] for item in pool):
+                    continue
+                marked = re.sub(r"(?i)(?<![a-z'-])"+re.escape(word)+r"(?![a-z'-])", r'**\g<0>**', en)
+                pool.append((score, marked, ru, credit, tokens))
+                pool.sort(key=lambda item: item[0])
+                del pool[20:]
 output = {}
 credits = []
-for (word, meaning), (_, en, ru, credit) in sorted(choices.items()):
-    output.setdefault(word, []).append([meaning,en,ru])
-    credits.append(f'{word} — {meaning} | {credit}')
+for (word, meaning), pool in sorted(choices.items()):
+    first = pool[0][4]
+    pool[1:] = sorted(pool[1:], key=lambda item: item[0] + 45*len(item[4] & first)/len(item[4] | first))
+    for _, en, ru, credit, _ in pool[:2]:
+        output.setdefault(word, []).append([meaning,en,ru])
+        credits.append(f'{word} — {meaning} | {credit}')
 early_words = {c['word'].lower() for c in read('dist/decks/route.json')[0]['cards']}
 early_words.update(c['word'].lower() for song in read('src/songs.json') for c in song['cards'])
 early = {w:output.pop(w) for w in sorted(early_words) if w in output}

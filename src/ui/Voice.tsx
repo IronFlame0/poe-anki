@@ -1,25 +1,31 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 
-export function Voice({ word }: { word: string }) {
+let stopCurrent:(()=>void)|undefined;
+
+export function Voice({ word, auto, label='Произнести' }: { word: string; auto?:boolean; label?:string }) {
   const [status, setStatus] = useState('');
   const active = useRef<SpeechSynthesisUtterance | null>(null);
   const timer = useRef<number>(0);
   const synth = window.speechSynthesis;
-  const stop = () => {
+  const stop = useCallback(() => {
+    if(stopCurrent===stop) stopCurrent=undefined;
     clearTimeout(timer.current);
     if (active.current) {
       active.current = null;
       synth.cancel();
+      setStatus('');
     }
-  };
+  },[synth]);
   useEffect(() => {
     synth?.getVoices();
+    if(auto) play();
     return stop;
   }, []);
   function play(useDefault = false) {
     const failure = 'Озвучка недоступна. Проверь английский голос в настройках устройства и громкость мультимедиа.';
     if (!synth || !window.SpeechSynthesisUtterance) return setStatus(failure);
-    stop();
+    stopCurrent?.();
+    stopCurrent=stop;
     try {
       const voices = synth.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang));
       const local = voices.filter(v => v.localService);
@@ -39,7 +45,7 @@ export function Voice({ word }: { word: string }) {
       utterance.onstart = () => {
         if (active.current !== utterance) return;
         clearTimeout(timer.current);
-        timer.current = window.setTimeout(failed, 12000);
+        timer.current = window.setTimeout(failed, Math.max(12000,word.length*200));
         setStatus('Воспроизведение…');
       };
       utterance.onerror = failed;
@@ -56,7 +62,7 @@ export function Voice({ word }: { word: string }) {
     } catch { stop(); setStatus(failure); }
   }
   return <>
-    <button class="speak" aria-label="Произнести" onClick={() => play()}>🔊</button>
+    <button class="speak" aria-label={label} onClick={() => play()}>🔊</button>
     {status && <span class="voice-status muted" role="status">{status}</span>}
   </>;
 }

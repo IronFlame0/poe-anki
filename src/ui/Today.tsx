@@ -10,7 +10,7 @@ import { plural } from './text';
 import { Speedometer } from './Speedometer';
 import { TipCard } from './Tip';
 
-export function TodayScreen({ onStart,navigate }: { onStart: (practice?:StoredCard[]) => void; navigate:(page:'friends'|'settings'|'route')=>void }) {
+export function TodayScreen({ onStart,navigate }: { onStart: (practice?:StoredCard[],listening?:boolean) => void; navigate:(page:'friends'|'settings'|'route')=>void }) {
   const [t, setT] = useState<Today | null>(null);
   const [hint,showHint]=useState(false);
   useEffect(()=>{

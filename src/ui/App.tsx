@@ -17,9 +17,9 @@ import { Travel } from '../travel/Travel';
 
 export function App({travel = false}: {travel?: boolean}) {
   const [screen, setScreen] = useState<Screen>(['code','error'].some(k=>new URLSearchParams(location.search).has(k)) ? 'settings' : location.hash==='#friends'?'friends':'today');
-  const [session,start] = useState<{practice?:StoredCard[];id:number}>({id:0});
-  function onStart(practice?:StoredCard[]) {
-    start(old=>({practice,id:old.id+1}));
+  const [session,start] = useState<{practice?:StoredCard[];listening?:boolean;id:number}>({id:0});
+  function onStart(practice?:StoredCard[],listening?:boolean) {
+    start(old=>({practice,listening,id:old.id+1}));
     setScreen('session');
   }
   const [update,setUpdate]=useState(false);
@@ -37,7 +37,7 @@ export function App({travel = false}: {travel?: boolean}) {
     if(location.hash==='#friends'||id==='friends') history.replaceState(null,'',location.pathname+location.search+(id==='friends'?'#friends':''));
     setScreen(id);
   }
-  if (!travel && screen === 'session') return <SessionScreen notice={notice} key={session.id} practice={session.practice} onStart={onStart} navigate={navigate} onExit={() => setScreen('today')} />;
+  if (!travel && screen === 'session') return <SessionScreen notice={notice} key={session.id} practice={session.practice} listening={session.listening} onStart={onStart} navigate={navigate} onExit={() => setScreen('today')} />;
   if (screen === 'route') return <div class="route-view">
     {notice}<nav><button class="link" onClick={()=>navigate('today')}>← Сегодня</button>
       <button class="link" onClick={()=>navigate('friends')}>Друзья</button></nav>
