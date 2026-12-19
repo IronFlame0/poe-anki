@@ -1,0 +1,20 @@
+.travel { max-width: 540px; margin: auto; padding: 32px 18px 64px; text-align: center; }
+.travel header { letter-spacing: .18em; text-transform: uppercase; font-size: 15px; margin-bottom: 24px; }
+.travel h1 { font: 600 clamp(30px, 7vw, 42px)/1.12 'EB Garamond', serif; margin: 26px 0; }
+.travel h2 { font: 500 24px/1.25 'EB Garamond', serif; }
+.travel section { border: 1px solid var(--border); background: var(--surface); padding: 24px 14px; margin: 22px 0; border-radius: 16px; }
+.travel section p { font-size: 22px; }
+.travel :is(button,input,select) { width: 100%; min-height: 50px; font: inherit; padding: 10px 6px; border-radius: 10px; }
+.travel :is(input,select) { background: var(--bg); color: inherit; border: 1px solid var(--border); margin-bottom: 10px; font-size: 17px; }
+.travel progress { width: 100%; height: 10px; accent-color: var(--ok); display: block; margin: 0 auto 18px; }
+.travel .grades { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.travel .phrase { display: flex; text-align: left; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; margin-bottom: 8px; line-height: 1.3; }
+.travel small { color: var(--muted); }
+.travel .pace, .travel .level { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+.travel .pace { margin: 18px 0; }
+.travel .pace select { width: 80px; margin: 0; }
+.travel .level[aria-current] { font-weight: 600; color: var(--ok); }
+.travel .task { margin-top: 14px; color: var(--ok); }
+.travel aside { margin-top: 14px; text-align: left; font-size: 18px; }
+.travel aside button { text-align: left; padding: 6px; margin-bottom: 6px; }
+.travel .grades select { min-width: 0; }

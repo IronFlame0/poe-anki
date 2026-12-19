@@ -13,7 +13,9 @@ export type Screen = 'route' | 'today' | 'session' | 'settings' | 'friends';
 
 const TABS: [Screen, string][] = [['today', 'Сегодня'], ['friends','Друзья'], ['settings', 'Настройки']];
 
-export function App() {
+import { Travel } from '../travel/Travel';
+
+export function App({travel = false}: {travel?: boolean}) {
   const [screen, setScreen] = useState<Screen>(['code','error'].some(k=>new URLSearchParams(location.search).has(k)) ? 'settings' : location.hash==='#friends'?'friends':'today');
   const [session,start] = useState<{practice?:StoredCard[];id:number}>({id:0});
   function onStart(practice?:StoredCard[]) {
@@ -30,6 +32,7 @@ export function App() {
     Ваша версия устарела
     <button class="primary" onClick={()=>location.reload()}>Обновить</button>
   </aside> : null;
+  if (travel) return <>{notice}<Travel /></>;
   function navigate(id:Screen) {
     if(location.hash==='#friends'||id==='friends') history.replaceState(null,'',location.pathname+location.search+(id==='friends'?'#friends':''));
     setScreen(id);

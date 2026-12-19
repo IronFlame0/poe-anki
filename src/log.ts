@@ -10,7 +10,8 @@ async function append(e: Omit<ReviewEvent, 'id' | 'ts' | 'device'>): Promise<Rev
   return ev;
 }
 
-export const review = (cardId: string, rating: Rating, activeMs?:number) => append({ cardId, type: 'review', rating, activeMs });
+export const review = (cardId: string, rating: Rating, activeMs?:number, hintUsed=false) =>
+  append({ cardId, type: 'review', rating, activeMs, hintUsed });
 export const suspend = (cardId: string) => append({ cardId, type: 'suspend' });
 export const unsuspend = (cardId: string) => append({ cardId, type: 'unsuspend' });
 export const undo = (target: ReviewEvent) => append({ cardId: target.cardId, type: 'undo', ref: target.id });

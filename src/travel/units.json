@@ -1,0 +1,577 @@
+[
+  {
+    "topic": "Первый разговор",
+    "words": [
+      ["help", "помощь", "Thanks for your help.", "Спасибо за помощь."],
+      ["English", "английский язык", "I speak a little English.", "Я немного говорю по-английски."],
+      ["name", "имя", "My name is Anna.", "Меня зовут Анна."],
+      ["sorry", "извините", "Sorry, I'm late.", "Извините, я опоздала."],
+      ["again", "снова", "Please say that again.", "Скажите ещё раз, пожалуйста."],
+      ["question", "вопрос", "I have a question.", "У меня вопрос."],
+      ["minute", "минута", "Just a minute.", "Одну минуту."],
+      ["slowly", "медленно", "Please speak slowly.", "Говорите медленно, пожалуйста."],
+      ["spell", "произносить по буквам", "Could you spell that?", "Можете сказать по буквам?"],
+      ["mean", "означать", "What does that mean?", "Что это значит?"]
+    ],
+    "listening": [
+      ["Good morning!", "Доброе утро!", "Morning! How are you?", "Доброе утро! Как дела?"],
+      ["Do you speak English?", "Вы говорите по-английски?", "Just a little.", "Совсем немного."],
+      ["What's your name?", "Как вас зовут?", "I'm Kate.", "Я Катя."],
+      ["Do you understand?", "Вы понимаете?", "Not yet. Please try again.", "Пока нет. Попробуйте ещё раз."],
+      ["Let me explain.", "Давайте я объясню."],
+      ["Take your time.", "Не спешите."]
+    ]
+  },
+  {
+    "topic": "Аэропорт",
+    "words": [
+      ["airport", "аэропорт", "Is this the airport bus?", "Это автобус в аэропорт?"],
+      ["gate", "выход на посадку", "Which gate is it?", "Какой выход на посадку?"],
+      ["flight", "рейс", "Is my flight on time?", "Мой рейс по расписанию?"],
+      ["bag", "сумка", "This is my bag.", "Это моя сумка."],
+      ["ticket", "билет", "My ticket is on my phone.", "Билет у меня в телефоне."],
+      ["boarding pass", "посадочный талон", "I've lost my boarding pass.", "Я потеряла посадочный талон."],
+      ["terminal", "терминал", "I need terminal two.", "Мне нужен второй терминал."],
+      ["security", "досмотр", "Where do I go for security?", "Куда идти на досмотр?"],
+      ["luggage", "багаж", "How much luggage can I take?", "Сколько багажа я могу взять?"],
+      ["connection", "пересадка", "I missed my connection.", "Я опоздала на стыковочный рейс."]
+    ],
+    "listening": [
+      ["Where are you flying to?", "Куда вы летите?", "To Rome.", "В Рим."],
+      ["Is this your suitcase?", "Это ваш чемодан?", "No, mine is blue.", "Нет, мой синий."],
+      ["Do you have any liquids?", "У вас есть жидкости?", "Only this small bottle.", "Только эта маленькая бутылка."],
+      ["Are you travelling alone?", "Вы путешествуете одна?", "I'm with my family.", "Я с семьёй."],
+      ["Please put your laptop in a tray.", "Положите ноутбук в лоток."],
+      ["The gate has changed.", "Выход на посадку изменился."]
+    ]
+  },
+  {
+    "topic": "Отель",
+    "words": [
+      ["room", "номер", "I need a room for two.", "Мне нужен номер на двоих."],
+      ["key", "ключ", "Here's my key.", "Вот мой ключ."],
+      ["night", "ночь", "How much per night?", "Сколько за ночь?"],
+      ["bed", "кровать", "We need two beds.", "Нам нужны две кровати."],
+      ["breakfast", "завтрак", "Where is breakfast served?", "Где подают завтрак?"],
+      ["floor", "этаж", "Which floor am I on?", "На каком этаже мой номер?"],
+      ["lift", "лифт", "Where's the lift?", "Где лифт?"],
+      ["booking", "бронь", "Can I see my booking?", "Можно посмотреть мою бронь?"],
+      ["reception", "стойка регистрации", "How do I call reception?", "Как позвонить на ресепшен?"],
+      ["deposit", "залог", "When do I get my deposit back?", "Когда мне вернут залог?"]
+    ],
+    "listening": [
+      ["Do you have a booking?", "У вас есть бронь?", "Yes, under Smith.", "Да, на имя Смит."],
+      ["How many nights?", "На сколько ночей?", "Three nights, please.", "На три ночи, пожалуйста."],
+      ["One bed or two?", "Одна кровать или две?", "Two single beds, please.", "Две односпальные, пожалуйста."],
+      ["Would you like breakfast?", "Хотите завтрак?", "How much extra is it?", "Сколько нужно доплатить?"],
+      ["Please fill in this form.", "Заполните этот бланк."],
+      ["Check-out is at noon.", "Выезд в полдень."]
+    ]
+  },
+  {
+    "topic": "Кафе и ресторан",
+    "words": [
+      ["menu", "меню", "An English menu, please.", "Меню на английском, пожалуйста."],
+      ["table", "столик", "Is this table free?", "Этот столик свободен?"],
+      ["bill", "счёт", "Can we split the bill?", "Можно разделить счёт?"],
+      ["order", "заказ", "This isn't my order.", "Это не мой заказ."],
+      ["fork", "вилка", "Another fork, please.", "Ещё одну вилку, пожалуйста."],
+      ["spoon", "ложка", "I need a spoon.", "Мне нужна ложка."],
+      ["knife", "нож", "Could I get a knife?", "Можно нож?"],
+      ["napkin", "салфетка", "A napkin, please.", "Салфетку, пожалуйста."],
+      ["tip", "чаевые", "Can I leave a tip by card?", "Можно оставить чаевые картой?"],
+      ["service charge", "плата за обслуживание", "Is there a service charge?", "Есть плата за обслуживание?"]
+    ],
+    "listening": [
+      ["How many people?", "Сколько человек?", "Just me.", "Только я."],
+      ["Inside or outside?", "Внутри или на улице?", "Outside, please.", "На улице, пожалуйста."],
+      ["Are you ready?", "Вы готовы?", "A few more minutes, please.", "Ещё несколько минут, пожалуйста."],
+      ["Together or separately?", "Вместе или раздельно?", "We'll pay separately.", "Заплатим раздельно."],
+      ["Today's special is fish.", "Сегодня блюдо дня — рыба."],
+      ["The kitchen closes at nine.", "Кухня закрывается в девять."]
+    ]
+  },
+  {
+    "topic": "Транспорт",
+    "words": [
+      ["taxi", "такси", "Is this my taxi?", "Это моё такси?"],
+      ["bus", "автобус", "Which bus should I take?", "На какой автобус мне сесть?"],
+      ["stop", "остановка", "Is this my stop?", "Это моя остановка?"],
+      ["train", "поезд", "When is the next train?", "Когда следующий поезд?"],
+      ["station", "станция", "Is the station close?", "Станция близко?"],
+      ["platform", "платформа", "Which platform for London?", "С какой платформы поезд в Лондон?"],
+      ["return ticket", "билет туда и обратно", "A return ticket to Oxford, please.", "Билет до Оксфорда и обратно, пожалуйста."],
+      ["metro", "метро", "Does the metro run at night?", "Метро работает ночью?"],
+      ["timetable", "расписание", "Can I see the timetable?", "Можно посмотреть расписание?"],
+      ["transfer", "трансфер", "Is the transfer free?", "Трансфер бесплатный?"]
+    ],
+    "listening": [
+      ["Where to?", "Куда едем?", "The old town, please.", "В старый город, пожалуйста."],
+      ["Single or return?", "В одну сторону или туда и обратно?", "Single, please.", "В одну сторону, пожалуйста."],
+      ["Which stop do you need?", "Какая остановка вам нужна?", "The museum.", "Музей."],
+      ["Do you have a travel card?", "У вас есть проездной?", "No, where can I buy one?", "Нет, где его купить?"],
+      ["You need to change trains.", "Вам нужно пересесть на другой поезд."],
+      ["This bus is out of service.", "Этот автобус не принимает пассажиров."]
+    ]
+  },
+  {
+    "topic": "В городе",
+    "words": [
+      ["street", "улица", "What street is this?", "Что это за улица?"],
+      ["map", "карта местности", "Do you have a city map?", "У вас есть карта города?"],
+      ["left", "налево", "Do I turn left here?", "Здесь повернуть налево?"],
+      ["right", "направо", "It's on the right.", "Это справа."],
+      ["bridge", "мост", "Can we cross the bridge?", "Можно перейти мост?"],
+      ["corner", "угол", "Meet me on the corner.", "Встретьте меня на углу."],
+      ["square", "площадь", "How far is the main square?", "Далеко до главной площади?"],
+      ["entrance", "вход", "Is this the main entrance?", "Это главный вход?"],
+      ["exit", "выход", "Which exit should I take?", "Через какой выход идти?"],
+      ["traffic lights", "светофор", "Do I turn at the traffic lights?", "Мне повернуть у светофора?"]
+    ],
+    "listening": [
+      ["Can I help you?", "Вам помочь?", "I'm looking for the park.", "Я ищу парк."],
+      ["Are you on foot?", "Вы пешком?", "Yes, is it far from here?", "Да, это далеко отсюда?"],
+      ["Do you see the bank?", "Видите банк?", "Yes, on the left.", "Да, слева."],
+      ["Do you know the way?", "Вы знаете дорогу?", "No, please show me.", "Нет, покажите, пожалуйста."],
+      ["It's next to the post office.", "Это рядом с почтой."],
+      ["Take the second street on your right.", "Сверните на вторую улицу направо."]
+    ]
+  },
+  {
+    "topic": "Если что-то пошло не так",
+    "words": [
+      ["police", "полиция", "I need the police.", "Мне нужна полиция."],
+      ["phone", "телефон", "Can I use your phone?", "Можно воспользоваться вашим телефоном?"],
+      ["wallet", "кошелёк", "I've lost my wallet.", "Я потеряла кошелёк."],
+      ["fire", "пожар", "There's a fire!", "Пожар!"],
+      ["danger", "опасность", "Are we in danger?", "Мы в опасности?"],
+      ["safe", "в безопасности", "I'm safe now.", "Теперь я в безопасности."],
+      ["embassy", "посольство", "I need to contact my embassy.", "Мне нужно связаться с посольством."],
+      ["lost property", "бюро находок", "Where is lost property?", "Где бюро находок?"],
+      ["report", "заявление", "I need to file a report.", "Мне нужно подать заявление."],
+      ["witness", "свидетель", "I was a witness.", "Я была свидетелем."]
+    ],
+    "listening": [
+      ["Are you OK?", "Вы в порядке?", "No, please stay with me.", "Нет, побудьте со мной."],
+      ["What happened?", "Что случилось?", "Someone took my bag.", "Кто-то забрал мою сумку."],
+      ["Where did you lose it?", "Где вы это потеряли?", "On the train.", "В поезде."],
+      ["Can you describe it?", "Можете это описать?", "It's small and black.", "Она маленькая и чёрная."],
+      ["Stay where you are.", "Оставайтесь на месте."],
+      ["Help is on the way.", "Помощь уже в пути."]
+    ]
+  },
+  {
+    "topic": "Паспортный контроль",
+    "words": [
+      ["passport", "паспорт", "Here is my passport.", "Вот мой паспорт."],
+      ["visa", "виза", "Do I need a visa?", "Мне нужна виза?"],
+      ["holiday", "отпуск", "We're on holiday.", "Мы в отпуске."],
+      ["address", "адрес", "Is this the right address?", "Это правильный адрес?"],
+      ["country", "страна", "It's my first time in this country.", "Я впервые в этой стране."],
+      ["form", "бланк", "Where can I get a form?", "Где взять бланк?"],
+      ["signature", "подпись", "Do you need my signature?", "Нужна моя подпись?"],
+      ["customs", "таможня", "Where is customs?", "Где таможня?"],
+      ["declare", "декларировать", "I have nothing to declare.", "Мне нечего декларировать."],
+      ["invitation", "приглашение", "I have an invitation.", "У меня есть приглашение."]
+    ],
+    "listening": [
+      ["Business or pleasure?", "По работе или на отдых?", "I'm here as a tourist.", "Я туристка."],
+      ["When are you leaving?", "Когда уезжаете?", "Next Monday.", "В следующий понедельник."],
+      ["Who are you travelling with?", "С кем путешествуете?", "With a friend.", "С подругой."],
+      ["Do you have proof of accommodation?", "Есть подтверждение проживания?", "Here is my hotel confirmation.", "Вот подтверждение из отеля."],
+      ["Please look at the camera.", "Посмотрите в камеру."],
+      ["Step behind the line, please.", "Встаньте за линию, пожалуйста."]
+    ]
+  },
+  {
+    "topic": "Покупки",
+    "words": [
+      ["size", "размер", "What size is this?", "Какой это размер?"],
+      ["price", "цена", "Is this the final price?", "Это окончательная цена?"],
+      ["shop", "магазин", "Is the shop open?", "Магазин открыт?"],
+      ["shirt", "рубашка", "I like this shirt.", "Мне нравится эта рубашка."],
+      ["shoes", "обувь", "These shoes are too small.", "Эта обувь слишком мала."],
+      ["dress", "платье", "How much is this dress?", "Сколько стоит это платье?"],
+      ["colour", "цвет", "Is there another colour?", "Есть другой цвет?"],
+      ["fitting room", "примерочная", "Where is the fitting room?", "Где примерочная?"],
+      ["discount", "скидка", "Can I get a discount?", "Можно скидку?"],
+      ["refund", "возврат денег", "I'd like a refund.", "Я бы хотела вернуть деньги."]
+    ],
+    "listening": [
+      ["What size do you wear?", "Какой размер вы носите?", "Usually medium.", "Обычно средний."],
+      ["Does it fit?", "Подходит по размеру?", "It's too tight.", "Слишком тесно."],
+      ["Which colour do you prefer?", "Какой цвет вам больше нравится?", "The red one.", "Красный."],
+      ["Would you like to exchange it?", "Хотите обменять товар?", "Yes, for a bigger size.", "Да, на размер побольше."],
+      ["It's on sale.", "На это действует скидка."],
+      ["We're out of stock.", "У нас это закончилось."]
+    ]
+  },
+  {
+    "topic": "Деньги и оплата",
+    "words": [
+      ["cash", "наличные", "I only have cash.", "У меня только наличные."],
+      ["card", "банковская карта", "My card isn't working.", "Моя карта не работает."],
+      ["change", "сдача", "Keep the change.", "Сдачи не надо."],
+      ["receipt", "чек", "I need the receipt.", "Мне нужен чек."],
+      ["coin", "монета", "Do you have a one-euro coin?", "Есть монета в один евро?"],
+      ["banknote", "банкнота", "Can you change this banknote?", "Можете разменять эту купюру?"],
+      ["bank", "банк", "When does the bank close?", "Когда закрывается банк?"],
+      ["fee", "комиссия", "How much is the fee?", "Какая комиссия?"],
+      ["exchange rate", "обменный курс", "What's the exchange rate today?", "Какой сегодня курс?"],
+      ["currency", "валюта", "I'll pay in local currency.", "Я заплачу в местной валюте."]
+    ],
+    "listening": [
+      ["Cash or card?", "Наличными или картой?", "By card, please.", "Картой, пожалуйста."],
+      ["Do you need change?", "Вам нужна сдача?", "Small notes, please.", "Мелкими купюрами, пожалуйста."],
+      ["Do you want a receipt?", "Вам нужен чек?", "A paper one, please.", "Бумажный, пожалуйста."],
+      ["Can you try another card?", "Можете попробовать другую карту?", "I'll pay in cash instead.", "Тогда заплачу наличными."],
+      ["Please tap your card.", "Приложите карту."],
+      ["Your payment was declined.", "Платёж отклонён."]
+    ]
+  },
+  {
+    "topic": "Еда",
+    "words": [
+      ["bread", "хлеб", "Some bread, please.", "Хлеба, пожалуйста."],
+      ["rice", "рис", "Does this come with rice?", "К этому подают рис?"],
+      ["fish", "рыба", "Is the fish fresh?", "Рыба свежая?"],
+      ["chicken", "курица", "I'd like grilled chicken.", "Я бы хотела курицу на гриле."],
+      ["meat", "мясо", "I don't eat meat.", "Я не ем мясо."],
+      ["vegetables", "овощи", "Can I get extra vegetables?", "Можно побольше овощей?"],
+      ["cheese", "сыр", "No cheese, please.", "Без сыра, пожалуйста."],
+      ["soup", "суп", "What's in the soup?", "Что в супе?"],
+      ["salt", "соль", "Please pass the salt.", "Передайте соль, пожалуйста."],
+      ["sauce", "соус", "Sauce on the side, please.", "Соус отдельно, пожалуйста."]
+    ],
+    "listening": [
+      ["Chicken or beef?", "Курицу или говядину?", "Chicken, please.", "Курицу, пожалуйста."],
+      ["What would you like with that?", "Что хотите к этому?", "A green salad.", "Зелёный салат."],
+      ["Do you eat seafood?", "Едите морепродукты?", "Only prawns.", "Только креветки."],
+      ["How would you like your steak?", "Какой прожарки стейк?", "Well done, please.", "Полной прожарки, пожалуйста."],
+      ["This contains eggs.", "Здесь есть яйца."],
+      ["We're out of bread.", "Хлеб закончился."]
+    ]
+  },
+  {
+    "topic": "Напитки",
+    "words": [
+      ["water", "вода", "Is this drinking water?", "Это питьевая вода?"],
+      ["tea", "чай", "A cup of tea, please.", "Чашку чая, пожалуйста."],
+      ["coffee", "кофе", "I'd like black coffee.", "Мне чёрный кофе."],
+      ["milk", "молоко", "Do you have oat milk?", "Есть овсяное молоко?"],
+      ["juice", "сок", "Fresh orange juice, please.", "Свежевыжатый апельсиновый сок, пожалуйста."],
+      ["ice", "лёд", "No ice, thanks.", "Без льда, спасибо."],
+      ["sugar", "сахар", "Can I get some sugar?", "Можно немного сахара?"],
+      ["glass", "стакан", "Another glass, please.", "Ещё стакан, пожалуйста."],
+      ["bottle", "бутылка", "A bottle of mineral water, please.", "Бутылку минералки, пожалуйста."],
+      ["lemon", "лимон", "Tea with lemon, please.", "Чай с лимоном, пожалуйста."]
+    ],
+    "listening": [
+      ["What would you like to drink?", "Что будете пить?", "Just water, thanks.", "Только воду, спасибо."],
+      ["Hot or iced?", "Горячий или со льдом?", "Hot, please.", "Горячий, пожалуйста."],
+      ["Any sugar?", "Сахар нужен?", "One spoon, please.", "Одну ложку, пожалуйста."],
+      ["For here or to go?", "Здесь или с собой?", "To go, please.", "С собой, пожалуйста."],
+      ["It's very hot.", "Очень горячо."],
+      ["Refills are free.", "Добавка напитка бесплатная."]
+    ]
+  },
+  {
+    "topic": "Время и даты",
+    "words": [
+      ["today", "сегодня", "Can we go today?", "Можно поехать сегодня?"],
+      ["tomorrow", "завтра", "See you tomorrow.", "До завтра."],
+      ["morning", "утро", "I prefer the morning.", "Мне удобнее утром."],
+      ["evening", "вечер", "Are you free this evening?", "Вы свободны сегодня вечером?"],
+      ["hour", "час", "I'll be back in an hour.", "Я вернусь через час."],
+      ["week", "неделя", "We'll stay for a week.", "Мы останемся на неделю."],
+      ["weekend", "выходные", "Is it open at the weekend?", "По выходным открыто?"],
+      ["noon", "полдень", "Let's meet at noon.", "Встретимся в полдень."],
+      ["midnight", "полночь", "We arrive at midnight.", "Мы приезжаем в полночь."],
+      ["date", "дата", "What's the date today?", "Какое сегодня число?"]
+    ],
+    "listening": [
+      ["What time is it?", "Который час?", "It's half past two.", "Половина третьего."],
+      ["When can you come?", "Когда можете прийти?", "Tomorrow morning.", "Завтра утром."],
+      ["Is Friday good for you?", "Вам удобно в пятницу?", "Saturday is better.", "Лучше в субботу."],
+      ["How long can you wait?", "Сколько можете подождать?", "About half an hour.", "Около получаса."],
+      ["It's a quarter to six.", "Без четверти шесть."],
+      ["We're ten minutes late.", "Мы опаздываем на десять минут."]
+    ]
+  },
+  {
+    "topic": "Числа и количество",
+    "words": [
+      ["one", "один", "One more, please.", "Ещё один, пожалуйста."],
+      ["two", "два", "There are two of us.", "Нас двое."],
+      ["three", "три", "I need three tickets.", "Мне нужно три билета."],
+      ["four", "четыре", "A table for four, please.", "Столик на четверых, пожалуйста."],
+      ["five", "пять", "Give me five minutes.", "Дайте мне пять минут."],
+      ["ten", "десять", "Is it ten euros?", "Это десять евро?"],
+      ["fifteen", "пятнадцать", "I heard fifteen.", "Я услышала пятнадцать."],
+      ["fifty", "пятьдесят", "It costs fifty dollars.", "Это стоит пятьдесят долларов."],
+      ["a hundred", "сто", "That's a hundred pounds.", "Это сто фунтов."],
+      ["half", "половина", "Half a kilo, please.", "Полкило, пожалуйста."]
+    ],
+    "listening": [
+      ["How many do you need?", "Сколько штук вам нужно?", "Six, please.", "Шесть, пожалуйста."],
+      ["How much would you like?", "Сколько вам нужно?", "Two kilos, please.", "Два килограмма, пожалуйста."],
+      ["Fifteen or fifty?", "Пятнадцать или пятьдесят?", "Fifteen, one five.", "Пятнадцать, один пять."],
+      ["Is that enough?", "Этого достаточно?", "A little more, please.", "Ещё немного, пожалуйста."],
+      ["That comes to thirty euros.", "Итого тридцать евро."],
+      ["It's twelve each.", "По двенадцать за штуку."]
+    ]
+  },
+  {
+    "topic": "В самолёте",
+    "words": [
+      ["seat", "место", "Is this seat taken?", "Это место занято?"],
+      ["window", "окно", "A window seat, please.", "Место у окна, пожалуйста."],
+      ["aisle", "проход", "I prefer an aisle seat.", "Я предпочитаю место у прохода."],
+      ["row", "ряд", "I'm in row eight.", "Я в восьмом ряду."],
+      ["blanket", "одеяло", "Could I get a blanket?", "Можно одеяло?"],
+      ["pillow", "подушка", "Do you have a pillow?", "У вас есть подушка?"],
+      ["seat belt", "ремень безопасности", "How do I fasten my seat belt?", "Как застегнуть ремень?"],
+      ["headphones", "наушники", "My headphones don't work.", "Мои наушники не работают."],
+      ["landing", "посадка самолёта", "How long until landing?", "Сколько до посадки?"],
+      ["overhead locker", "багажная полка", "The overhead locker is full.", "Багажная полка заполнена."]
+    ],
+    "listening": [
+      ["Can I get past?", "Можно пройти?", "Of course, go ahead.", "Конечно, проходите."],
+      ["What's your seat number?", "Какой у вас номер места?", "Twelve A.", "Двенадцать А."],
+      ["Would you like a meal?", "Хотите поесть?", "A vegetarian meal, please.", "Вегетарианское блюдо, пожалуйста."],
+      ["Can we swap seats?", "Можем поменяться местами?", "Sorry, I'd rather stay here.", "Извините, я бы лучше осталась здесь."],
+      ["Please return to your seat.", "Вернитесь на своё место."],
+      ["We'll be landing shortly.", "Скоро начнём посадку."]
+    ]
+  },
+  {
+    "topic": "В номере",
+    "words": [
+      ["towel", "полотенце", "I need a clean towel.", "Мне нужно чистое полотенце."],
+      ["shower", "душ", "The shower is broken.", "Душ сломан."],
+      ["soap", "мыло", "We've run out of soap.", "У нас закончилось мыло."],
+      ["door", "дверь", "The door won't lock.", "Дверь не запирается."],
+      ["light", "свет", "The light won't turn on.", "Свет не включается."],
+      ["fridge", "холодильник", "Is there a fridge in the room?", "В номере есть холодильник?"],
+      ["air conditioning", "кондиционер", "The air conditioning is too cold.", "Кондиционер слишком сильно охлаждает."],
+      ["sheet", "простыня", "Can I get a fresh sheet?", "Можно чистую простыню?"],
+      ["noise", "шум", "There's a lot of noise outside.", "Снаружи очень шумно."],
+      ["hairdryer", "фен", "Where can I find a hairdryer?", "Где найти фен?"]
+    ],
+    "listening": [
+      ["What's your room number?", "Какой у вас номер комнаты?", "Room two hundred and six.", "Номер двести шесть."],
+      ["Can I come in?", "Можно войти?", "Please come back later.", "Зайдите позже, пожалуйста."],
+      ["Do you need clean towels?", "Нужны чистые полотенца?", "Two towels would be great.", "Хорошо бы два полотенца."],
+      ["When did it stop working?", "Когда это перестало работать?", "Last night.", "Вчера вечером."],
+      ["We'll send someone up.", "Мы пришлём к вам сотрудника."],
+      ["The room is being cleaned.", "В номере идёт уборка."]
+    ]
+  },
+  {
+    "topic": "Пляж и бассейн",
+    "words": [
+      ["beach", "пляж", "Is the beach public?", "Пляж общественный?"],
+      ["pool", "бассейн", "Is the pool open now?", "Бассейн сейчас открыт?"],
+      ["sea", "море", "How warm is the sea?", "Насколько тёплое море?"],
+      ["sand", "песок", "The sand is hot.", "Песок горячий."],
+      ["umbrella", "зонт", "Can we rent an umbrella?", "Можно арендовать зонт?"],
+      ["sunbed", "шезлонг", "Is this sunbed free?", "Этот шезлонг свободен?"],
+      ["shade", "тень", "Let's sit in the shade.", "Давайте сядем в тени."],
+      ["wave", "волна", "The waves are big today.", "Сегодня большие волны."],
+      ["lifeguard", "спасатель", "Where is the lifeguard?", "Где спасатель?"],
+      ["depth", "глубина", "What's the depth here?", "Какая здесь глубина?"]
+    ],
+    "listening": [
+      ["Can you swim?", "Вы умеете плавать?", "Not very well.", "Не очень хорошо."],
+      ["Do you need an umbrella?", "Вам нужен зонт?", "We have our own.", "У нас свой."],
+      ["Are you staying at the hotel?", "Вы живёте в этом отеле?", "Yes, here's my room key.", "Да, вот ключ от номера."],
+      ["How many sunbeds?", "Сколько шезлонгов?", "Two in the shade, please.", "Два в тени, пожалуйста."],
+      ["Swimming is not allowed today.", "Сегодня купаться запрещено."],
+      ["The pool closes in an hour.", "Бассейн закроется через час."]
+    ]
+  },
+  {
+    "topic": "Экскурсии",
+    "words": [
+      ["tour", "экскурсия", "Is there a tour today?", "Сегодня есть экскурсия?"],
+      ["guide", "гид", "Who is our guide?", "Кто наш гид?"],
+      ["museum", "музей", "When does the museum open?", "Когда открывается музей?"],
+      ["photo", "фотография", "Could you take a photo of us?", "Можете нас сфотографировать?"],
+      ["group", "группа", "I can't find my group.", "Я не могу найти свою группу."],
+      ["boat", "лодка", "Where does the boat leave from?", "Откуда отправляется лодка?"],
+      ["castle", "замок", "Can we go inside the castle?", "Можно войти в замок?"],
+      ["meeting point", "место встречи", "Where's the meeting point?", "Где место встречи?"],
+      ["admission", "вход на объект", "How much is admission?", "Сколько стоит вход?"],
+      ["audio guide", "аудиогид", "Is there an audio guide in Russian?", "Есть аудиогид на русском?"]
+    ],
+    "listening": [
+      ["Have you booked online?", "Вы бронировали онлайн?", "I booked at the hotel.", "Я забронировала в отеле."],
+      ["Which tour would you like?", "Какую экскурсию хотите?", "The walking tour.", "Пешеходную экскурсию."],
+      ["Adults or children?", "Взрослые или дети?", "Two adults and one child.", "Двое взрослых и один ребёнок."],
+      ["Do you need a guide?", "Вам нужен гид?", "We'll look around on our own.", "Мы осмотримся сами."],
+      ["Please follow the guide.", "Следуйте за гидом."],
+      ["No flash photography.", "Съёмка со вспышкой запрещена."]
+    ]
+  },
+  {
+    "topic": "Телефон и интернет",
+    "words": [
+      ["internet", "интернет", "The internet is slow.", "Интернет медленный."],
+      ["password", "пароль", "Can you type the password?", "Можете ввести пароль?"],
+      ["charger", "зарядное устройство", "I forgot my charger.", "Я забыла зарядку."],
+      ["socket", "розетка", "Is there a socket nearby?", "Рядом есть розетка?"],
+      ["battery", "аккумулятор", "My battery is low.", "Телефон разряжается."],
+      ["signal", "сигнал", "There's no signal here.", "Здесь нет связи."],
+      ["SIM card", "сим-карта", "I need a local SIM card.", "Мне нужна местная сим-карта."],
+      ["data", "интернет-трафик", "How much data is included?", "Сколько трафика включено?"],
+      ["adapter", "переходник", "Do I need an adapter?", "Мне нужен переходник?"],
+      ["message", "сообщение", "Please send me a message.", "Пришлите мне сообщение."]
+    ],
+    "listening": [
+      ["Can you hear me?", "Вы меня слышите?", "You're breaking up.", "Вас слышно с перебоями."],
+      ["Do you need calls or data?", "Вам нужны звонки или интернет?", "Data only.", "Только интернет."],
+      ["What kind of phone do you have?", "Какой у вас телефон?", "Here's my phone.", "Вот мой телефон."],
+      ["Are you connected now?", "Теперь вы подключены?", "Yes, it works now.", "Да, теперь работает."],
+      ["The password is case-sensitive.", "В пароле важен регистр букв."],
+      ["Your plan expires tomorrow.", "Ваш тариф заканчивается завтра."]
+    ]
+  },
+  {
+    "topic": "Аптека и здоровье",
+    "words": [
+      ["doctor", "врач", "Can I see a doctor today?", "Можно попасть к врачу сегодня?"],
+      ["pharmacy", "аптека", "Is there a pharmacy open now?", "Есть сейчас открытая аптека?"],
+      ["pain", "боль", "The pain is here.", "Болит вот здесь."],
+      ["headache", "головная боль", "I have a headache.", "У меня болит голова."],
+      ["fever", "повышенная температура", "I have a fever.", "У меня температура."],
+      ["stomach", "живот", "My stomach hurts.", "У меня болит живот."],
+      ["medicine", "лекарство", "This is my medicine.", "Это моё лекарство."],
+      ["allergy", "аллергия", "I have a food allergy.", "У меня пищевая аллергия."],
+      ["prescription", "рецепт врача", "Do I need a prescription?", "Мне нужен рецепт?"],
+      ["insurance", "страховка", "I have travel insurance.", "У меня туристическая страховка."]
+    ],
+    "listening": [
+      ["Where does it hurt?", "Где болит?", "My back hurts.", "У меня болит спина."],
+      ["When did it start?", "Когда это началось?", "This morning.", "Сегодня утром."],
+      ["Do you have any allergies?", "У вас есть аллергии?", "I'm allergic to penicillin.", "У меня аллергия на пенициллин."],
+      ["Do you have your insurance details?", "У вас есть данные страховки?", "They're on my phone.", "Они в телефоне."],
+      ["Please wait in the waiting room.", "Подождите в приёмной."],
+      ["The doctor will see you soon.", "Врач скоро вас примет."]
+    ]
+  },
+  {
+    "topic": "Погода",
+    "words": [
+      ["sun", "солнце", "The sun is out.", "Выглянуло солнце."],
+      ["rain", "дождь", "Will there be rain tomorrow?", "Завтра будет дождь?"],
+      ["wind", "ветер", "The wind is getting stronger.", "Ветер усиливается."],
+      ["hot", "жарко", "It's too hot to walk.", "Слишком жарко для прогулки."],
+      ["cold", "холодно", "Is it cold at night?", "Ночью холодно?"],
+      ["warm", "тепло", "It's warm outside.", "На улице тепло."],
+      ["cloudy", "облачно", "It's cloudy today.", "Сегодня облачно."],
+      ["storm", "буря", "Is there a storm coming?", "Приближается буря?"],
+      ["forecast", "прогноз погоды", "What's the forecast for Friday?", "Какой прогноз на пятницу?"],
+      ["degrees", "градусы", "It's thirty degrees outside.", "На улице тридцать градусов."]
+    ],
+    "listening": [
+      ["What's the weather like?", "Какая погода?", "It's sunny and dry.", "Солнечно и сухо."],
+      ["Are you cold?", "Вам холодно?", "A little, yes.", "Да, немного."],
+      ["Did it rain yesterday?", "Вчера шёл дождь?", "Only in the evening.", "Только вечером."],
+      ["Have you got an umbrella?", "У вас есть зонт?", "I left it at the hotel.", "Я оставила его в отеле."],
+      ["It's going to rain soon.", "Скоро пойдёт дождь."],
+      ["It gets cooler after sunset.", "После заката становится прохладнее."]
+    ]
+  },
+  {
+    "topic": "Знакомство",
+    "words": [
+      ["friend", "друг или подруга", "This is my friend.", "Это моя подруга."],
+      ["family", "семья", "My family lives here.", "Моя семья живёт здесь."],
+      ["city", "город", "I live in a big city.", "Я живу в большом городе."],
+      ["job", "работа", "I like my job.", "Мне нравится моя работа."],
+      ["child", "ребёнок", "I'm travelling with a child.", "Я путешествую с ребёнком."],
+      ["sister", "сестра", "This is my sister.", "Это моя сестра."],
+      ["language", "язык", "What languages do you speak?", "На каких языках вы говорите?"],
+      ["music", "музыка", "I love live music.", "Я люблю живую музыку."],
+      ["hobby", "хобби", "Photography is my hobby.", "Моё хобби — фотография."],
+      ["neighbourhood", "район города", "I like this neighbourhood.", "Мне нравится этот район."]
+    ],
+    "listening": [
+      ["Where are you from?", "Откуда вы?", "I'm from Russia.", "Я из России."],
+      ["Is this your first visit?", "Вы здесь впервые?", "Yes, it's my first time.", "Да, я здесь впервые."],
+      ["What do you do?", "Кем вы работаете?", "I work in an office.", "Я работаю в офисе."],
+      ["How do you like it here?", "Как вам здесь?", "I love it here.", "Мне здесь очень нравится."],
+      ["Nice to meet you.", "Приятно познакомиться."],
+      ["Enjoy your stay!", "Приятного отдыха!"]
+    ]
+  },
+  {
+    "topic": "Аренда машины",
+    "words": [
+      ["car", "машина", "I'd like to rent a car.", "Я хочу арендовать машину."],
+      ["driver", "водитель", "Can we add a second driver?", "Можно добавить второго водителя?"],
+      ["driving licence", "водительские права", "Here's my driving licence.", "Вот мои водительские права."],
+      ["fuel", "топливо", "What fuel does it take?", "Какое топливо нужно заливать?"],
+      ["petrol", "бензин", "Where's the nearest petrol station?", "Где ближайшая заправка?"],
+      ["parking", "парковка", "Is parking included?", "Парковка включена?"],
+      ["road", "дорога", "Is this road open?", "По этой дороге можно проехать?"],
+      ["tyre", "шина", "I've got a flat tyre.", "У меня спустило колесо."],
+      ["scratch", "царапина", "There is a scratch on the door.", "На двери царапина."],
+      ["damage", "повреждение", "Please record the damage.", "Зафиксируйте повреждение, пожалуйста."]
+    ],
+    "listening": [
+      ["Manual or automatic?", "Механика или автомат?", "Automatic, please.", "Автомат, пожалуйста."],
+      ["How long do you need the car for?", "На какой срок нужна машина?", "Until Sunday evening.", "До вечера воскресенья."],
+      ["Will anyone else be driving?", "Кто-то ещё будет за рулём?", "No, just me.", "Нет, только я."],
+      ["Where will you return the car?", "Где вы вернёте машину?", "At the airport.", "В аэропорту."],
+      ["Please return it with a full tank.", "Верните машину с полным баком."],
+      ["Mileage is unlimited.", "Пробег не ограничен."]
+    ]
+  },
+  {
+    "topic": "Планы и встречи",
+    "words": [
+      ["time", "время", "What time shall we meet?", "Во сколько встретимся?"],
+      ["place", "место", "I know a nice place.", "Я знаю хорошее место."],
+      ["later", "позже", "Let's talk later.", "Давайте поговорим позже."],
+      ["early", "рано", "Is seven too early?", "В семь слишком рано?"],
+      ["late", "поздно", "It's getting late.", "Уже поздно."],
+      ["busy", "занята", "I'm busy until six.", "Я занята до шести."],
+      ["free", "свободна", "I'm free after lunch.", "Я свободна после обеда."],
+      ["plan", "план", "What's the plan for today?", "Какие планы на сегодня?"],
+      ["cancel", "отменить", "I have to cancel our meeting.", "Мне придётся отменить встречу."],
+      ["postpone", "отложить", "Could we postpone it until tomorrow?", "Можем отложить это до завтра?"]
+    ],
+    "listening": [
+      ["Would you like to join us?", "Хотите к нам присоединиться?", "I'd love to.", "С удовольствием."],
+      ["Where shall we meet?", "Где встретимся?", "Outside the hotel.", "У входа в отель."],
+      ["Are you on your way?", "Вы уже в пути?", "I'm almost there.", "Я почти на месте."],
+      ["Does six work for you?", "В шесть вам удобно?", "Could we make it seven?", "Может, в семь?"],
+      ["I'll text you the details.", "Пришлю подробности сообщением."],
+      ["Let me know if your plans change.", "Сообщите, если планы изменятся."]
+    ]
+  },
+  {
+    "topic": "Дорога домой",
+    "words": [
+      ["home", "дом", "I'm going home tomorrow.", "Завтра я еду домой."],
+      ["suitcase", "чемодан", "My suitcase is heavy.", "Мой чемодан тяжёлый."],
+      ["weight", "вес", "What's the weight limit?", "Какой лимит веса?"],
+      ["souvenir", "сувенир", "It's a souvenir for my mum.", "Это сувенир для мамы."],
+      ["gift", "подарок", "Can you wrap it as a gift?", "Можете упаковать как подарок?"],
+      ["label", "бирка", "My name is on the label.", "Моё имя на бирке."],
+      ["shuttle", "автобус-шаттл", "When does the shuttle leave?", "Когда отправляется шаттл?"],
+      ["departure", "отправление", "What time is departure?", "Во сколько отправление?"],
+      ["delay", "задержка", "How long is the delay?", "На сколько задерживается рейс?"],
+      ["cancellation", "отмена", "I got a cancellation email.", "Мне пришло письмо об отмене."]
+    ],
+    "listening": [
+      ["Are you checking out?", "Вы выезжаете?", "Yes, here's the key.", "Да, вот ключ."],
+      ["Did you use the minibar?", "Вы пользовались мини-баром?", "Just one bottle of water.", "Только одна бутылка воды."],
+      ["Do you need a ride to the airport?", "Вас отвезти в аэропорт?", "I've already booked a taxi.", "Я уже заказала такси."],
+      ["Did you enjoy your stay?", "Вам понравился отдых?", "Yes, we'll be back!", "Да, мы ещё вернёмся!"],
+      ["Your bag is two kilos overweight.", "У вас перевес багажа на два килограмма."],
+      ["Have a safe flight!", "Счастливого полёта!"]
+    ]
+  }
+]

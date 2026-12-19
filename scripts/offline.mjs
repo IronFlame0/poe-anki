@@ -37,7 +37,7 @@ const start={
 };
 writeFileSync('dist/decks/start.json',JSON.stringify(start));
 const hasSongs = JSON.parse(readFileSync('src/songs.json','utf8')).length>0;
-const files = ['index.html', 'manifest.webmanifest', 'raven.svg', 'phone.svg', 'decks/start.json',
+const files = ['index.html', 'manifest.webmanifest', 'travel.webmanifest', 'raven.svg', 'phone.svg', 'decks/start.json',
   'icon-180.png', 'icon-192.png', 'icon-512.png',
   ...readdirSync('dist/assets').sort().filter(f => !f.endsWith('.woff') && (hasSongs || !f.startsWith('normalize-'))).map(f => 'assets/' + f)];
 const worker = readFileSync('scripts/worker.js', 'utf8');

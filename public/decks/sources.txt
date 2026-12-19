@@ -26,3 +26,9 @@ https://github.com/bjascob/LemmInflect
 https://www.nltk.org/
 https://github.com/espeak-ng/espeak-ng
 https://www.argosopentech.com/
+
+Дополнительные примеры и переводы — Tatoeba, подборка ManyThings от 13.02.2026.
+https://www.manythings.org/anki/
+Лицензия CC BY 2.0 France, добавлено выделение изучаемых слов.
+https://creativecommons.org/licenses/by/2.0/fr/
+Авторы и номера предложений — https://ironflame0.github.io/poe-anki/decks/example-credits.txt

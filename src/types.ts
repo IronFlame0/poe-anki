@@ -51,6 +51,7 @@ export interface ReviewEvent {
   type: 'review' | 'suspend' | 'unsuspend' | 'undo';
   rating?: Rating;
   activeMs?: number;
+  hintUsed?: boolean;
   /** для undo — id отменяемого события */
   ref?: string;
   device: string;

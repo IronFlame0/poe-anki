@@ -6,11 +6,20 @@
 <meta name="theme-color" content="#ece3d0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0909" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" sizes="192x192" href="%BASE_URL%icon-192.png">
-<link rel="manifest" href="%BASE_URL%manifest.webmanifest">
+<title>Memoria</title>
+<script>
+if (new URLSearchParams(location.search).get('course') === 'travel') {
+  document.title = 'Английский для отпуска';
+}
+const manifest = document.createElement('link');
+manifest.rel = 'manifest';
+manifest.href = '%BASE_URL%' + (new URLSearchParams(location.search).get('course') === 'travel' ? 'travel.webmanifest' : 'manifest.webmanifest');
+document.head.append(manifest);
+</script>
 <link rel="apple-touch-icon" href="%BASE_URL%icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Memoria">
-<title>Memoria</title>
+
 </head>
 <body>
 <div id="app"></div>

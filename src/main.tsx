@@ -12,23 +12,25 @@ import '@fontsource/eb-garamond/500.css';
 import '@fontsource/eb-garamond/600.css';
 import './ui/styles.css';
 
-render(<App />, document.getElementById('app')!);
+const travel = new URLSearchParams(location.search).get('course') === 'travel';
+render(<App travel={travel} />, document.getElementById('app')!);
 
-
-window.addEventListener('storage', e => {
-  if (complete() && e.key === 'poe:songs:1') progress().then(counts => {
-    if (counts) localStorage.setItem('poe:progress:3', JSON.stringify(counts));
+if (!travel) {
+  window.addEventListener('storage', e => {
+    if (complete() && e.key === 'poe:songs:1') progress().then(counts => {
+      if (counts) localStorage.setItem('poe:progress:3', JSON.stringify(counts));
+    });
   });
-});
 
-if(localStorage.getItem('memoria.auth')) import('./storage/sync').catch(()=>console.warn('Sync offline'));
-openLibrary().catch(()=>undefined);
-liveQuery(async()=>{ const counts=await progress(); return complete()?counts:null; }).subscribe({
-  next: counts => {
-    if (counts) {
-      try { localStorage.setItem('poe:progress:3', JSON.stringify(counts)); }
-      catch { console.warn('Cannot save the challenge summary'); }
-    }
-  },
-  error: error => console.error('Cannot update the challenge summary', error),
-});
+  if(localStorage.getItem('memoria.auth')) import('./storage/sync').catch(()=>console.warn('Sync offline'));
+  openLibrary().catch(()=>undefined);
+  liveQuery(async()=>{ const counts=await progress(); return complete()?counts:null; }).subscribe({
+    next: counts => {
+      if (counts) {
+        try { localStorage.setItem('poe:progress:3', JSON.stringify(counts)); }
+        catch { console.warn('Cannot save the challenge summary'); }
+      }
+    },
+    error: error => console.error('Cannot update the challenge summary', error),
+  });
+}

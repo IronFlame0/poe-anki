@@ -4,6 +4,7 @@ import type { ReviewEvent } from '../types';
 
 export function validEvent(e: ReviewEvent) {
   return e && typeof e.id === 'string' && typeof e.cardId === 'string' && typeof e.device === 'string' &&
+    (e.hintUsed===undefined || typeof e.hintUsed==='boolean') &&
     typeof e.ts === 'string' && Number.isFinite(Date.parse(e.ts)) &&
     ((e.type === 'review' && [1,2,3,4].includes(e.rating!)) || (e.type === 'undo' && typeof e.ref === 'string') ||
     e.type === 'suspend' || e.type === 'unsuspend');

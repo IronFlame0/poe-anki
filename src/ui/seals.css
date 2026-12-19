@@ -94,3 +94,7 @@
     var(--bg) 44%, #c7a876 77%, #6d5030 98%);
   box-shadow: 12px 8px 25px #130b065c;
 }
+
+.front .hint { min-height:44px; padding:6px 18px; margin:.5em 0; font-size:18px; }
+.seal:disabled, .known:disabled { opacity:.38; cursor:default; }
+.seal:disabled .wax { transform:none; }

@@ -1,0 +1,622 @@
+{
+  "remembrance|воспоминание": [
+    "A scent stirred a distant **remembrance**.",
+    "Запах пробудил далёкое воспоминание."
+  ],
+  "mainspring|движущая сила, главная пружина": [
+    "Curiosity is the **mainspring** of discovery.",
+    "Любопытство — движущая сила открытий."
+  ],
+  "overshadow|заслонять": [
+    "Tall towers **overshadow** the garden.",
+    "Высокие башни заслоняют сад от солнца."
+  ],
+  "reminisce|предаваться воспоминаниям": [
+    "We often **reminisce** about school.",
+    "Мы часто предаёмся воспоминаниям о школе."
+  ],
+  "learning|знание": [
+    "He was a man of great **learning**.",
+    "Он был человеком обширных знаний."
+  ],
+  "embrace|охватывать": [
+    "The hills **embrace** the valley.",
+    "Холмы охватывают долину."
+  ],
+  "breed|разводить": [
+    "They **breed** horses here.",
+    "Здесь разводят лошадей."
+  ],
+  "clip|подрезать, обрезать": [
+    "Please **clip** the hedge.",
+    "Пожалуйста, подстриги живую изгородь."
+  ],
+  "from|из, от": [
+    "She came **from** Paris.",
+    "Она приехала из Парижа."
+  ],
+  "lord|властелин": [
+    "He was **lord** of the valley.",
+    "Он был властелином долины."
+  ],
+  "with|с": [
+    "Come **with** me.",
+    "Иди со мной."
+  ],
+  "and|и": [
+    "We bought bread **and** milk.",
+    "Мы купили хлеб и молоко."
+  ],
+  "not|не": [
+    "I am **not** tired.",
+    "Я не устал."
+  ],
+  "the|определённый артикль": [
+    "Please close **the** door.",
+    "Закрой, пожалуйста, дверь."
+  ],
+  "you|ты, вы": [
+    "Can **you** swim?",
+    "Ты умеешь плавать?"
+  ],
+  "to|к, в": [
+    "I walked **to** the river.",
+    "Я пошёл к реке."
+  ],
+  "we|мы": [
+    "**We** live here.",
+    "Мы живём здесь."
+  ],
+  "a|неопределённый артикль": [
+    "I saw **a** bird.",
+    "Я увидел птицу."
+  ],
+  "i|я": [
+    "**I** like rain.",
+    "Я люблю дождь."
+  ],
+  "contestant|участник состязания": [
+    "Each **contestant** chose a song.",
+    "Каждый участник состязания выбрал песню."
+  ],
+  "unhindered|беспрепятственный": [
+    "We had **unhindered** access to the hall.",
+    "У нас был беспрепятственный доступ в зал."
+  ],
+  "so-called|так называемый": [
+    "His **so-called** friends disappeared.",
+    "Его так называемые друзья исчезли."
+  ],
+  "something|что-то": [
+    "I heard **something** outside.",
+    "Я что-то слышал на улице."
+  ],
+  "somewhere|где-то": [
+    "My keys are **somewhere** nearby.",
+    "Мои ключи где-то рядом."
+  ],
+  "crispies|хрустящие хлопья": [
+    "She poured milk over her rice **crispies**.",
+    "Она залила хрустящие рисовые хлопья молоком."
+  ],
+  "suburban|пригородный": [
+    "We took a **suburban** train.",
+    "Мы сели на пригородный поезд."
+  ],
+  "superior|превосходный": [
+    "This cloth is of **superior** quality.",
+    "Эта ткань превосходного качества."
+  ],
+  "another|ещё один": [
+    "May I have **another** cup?",
+    "Можно мне ещё одну чашку?"
+  ],
+  "eyeball|глазное яблоко": [
+    "The iris gives the **eyeball** its color.",
+    "Радужка придаёт глазному яблоку цвет."
+  ],
+  "lemming|лемминг": [
+    "A **lemming** hid in the snow.",
+    "Лемминг спрятался в снегу."
+  ],
+  "looming|надвигающийся, вырисовывающийся": [
+    "We saw signs of a **looming** storm.",
+    "Мы заметили признаки надвигающейся бури."
+  ],
+  "suicide|самоубийство": [
+    "They work in **suicide** prevention.",
+    "Они занимаются профилактикой самоубийств."
+  ],
+  "crotch|промежность": [
+    "These trousers are tight at the **crotch**.",
+    "Эти брюки жмут в промежности."
+  ],
+  "litany|литания, монотонное перечисление": [
+    "He recited a **litany** of complaints.",
+    "Он монотонно перечислял свои жалобы."
+  ],
+  "picket|пикет, участник пикета": [
+    "Workers formed a **picket** outside.",
+    "На улице рабочие устроили пикет."
+  ],
+  "belch|извергать, испускать": [
+    "The chimneys **belch** black smoke.",
+    "Из труб валит чёрный дым."
+  ],
+  "chant|петь": [
+    "The monks **chant** at dawn.",
+    "Монахи поют на рассвете."
+  ],
+  "filth|грязь": [
+    "His shoes were covered in **filth**.",
+    "Его ботинки были покрыты грязью."
+  ],
+  "preen|прихорашиваться": [
+    "Birds **preen** after bathing.",
+    "После купания птицы прихорашиваются."
+  ],
+  "ever|когда-либо": [
+    "Have you **ever** seen a whale?",
+    "Ты когда-либо видел кита?"
+  ],
+  "kick|пинать, удар ногой": [
+    "Don't **kick** the door.",
+    "Не пинай дверь."
+  ],
+  "loch|озеро (в Шотландии)": [
+    "The Scottish **loch** was perfectly still.",
+    "Гладь шотландского озера была совершенно неподвижна."
+  ],
+  "pout|надутые губы": [
+    "She gave a little **pout**.",
+    "Она слегка надула губы."
+  ],
+  "rush|поторопить": [
+    "Don't **rush** me.",
+    "Не торопи меня."
+  ],
+  "tart|пирожное, в песне — женщина лёгкого поведения": [
+    "She baked a lemon **tart**.",
+    "Она испекла лимонный тарт."
+  ],
+  "but|но": [
+    "I tried, **but** I failed.",
+    "Я пытался, но у меня не получилось."
+  ],
+  "din|шум": [
+    "We shouted over the **din**.",
+    "Мы кричали, стараясь перекрыть шум."
+  ],
+  "her|её, ей": [
+    "I gave **her** the key.",
+    "Я дал ей ключ."
+  ],
+  "he|он": [
+    "**He** knows the way.",
+    "Он знает дорогу."
+  ],
+  "in|в": [
+    "The key is **in** my bag.",
+    "Ключ в моей сумке."
+  ],
+  "on|на": [
+    "The cup is **on** the table.",
+    "Чашка на столе."
+  ],
+  "delight|удовольствие": [
+    "She smiled with **delight**.",
+    "Она улыбнулась от удовольствия."
+  ],
+  "tumble|кувыркаться": [
+    "The puppies **tumble** in the grass.",
+    "Щенки кувыркаются в траве."
+  ],
+  "would|бы": [
+    "I **would** stay if I could.",
+    "Я бы остался, если бы мог."
+  ],
+  "flow|течь": [
+    "Two rivers **flow** through the town.",
+    "Через город текут две реки."
+  ],
+  "just|только что": [
+    "We have **just** arrived.",
+    "Мы только что приехали."
+  ],
+  "onto|на (с движением на поверхность)": [
+    "The cat jumped **onto** the bed.",
+    "Кот запрыгнул на кровать."
+  ],
+  "swelling|опухоль": [
+    "The **swelling** on his knee went down.",
+    "Припухлость на его колене спала."
+  ],
+  "corona|ореол, венец": [
+    "A pale **corona** surrounded the moon.",
+    "Луну окружал бледный ореол."
+  ],
+  "hand|кисть руки": [
+    "Raise your **hand**.",
+    "Подними руку."
+  ],
+  "need|нуждаться в": [
+    "Plants **need** light.",
+    "Растения нуждаются в свете."
+  ],
+  "scar|рубец": [
+    "A small **scar** remained.",
+    "Остался небольшой рубец."
+  ],
+  "handle|справляться с, обращаться с": [
+    "I can **handle** this problem.",
+    "Я могу справиться с этой проблемой."
+  ],
+  "still|всё ещё": [
+    "It is **still** raining.",
+    "Дождь всё ещё идёт."
+  ],
+  "frantically|безумно": [
+    "He searched **frantically** for the key.",
+    "Он лихорадочно искал ключ."
+  ],
+  "nosiness|чрезмерное любопытство": [
+    "Her **nosiness** annoyed the neighbours.",
+    "Её чрезмерное любопытство раздражало соседей."
+  ],
+  "palomino|лошадь золотистой масти": [
+    "A **palomino** trotted past us.",
+    "Мимо нас рысью пробежала лошадь золотистой масти."
+  ],
+  "playmate|товарищ по играм": [
+    "Ben was my childhood **playmate**.",
+    "В детстве Бен был моим товарищем по играм."
+  ],
+  "afloat|на плаву": [
+    "The boat stayed **afloat**.",
+    "Лодка осталась на плаву."
+  ],
+  "spare|жалеть": [
+    "They decided to **spare** the prisoner.",
+    "Они решили пощадить пленника."
+  ],
+  "an|неопределённый артикль перед гласным звуком": [
+    "I ate **an** apple.",
+    "Я съел яблоко."
+  ],
+  "bathroom|ванная комната": [
+    "The **bathroom** is upstairs.",
+    "Ванная комната наверху."
+  ],
+  "peculiar|своеобразный": [
+    "He has a **peculiar** laugh.",
+    "У него своеобразный смех."
+  ],
+  "someone|кто-то": [
+    "**Someone** knocked twice.",
+    "Кто-то постучал дважды."
+  ],
+  "blade|клинок": [
+    "The **blade** gleamed in the dark.",
+    "Клинок блеснул в темноте."
+  ],
+  "ivory|слоновая кость": [
+    "The old keys were made of **ivory**.",
+    "Старые клавиши были сделаны из слоновой кости."
+  ],
+  "maybe|может быть": [
+    "**Maybe** he forgot.",
+    "Может быть, он забыл."
+  ],
+  "their|их": [
+    "They sold **their** house.",
+    "Они продали свой дом."
+  ],
+  "those|те": [
+    "Who are **those** people?",
+    "Кто те люди?"
+  ],
+  "il a vidé mes entrailles|он выпотрошил меня (фр.)": [
+    "Dans mon cauchemar, **il a vidé mes entrailles**.",
+    "В моём кошмаре он выпотрошил меня."
+  ],
+  "nosferatu|Носферату (имя вампира)": [
+    "The poster shows **Nosferatu** in shadow.",
+    "На плакате Носферату изображён в тени."
+  ],
+  "cannibal|каннибал": [
+    "The villain in the story is a **cannibal**.",
+    "Злодей в этой истории — каннибал."
+  ],
+  "clavicle|ключица": [
+    "The **clavicle** is also called the collarbone.",
+    "Ключицу по-английски также называют collarbone."
+  ],
+  "est|есть, является (фр.)": [
+    "La nuit **est** froide.",
+    "Ночь холодная."
+  ],
+  "perceive|замечать, воспринимать": [
+    "We **perceive** colors differently.",
+    "Мы по-разному воспринимаем цвета."
+  ],
+  "dracula|Дракула": [
+    "**Dracula** lives in a castle.",
+    "Дракула живёт в замке."
+  ],
+  "suck|всасывать": [
+    "These pumps **suck** in water.",
+    "Эти насосы всасывают воду."
+  ],
+  "oh|о, ох": [
+    "**Oh**, I forgot my bag!",
+    "Ох, я забыл сумку!"
+  ],
+  "by|у, рядом с": [
+    "Sit **by** the window.",
+    "Сядь у окна."
+  ],
+  "of|из, о, указывает на принадлежность": [
+    "I heard the sound **of** rain.",
+    "Я услышал шум дождя."
+  ],
+  "deception|обман": [
+    "He saw through the **deception**.",
+    "Он распознал обман."
+  ],
+  "an|неопределённый артикль": [
+    "I ate **an** apple.",
+    "Я съел яблоко."
+  ],
+  "worthless|не имеющий ценности, никчёмный": [
+    "The old tickets are **worthless**.",
+    "Старые билеты ничего не стоят."
+  ],
+  "to|к, частица перед глаголом": [
+    "I walked **to** the river.",
+    "Я пошёл к реке."
+  ],
+  "upon|на": [
+    "Snow fell **upon** the roof.",
+    "Снег падал на крышу."
+  ],
+  "rush|прилив, порыв": [
+    "I felt a **rush** of joy.",
+    "Я почувствовал прилив радости."
+  ],
+  "until|до, вплоть до": [
+    "Wait **until** Monday.",
+    "Подожди до понедельника."
+  ],
+  "defecation|опорожнение кишечника": [
+    "The doctor asked about pain during **defecation**.",
+    "Врач спросил о боли при опорожнении кишечника."
+  ],
+  "in-between|промежуточный": [
+    "We chose an **in-between** size.",
+    "Мы выбрали промежуточный размер."
+  ],
+  "surmise|предполагать, догадка": [
+    "I can only **surmise** what happened.",
+    "Я могу лишь предполагать, что случилось."
+  ],
+  "tonight|сегодня вечером, этой ночью": [
+    "Are you free **tonight**?",
+    "Ты свободен сегодня вечером?"
+  ],
+  "a bit|немного": [
+    "I'm **a bit** tired.",
+    "Я немного устал."
+  ],
+  "cover|закрывать": [
+    "Please **cover** the pot.",
+    "Пожалуйста, накрой кастрюлю."
+  ],
+  "shake|трясти, встряхивать": [
+    "**Shake** the bottle first.",
+    "Сначала встряхни бутылку."
+  ],
+  "bet|биться об заклад": [
+    "I **bet** he wins.",
+    "Бьюсь об заклад, он выиграет."
+  ],
+  "polyunsaturated|полиненасыщенный": [
+    "Walnuts contain **polyunsaturated** fats.",
+    "Грецкие орехи содержат полиненасыщенные жиры."
+  ],
+  "non-carbonated|негазированный": [
+    "I prefer **non-carbonated** drinks.",
+    "Я предпочитаю негазированные напитки."
+  ],
+  "regenerated|восстановленный, возрождённый": [
+    "The **regenerated** tissue looked healthy.",
+    "Восстановленная ткань выглядела здоровой."
+  ],
+  "deficiency|недостаток": [
+    "The test revealed an iron **deficiency**.",
+    "Анализ выявил недостаток железа."
+  ],
+  "corpuscle|кровяное тельце": [
+    "The diagram shows a red blood **corpuscle**.",
+    "На схеме показано красное кровяное тельце."
+  ],
+  "flavored|со вкусом чего-либо": [
+    "The tea is **flavored** with mint.",
+    "Чай ароматизирован мятой."
+  ],
+  "unleaded|неэтилированный": [
+    "This car runs on **unleaded** petrol.",
+    "Эта машина работает на неэтилированном бензине."
+  ],
+  "calorie|калория": [
+    "A **calorie** is a unit of energy.",
+    "Калория — единица энергии."
+  ],
+  "consume|потреблять": [
+    "These bulbs **consume** less electricity.",
+    "Эти лампы потребляют меньше электричества."
+  ],
+  "exclaim|восклицать": [
+    "I heard her **exclaim** in surprise.",
+    "Я услышал, как она вскрикнула от удивления."
+  ],
+  "switch|переключать, менять": [
+    "Can we **switch** seats?",
+    "Можем поменяться местами?"
+  ],
+  "arise|возникать, восходить": [
+    "Problems can **arise** at any time.",
+    "Проблемы могут возникнуть в любой момент."
+  ],
+  "brew|варить, заваривать": [
+    "Let's **brew** some tea.",
+    "Давай заварим чай."
+  ],
+  "fang|клык": [
+    "The snake lost a **fang**.",
+    "Змея потеряла клык."
+  ],
+  "fret|беспокоить": [
+    "Don't **fret** about the delay.",
+    "Не беспокойся из-за задержки."
+  ],
+  "obscene|непристойный": [
+    "He made an **obscene** gesture.",
+    "Он сделал непристойный жест."
+  ],
+  "ain't|разговорное отрицание, не являюсь, не является, не имею": [
+    "I **ain't** afraid.",
+    "Я не боюсь."
+  ],
+  "ajax|«Аякс» (название марки)": [
+    "She bought a bottle of **Ajax**.",
+    "Она купила бутылку «Аякса»."
+  ],
+  "haze|дымка": [
+    "A thin **haze** covered the hills.",
+    "Лёгкая дымка окутала холмы."
+  ],
+  "ah|ах": [
+    "**Ah**, now I understand!",
+    "Ах, теперь я понимаю!"
+  ],
+  "mm|м-м (междометие)": [
+    "**Mm**, this smells good!",
+    "М-м, как вкусно пахнет!"
+  ],
+  "goosepimple|мурашка на коже": [
+    "A tiny **goosepimple** appeared on my arm.",
+    "На руке у меня появилась крошечная мурашка."
+  ],
+  "launderette|прачечная самообслуживания": [
+    "The **launderette** is open all night.",
+    "Прачечная самообслуживания открыта всю ночь."
+  ],
+  "botulistic|связанный с ботулизмом": [
+    "The report described **botulistic** symptoms.",
+    "В отчёте описали симптомы ботулизма."
+  ],
+  "castrated|кастрированный": [
+    "The vet examined a **castrated** bull.",
+    "Ветеринар осмотрел кастрированного быка."
+  ],
+  "face-pack|маска для лица": [
+    "She applied a **face-pack**.",
+    "Она нанесла маску для лица."
+  ],
+  "mummified|мумифицированный": [
+    "The museum displays a **mummified** cat.",
+    "В музее выставлена мумифицированная кошка."
+  ],
+  "mysterian|загадочный человек (авторское слово)": [
+    "In the story, the **mysterian** never reveals his name.",
+    "В рассказе загадочный незнакомец так и не раскрывает своего имени."
+  ],
+  "bacofoil|«Бакофойл» (марка фольги)": [
+    "I wrapped the sandwich in **Bacofoil**.",
+    "Я завернул бутерброд в фольгу «Бакофойл»."
+  ],
+  "fishcake|рыбная котлета": [
+    "I ordered a **fishcake**.",
+    "Я заказал рыбную котлету."
+  ],
+  "swingers|свингеры": [
+    "They described themselves as **swingers**.",
+    "Они назвали себя свингерами."
+  ],
+  "congeal|застывать": [
+    "The fat began to **congeal**.",
+    "Жир начал застывать."
+  ],
+  "masque|маска, маскарад": [
+    "The court held a **masque**.",
+    "При дворе устроили маскарад."
+  ],
+  "crumb|кроха": [
+    "A **crumb** fell on the table.",
+    "На стол упала крошка."
+  ],
+  "gloom|мрак": [
+    "The candle lit up the **gloom**.",
+    "Свеча осветила мрак."
+  ],
+  "grind|скрежетать, растирать": [
+    "I **grind** the coffee myself.",
+    "Я сам мелю кофе."
+  ],
+  "r.i.p|покойся с миром (сокращение)": [
+    "The stone read **R.I.P**.",
+    "На камне было написано «Покойся с миром»."
+  ],
+  "waste|тратить впустую, истощать": [
+    "Don't **waste** your time.",
+    "Не трать время впустую."
+  ],
+  "near|рядом с": [
+    "We live **near** the station.",
+    "Мы живём рядом со станцией."
+  ],
+  "rate|скорость": [
+    "The ice melted at a steady **rate**.",
+    "Лёд таял с постоянной скоростью."
+  ],
+  "shoe|башмак, обуть(ся)": [
+    "I lost one **shoe**.",
+    "Я потерял один башмак."
+  ],
+  "spew|извергать": [
+    "Volcanoes can **spew** ash.",
+    "Вулканы могут извергать пепел."
+  ],
+  "bop|танцевать под ритмичную музыку": [
+    "We used to **bop** to this song.",
+    "Раньше мы танцевали под эту песню."
+  ],
+  "tug|тянуть, дёргать": [
+    "Don't **tug** on the rope.",
+    "Не дёргай верёвку."
+  ],
+  "can|мочь, быть в состоянии": [
+    "I **can** swim.",
+    "Я умею плавать."
+  ],
+  "walk|идти пешком": [
+    "Let's **walk** home.",
+    "Пойдём домой пешком."
+  ],
+  "alone|в одиночку": [
+    "She travelled **alone**.",
+    "Она путешествовала в одиночку."
+  ],
+  "defeat|побеждать, одолевать": [
+    "We can **defeat** them.",
+    "Мы можем их победить."
+  ],
+  "condemn|обрекать, осуждать": [
+    "They **condemn** violence.",
+    "Они осуждают насилие."
+  ],
+  "will|вспомогательный глагол будущего времени": [
+    "I **will** call tomorrow.",
+    "Я позвоню завтра."
+  ]
+}

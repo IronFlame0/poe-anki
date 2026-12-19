@@ -544,3 +544,13 @@ it('preserves each selected daily word count across modes, capped at 30 in stand
     await setSpeed();
   }
 });
+
+it('stores hint use per review without changing FSRS intervals',async()=>{
+  const {validEvent}=await import('./storage/events');
+  const a=await log.review('test-a',3,1200,true);
+  const b=await log.review('test-b',3,1200);
+  expect((await db.events.get(a.id))?.hintUsed).toBe(true);
+  expect((await db.events.get(b.id))?.hintUsed).toBe(false);
+  expect(validEvent({...a,hintUsed:undefined})).toBe(true);
+  expect((await db.cardState.get(a.cardId))?.due).toEqual((await db.cardState.get(b.cardId))?.due);
+});
